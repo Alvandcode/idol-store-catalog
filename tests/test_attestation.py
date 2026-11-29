@@ -79,6 +79,69 @@ class AttestationTests(unittest.TestCase):
         result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
         self.assertEqual(result["status"], "malformed_output")
 
+    def test_external_reusable_workflow_requires_exact_allowlisted_identity(self):
+        policy = Path(self.tmp.name) / "trusted-signers.json"
+        policy.write_text(json.dumps({
+            "schema_version": 1,
+            "repositories": {
+                "owner/repo": [{
+                    "repository": "security/build-workflows",
+                    "workflow": ".github/workflows/release-provenance.yml",
+                }]
+            },
+        }), encoding="utf-8")
+        output = json.dumps([{
+            "verificationResult": {
+                "statement": {
+                    "predicateType": "https://slsa.dev/provenance/v1",
+                    "subject": [{"digest": {"sha256": self.digest}}],
+                },
+                "signature": {"certificate": {
+                    "sourceRepositoryIdentifier": "123",
+                    "sourceRepository": "owner/repo",
+                    "sourceRepositoryRef": "refs/tags/v1",
+                    "workflow": "security/build-workflows/.github/workflows/release-provenance.yml",
+                }},
+            },
+        }])
+        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout=output, stderr="")
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), \\
+             patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh"), \\
+             patch("scanner.attestation.subprocess.run", return_value=completed) as run:
+            result = verify_attestation(
+                self.path, repo="owner/repo", source_ref="refs/tags/v1"
+            )
+
+        self.assertEqual(result["status"], "verified")
+        command = run.call_args.args[0]
+        self.assertIn("--signer-repo", command)
+        self.assertIn("security/build-workflows", command)
+        self.assertIn("--signer-workflow", command)
+        self.assertIn(
+            "security/build-workflows/.github/workflows/release-provenance.yml",
+            command,
+        )
+
+    def test_invalid_external_signer_policy_fails_closed(self):
+        policy = Path(self.tmp.name) / "trusted-signers-invalid.json"
+        policy.write_text(json.dumps({
+            "schema_version": 1,
+            "repositories": {
+                "owner/repo": [{
+                    "repository": "security/build-workflows",
+                    "workflow": "../untrusted.yml",
+                }]
+            },
+        }), encoding="utf-8")
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), \\
+             patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh"), \\
+             patch("scanner.attestation.subprocess.run") as run:
+            result = verify_attestation(
+                self.path, repo="owner/repo", source_ref="refs/tags/v1"
+            )
+        self.assertEqual(result["status"], "policy_error")
+        run.assert_not_called()
+
     @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
     @patch("scanner.attestation.subprocess.run", side_effect=subprocess.TimeoutExpired("gh", 90))
     def test_timeout_is_incomplete(self, _run, _which):
