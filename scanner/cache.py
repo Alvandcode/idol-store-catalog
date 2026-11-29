@@ -1,4 +1,4 @@
-"""Hash-keyed result cache. Incomplete assessments are always retried."""
+"""Release-fingerprint result cache. Incomplete assessments are always retried."""
 from __future__ import annotations
 
 import hashlib
@@ -12,6 +12,7 @@ from .util import atomic_write_json
 
 
 def cache_key(*fingerprints: str) -> str:
+    """Build a stable key from release identity and asset metadata fingerprints."""
     digest = hashlib.sha256()
     digest.update(CACHE_POLICY_KEY.encode())
     for value in sorted(fingerprints):
