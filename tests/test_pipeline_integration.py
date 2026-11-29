@@ -72,6 +72,7 @@ class PipelineIntegrationTest(unittest.TestCase):
         # Pipeline orchestration tests are deterministic; each engine wrapper
         # has its own focused tests and is not re-run for every fixture case.
         self._engine_patches = [
+            patch("scanner.pipeline.verify_attestation", return_value={"status": "verified", "available": True}),
             patch("scanner.pipeline.clamav.scan", return_value={
                 "engine": "clamav", "available": True, "status": "no_detection",
                 "detections": [],
