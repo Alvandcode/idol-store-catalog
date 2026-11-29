@@ -1,0 +1,34 @@
+name: Artifact Attestation Real-World Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: read
+
+concurrency:
+  group: attestation-smoke
+  cancel-in-progress: false
+
+jobs:
+  verify-real-artifacts:
+    name: Verify one attested and one unattested release asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Confirm GitHub CLI
+        run: gh --version
+
+      - name: Run real artifact verification
+        run: python3 scripts/attestation_smoke.py
