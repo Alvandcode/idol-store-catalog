@@ -153,6 +153,10 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                 penalty, severity = 15, "medium"
             elif "apk_signature_unverified" in normalized:
                 penalty, severity = 4, "low"
+            elif "apk_previous_release_digest_mismatch" in normalized:
+                penalty, severity = 25, "high"
+            elif "apk_previous_release_digest_unverifiable" in normalized:
+                penalty, severity = 8, "low"
             else:
                 penalty, severity = 5, "low"
             _append(findings, engine="binary-inspection", severity=severity, penalty=penalty,
