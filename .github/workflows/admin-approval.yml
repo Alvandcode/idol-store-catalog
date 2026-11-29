@@ -167,6 +167,7 @@ jobs:
               gh api -X PATCH "repos/$REPO/issues/$REQ_NUM" -f state=closed --silent || true
             fi
             # بستن issue تایید اصلی هم فقط در صورت موفقیت کامل دعوت
+            if [ "$HTTPCODE" = "201" ] || [ "$HTTPCODE" = "204" ]; then
               APP_NUM=$(gh api "repos/$REPO/issues?state=open&per_page=50" --jq '.[] | select(.title | startswith("[admin-approve]")) | select(.title | test("'$LOGIN'"; "i")) | .number' | head -1 || true)
               if [ -n "$APP_NUM" ]; then
                 gh api -X PATCH "repos/$REPO/issues/$APP_NUM" -f state=closed --silent || true
