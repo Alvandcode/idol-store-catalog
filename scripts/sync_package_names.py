@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 import re
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any
 
 from scanner import REPORT_SCHEMA_VERSION, SCANNER_VERSION
 
-PACKAGE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$")
+PACKAGE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def sync_catalog(catalog: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
@@ -78,9 +79,9 @@ def main() -> int:
     report = json.loads(Path(args.report).read_text(encoding="utf-8"))
     result = sync_catalog(catalog, report)
     if result["updated"]:
-        catalog["updatedAt"] = __import__("datetime").date.today().isoformat()
+        catalog["updatedAt"] = date.today().isoformat()
         catalog_path.write_text(
-            json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     print(json.dumps(result, ensure_ascii=False, indent=2))
