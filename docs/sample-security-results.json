@@ -27,7 +27,7 @@
       "release_version": "v1.0.0",
       "overall_status": "ASSESSED",
       "status": "warning",
-      "trust_percent": 92,
+      "trust_percent": 88,
       "assessment_coverage_percent": 100,
       "trust_model": "evidence-weighted-heuristic-v1",
       "risk_level": "medium",
@@ -35,7 +35,7 @@
         {
           "engine": "osv-scanner",
           "severity": "medium",
-          "penalty": 8,
+          "penalty": 12,
           "description": "Example dependency finding",
           "location": "dependency"
         }
