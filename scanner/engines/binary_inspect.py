@@ -1,24 +1,16 @@
-"""Binary/format inspection engine for release assets (analysis only, never execution).
-
-For each asset:
-- SHA-256 before and after scanning (integrity verification).
-- Format classification via `file` (no execution).
-- ZIP/APK inner listing: detect embedded executables (PE/ELF), nested
-  archives, and count entries — metadata reading only, no extraction.
-- Optional Android signature verification with apksigner when present.
-"""
+"""Binary metadata inspection; downloaded artifacts are never executed."""
 from __future__ import annotations
 
-import io
 import zipfile
-import zlib
 from pathlib import Path
 from typing import Any
 
+from ..config import MAX_ARCHIVE_RATIO, MAX_ARCHIVE_TOTAL_BYTES
 from ..util import now_iso, sha256_file
 from .base import base_result, run_tool
 
-APK_SIGNATURE_MISSING = "unsigned"
+MAX_ZIP_ENTRIES = 5000
+EXECUTABLE_MAGICS = (b"MZ", b"\x7fELF")
 
 
 def _file_type(path: Path) -> str:
@@ -28,69 +20,124 @@ def _file_type(path: Path) -> str:
     return "unknown"
 
 
-def _zip_inventory(data: bytes) -> dict[str, Any]:
-    inv: dict[str, Any] = {"is_zip": False}
+def _zip_inventory(path: Path) -> dict[str, Any]:
+    inv: dict[str, Any] = {
+        "is_zip": False, "entry_count": 0, "nested_archives": [],
+        "embedded_executables": [], "declared_total_bytes": 0,
+    }
     try:
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        # ZipFile reads the central directory; it does not extract the archive.
+        with zipfile.ZipFile(path) as archive:
             inv["is_zip"] = True
-            entries = archive.namelist()
-            inv["entry_count"] = len(entries)
-            inv["nested_archives"] = [n[:200] for n in entries if n.lower().endswith((".zip", ".jar", ".apk", ".7z", ".rar", ".tar", ".gz"))][:50]
-            inv["embedded_executables"] = []
-            total = 0
-            for name in entries[:5000]:
-                total += archive.getinfo(name).file_size
-                head = b""
-                with archive.open(name) as fh:
-                    head = fh.read(4)
-                if head.startswith((b"MZ", b"\x7fELF")):
-                    inv["embedded_executables"].append(name[:200])
+            infos = archive.infolist()
+            inv["entry_count"] = len(infos)
+            inv["nested_archives"] = [
+                info.filename[:200] for info in infos
+                if info.filename.lower().endswith(
+                    (".zip", ".jar", ".apk", ".7z", ".rar", ".tar", ".gz", ".tgz")
+                )
+            ][:50]
+            total = sum(max(0, info.file_size) for info in infos)
             inv["declared_total_bytes"] = total
-    except (zipfile.BadZipFile, zlib.error, OSError):
+            if len(infos) > MAX_ZIP_ENTRIES:
+                inv["entry_limit_exceeded"] = True
+            if total > MAX_ARCHIVE_TOTAL_BYTES:
+                inv["expanded_size_limit_exceeded"] = True
+            suspicious_ratios = [
+                info.filename[:200] for info in infos
+                if info.file_size > 0 and (
+                    info.compress_size == 0
+                    or info.file_size / max(1, info.compress_size) > MAX_ARCHIVE_RATIO
+                )
+            ]
+            if suspicious_ratios:
+                inv["high_compression_ratio_entries"] = suspicious_ratios[:50]
+
+            for info in infos[:MAX_ZIP_ENTRIES]:
+                if info.is_dir():
+                    continue
+                try:
+                    with archive.open(info, "r") as handle:
+                        head = handle.read(4)
+                except (OSError, RuntimeError, zipfile.BadZipFile):
+                    inv.setdefault("entry_read_errors", []).append(info.filename[:200])
+                    continue
+                if head.startswith(EXECUTABLE_MAGICS):
+                    inv["embedded_executables"].append(info.filename[:200])
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, RuntimeError):
         inv["corrupt"] = True
     return inv
 
 
+def _verify_apk_signature(path: Path, has_v1_signature: bool) -> tuple[str, str | None]:
+    run = run_tool(
+        ["apksigner", "verify", "--verbose", "--print-certs", str(path)],
+        timeout=120,
+    )
+    if not run["available"]:
+        return ("present_unverified" if has_v1_signature else "unverified",
+                "apksigner is not installed; cryptographic signature was not verified")
+    if run["exit_code"] == 0:
+        return "verified", None
+    return "invalid", (run.get("output") or "APK signature verification failed")[-1500:]
+
+
 def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
-    """Inspect one downloaded asset file. Never executes the file."""
+    """Inspect one downloaded asset using bounded metadata reads only."""
     result = base_result("binary-inspection")
-    result["available"] = True
-    result["scanned_at"] = now_iso()
-    result["size_bytes"] = path.stat().st_size
-    result["sha256"] = pre_hash or sha256_file(path)
-    result["file_type"] = _file_type(path)
-    with path.open("rb") as handle:
-        data_head = handle.read(4) if result["size_bytes"] >= 4 else handle.read()
-    result["is_zip_container"] = data_head[:2] == b"PK"
-    result["zip_inventory"] = None
-    result["apk_signature"] = None
-    if result["is_zip_container"]:
-        try:
-            data = path.read_bytes()
-        except OSError as exc:
-            result["status"] = "scan_error"
-            result["error"] = str(exc)[:300]
-            return result
-        inv = _zip_inventory(data)
-        result["zip_inventory"] = inv
-        names = []
-        try:
-            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+    try:
+        result["size_bytes"] = path.stat().st_size
+        result["sha256"] = pre_hash or sha256_file(path)
+        result["file_type"] = _file_type(path)
+        result["scanned_at"] = now_iso()
+        with path.open("rb") as handle:
+            magic = handle.read(4)
+        result["is_zip_container"] = magic[:2] == b"PK"
+        result["zip_inventory"] = None
+        result["apk_signature"] = None
+        result["flags"] = []
+
+        if result["is_zip_container"]:
+            inv = _zip_inventory(path)
+            result["zip_inventory"] = inv
+            if inv.get("corrupt"):
+                result.update({"available": True, "status": "corrupt_archive"})
+                return result
+            with zipfile.ZipFile(path) as archive:
                 names = archive.namelist()
-        except Exception:
-            names = []
-        is_apk = any(n == "AndroidManifest.xml" for n in names)
-        if is_apk:
-            if not any(n.startswith("META-INF/") and (n.endswith(".RSA") or n.endswith(".DSA") or n.endswith(".EC")) for n in names):
-                result["apk_signature"] = APK_SIGNATURE_MISSING
-            else:
-                result["apk_signature"] = "present"
-        if inv.get("corrupt"):
-            result["status"] = "corrupt_archive"
-            return result
-        if inv.get("nested_archives"):
-            result["flags"] = (result.get("flags") or []) + ["nested_archive_present"]
-        if inv.get("embedded_executables"):
-            result["flags"] = (result.get("flags") or []) + ["embedded_executables"]
-    result["status"] = "inspected"
-    return result
+            is_apk = "AndroidManifest.xml" in names
+            if is_apk:
+                has_v1 = any(
+                    n.startswith("META-INF/") and n.upper().endswith((".RSA", ".DSA", ".EC"))
+                    for n in names
+                )
+                signature, error = _verify_apk_signature(path, has_v1)
+                result["apk_signature"] = signature
+                if error:
+                    result["apk_signature_error"] = error
+                if signature == "invalid":
+                    result["flags"].append("apk_signature_invalid")
+                elif signature in ("unverified", "present_unverified"):
+                    result["flags"].append("apk_signature_unverified")
+
+            if inv.get("nested_archives"):
+                result["flags"].append("nested_archive_present")
+            if inv.get("embedded_executables"):
+                result["flags"].append("embedded_executables")
+            if inv.get("entry_limit_exceeded") or inv.get("expanded_size_limit_exceeded"):
+                result["flags"].append("archive_inspection_limit_exceeded")
+            if inv.get("high_compression_ratio_entries"):
+                result["flags"].append("suspicious_compression_ratio")
+            if inv.get("entry_read_errors"):
+                result["flags"].append("archive_entry_read_errors")
+
+        result["available"] = True
+        result["status"] = "inspected"
+        return result
+    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError) as exc:
+        result.update({
+            "available": True,
+            "status": "scan_error",
+            "error": f"{type(exc).__name__}: {exc}"[:500],
+        })
+        return result
