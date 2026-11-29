@@ -107,14 +107,17 @@ def verify_attestation(
         command = [
             gh, "attestation", "verify", str(artifact_path),
             "--repo", repo,
-            "--signer-repo", signer_repo,
             "--source-ref", source_ref,
             "--format", "json",
             "--jq", "map({verificationResult: {statement: {predicateType: .verificationResult.statement.predicateType, subject: .verificationResult.statement.subject}, signature: {certificate: {sourceRepositoryIdentifier: .verificationResult.signature.certificate.sourceRepositoryIdentifier, sourceRepository: .verificationResult.signature.certificate.sourceRepository, sourceRepositoryRef: .verificationResult.signature.certificate.sourceRepositoryRef, workflow: .verificationResult.signature.certificate.workflow}}}})",
             "--limit", str(MAX_ATTESTATIONS_PER_CHECK),
         ]
         if workflow:
+            # gh treats signer-repo and signer-workflow as mutually exclusive.
+            # A fully qualified workflow path also pins its repository.
             command.extend(["--signer-workflow", f"{signer_repo}/{workflow}"])
+        else:
+            command.extend(["--signer-repo", signer_repo])
 
         try:
             completed = subprocess.run(
