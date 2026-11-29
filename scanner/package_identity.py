@@ -113,11 +113,11 @@ def identify_source_package(source_root: Path | None, release_tag: str) -> dict[
         if "applicationIdSuffix" in content:
             suffix_modules.append(rel_path)
         app_ids.update(re.findall(
-            r"applicationId[ \\t]*=?[ \\t]*[\\\"']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
+            r'''applicationId[ ]*=?[ ]*["']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)["']''',
             content,
         ))
         namespaces.update(re.findall(
-            r"namespace[ \\t]*=?[ \\t]*[\\\"']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
+            r'''namespace[ ]*=?[ ]*["']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)["']''',
             content,
         ))
 
