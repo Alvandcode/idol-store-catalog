@@ -322,7 +322,16 @@ def _scan_assets(
     def scan_one(asset: dict[str, Any]) -> dict[str, Any]:
         name = str(asset.get("name") or "asset")
         size = int(asset.get("size") or 0)
-        item: dict[str, Any] = {"name": name, "declared_size": size}
+        item: dict[str, Any] = {
+            "name": name,
+            "declared_size": size,
+            "release_asset_id": asset.get("id"),
+            "release_asset_content_type": asset.get("content_type"),
+            "release_asset_created_at": asset.get("created_at"),
+            "release_asset_updated_at": asset.get("updated_at"),
+            "release_asset_digest": asset.get("digest"),
+            "release_digest_status": "not_provided",
+        }
         if size > config.max_asset_bytes:
             item.update({"status": "not_scanned_size_limit", "sha256": None})
             return item
@@ -330,6 +339,18 @@ def _scan_assets(
             data = client.download(asset.get("browser_download_url", ""), config.max_asset_bytes)
             item["size"] = len(data)
             item["sha256"] = sha256_bytes(data)
+            declared_digest = str(asset.get("digest") or "").strip().lower()
+            if declared_digest:
+                if declared_digest.startswith("sha256:") and len(declared_digest) == 71:
+                    expected_digest = declared_digest.split(":", 1)[1]
+                    if all(char in "0123456789abcdef" for char in expected_digest):
+                        item["release_digest_status"] = (
+                            "verified" if expected_digest == item["sha256"] else "mismatch"
+                        )
+                    else:
+                        item["release_digest_status"] = "invalid_format"
+                else:
+                    item["release_digest_status"] = "unsupported_format"
             asset_id = str(asset.get("id") or item["sha256"][:12])
             path = root / "assets" / f"{asset_id}-{safe_filename(name)}"
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -347,7 +368,10 @@ def _scan_assets(
 
             post_hash = sha256_file(path)
             item["sha256_after_scan"] = post_hash
-            item["integrity_verified"] = post_hash == item["sha256"]
+            item["integrity_verified"] = (
+                post_hash == item["sha256"]
+                and item["release_digest_status"] != "mismatch"
+            )
             review = fp_registry.lookup(item["sha256"])
             if review:
                 item["manual_review"] = review
