@@ -63,6 +63,7 @@ def scan_app(
         "coverage_gaps": [],
         "skipped_files": [],
         "trust_findings": [],
+        "release_history": {"status": "not_checked", "comparisons": []},
         "execution_statistics": {
             "api_calls": 0, "downloaded_bytes": 0, "duration_note": "single-run"
         },
@@ -72,7 +73,9 @@ def scan_app(
         from .github_client import repo_ref
         repo = repo_ref(entry["github_repository"])
         releases = client.api_json(f"/repos/{repo}/releases?per_page=20")
-        stable = next((r for r in releases if not r.get("draft") and not r.get("prerelease")), None)
+        stable_releases = [r for r in releases if not r.get("draft") and not r.get("prerelease")]
+        stable = stable_releases[0] if stable_releases else None
+        previous_stable = stable_releases[1] if len(stable_releases) > 1 else None
         if not stable:
             entry["warnings"].append("No stable release was available to assess.")
             return _finalize(entry)
@@ -126,6 +129,7 @@ def scan_app(
             root = Path(tmp)
             _scan_sources(entry, repo, tag, root, client, config, rules_dir)
             _scan_assets(entry, stable, root, client, config, rules_dir, fp_registry)
+            _compare_previous_signers(entry, previous_stable, root, client, config)
     except (UnsafeArchive, GitHubError) as exc:
         entry["scan_errors"].append(str(exc)[:500])
     except Exception as exc:
@@ -168,6 +172,101 @@ def scan_app(
         store = {k: entry[k] for k in entry if k != "from_cache"}
         cache.store(app_id, key, store)
     return _finalize(entry)
+
+
+
+def _compare_previous_signers(
+    entry: dict[str, Any],
+    previous_release: dict[str, Any] | None,
+    root: Path,
+    client: GitHubClient,
+    config: AppConfig,
+) -> None:
+    """Compare APK signing-certificate fingerprints with the prior stable release."""
+    if not previous_release:
+        entry["release_history"] = {"status": "no_previous_release", "comparisons": []}
+        return
+
+    previous_version = str(previous_release.get("tag_name") or "unknown")
+    previous_assets = {
+        str(asset.get("name") or "").lower(): asset
+        for asset in (previous_release.get("assets", []) or [])
+        if str(asset.get("name") or "").lower().endswith(".apk")
+    }
+    comparisons = []
+    for current in entry.get("scanned_assets", []):
+        name = str(current.get("name") or "unnamed")
+        binary = current.get("binary") or {}
+        if binary.get("apk_signature") is None:
+            continue
+        comparison: dict[str, Any] = {
+            "asset": name,
+            "previous_release_version": previous_version,
+            "status": "no_matching_previous_asset",
+            "signer_changed": None,
+        }
+        previous_asset = previous_assets.get(name.lower())
+        if not previous_asset:
+            comparisons.append(comparison)
+            continue
+        if int(previous_asset.get("size") or 0) > config.max_asset_bytes:
+            comparison["status"] = "previous_asset_size_limit"
+            comparisons.append(comparison)
+            continue
+        try:
+            data = client.download(
+                str(previous_asset.get("browser_download_url") or ""),
+                config.max_asset_bytes,
+            )
+            previous_path = root / "previous-release" / safe_filename(name)
+            previous_path.parent.mkdir(parents=True, exist_ok=True)
+            previous_path.write_bytes(data)
+            previous_signing = binary_inspect.inspect_signers(previous_path)
+            current_signers = binary.get("apk_signers") or []
+            previous_signers = previous_signing.get("signers") or []
+            if (
+                binary.get("apk_signature") != "verified"
+                or previous_signing.get("status") != "verified"
+                or not current_signers
+                or not previous_signers
+            ):
+                comparison["status"] = "signer_unverified"
+            else:
+                current_digests = sorted({
+                    str(item.get("certificate_sha256") or "").lower()
+                    for item in current_signers if item.get("certificate_sha256")
+                })
+                previous_digests = sorted({
+                    str(item.get("certificate_sha256") or "").lower()
+                    for item in previous_signers if item.get("certificate_sha256")
+                })
+                if not current_digests or not previous_digests:
+                    comparison["status"] = "signer_fingerprint_missing"
+                else:
+                    changed = current_digests != previous_digests
+                    comparison.update({
+                        "status": "signer_changed" if changed else "unchanged",
+                        "signer_changed": changed,
+                        "current_certificate_sha256": current_digests,
+                        "previous_certificate_sha256": previous_digests,
+                    })
+                    if changed:
+                        binary.setdefault("flags", []).append("apk_signer_changed")
+            binary["signer_history"] = comparison
+        except (GitHubError, OSError, ValueError) as exc:
+            comparison["status"] = "comparison_error"
+            comparison["error"] = str(exc)[:300]
+        comparisons.append(comparison)
+
+    entry["release_history"] = {
+        "status": "compared" if comparisons else "no_apk_assets",
+        "previous_release_version": previous_version,
+        "comparisons": comparisons,
+    }
+    if any(item["status"] not in ("unchanged", "signer_changed") for item in comparisons):
+        entry["warnings"].append(
+            "One or more APK signing-history comparisons could not be completed or matched."
+        )
 
 
 def _scan_sources(
