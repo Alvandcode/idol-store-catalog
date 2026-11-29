@@ -144,6 +144,7 @@ class TrustScoreTests(unittest.TestCase):
         asset = clean_asset(binary={
             "status": "inspected", "flags": ["apk_signature_invalid"],
             "apk_signature": "invalid",
+            "android_analysis": {"status": "inspected", "available": True, "findings": []},
         })
         result = evaluate(
             source_scan=clean_source(), scanned_assets=[asset],
