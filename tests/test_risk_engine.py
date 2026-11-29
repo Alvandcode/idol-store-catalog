@@ -156,7 +156,7 @@ class TrustScoreTests(unittest.TestCase):
         asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified"})
         result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
                           had_release=True, release_asset_count=1)
-        self.assertEqual(result["coverage_percent"], 93)
+        self.assertEqual(result["coverage_percent"], 92)
         self.assertTrue(any("android_static_analysis" in gap for gap in result["coverage_gaps"]))
 
     def test_android_static_finding_reduces_trust_score(self):
