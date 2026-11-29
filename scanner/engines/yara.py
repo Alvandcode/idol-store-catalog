@@ -1,8 +1,4 @@
-"""YARA engine using yara-python bindings (deterministic across environments).
-
-The apt `yara` CLI varies between runner distributions; the Python bindings
-are pinned via pip and behave identically locally and in CI.
-"""
+"""YARA engine with explicit per-file coverage and bounded file inventory."""
 from __future__ import annotations
 
 import os
@@ -13,14 +9,16 @@ from ..util import now_iso
 from .base import base_result
 
 try:
-    import yara as _yara  # yara-python
-except ImportError:  # pragma: no cover - CI installs yara-python
+    import yara as _yara
+except ImportError:  # pragma: no cover
     _yara = None
 
 MAX_SCAN_FILE_BYTES = 100 * 1024 * 1024
 MAX_FILES = 30000
-SEVERITY_MAP = {"critical": "critical", "high": "high", "medium": "medium", "low": "informational"}
-
+SEVERITY_MAP = {
+    "critical": "critical", "high": "high", "medium": "medium",
+    "low": "informational", "informational": "informational",
+}
 _RULES_CACHE: dict[str, Any] = {}
 
 
@@ -41,64 +39,90 @@ def _load_ruleset(rules_dir: Path) -> Any | None:
     return ruleset
 
 
-def _iter_files(root: Path):
-    count = 0
+def _iter_files(root: Path) -> tuple[list[Path], int]:
+    files: list[Path] = []
+    skipped = 0
+    if root.is_symlink():
+        return files, 1
+    if root.is_file():
+        try:
+            if root.stat().st_size > MAX_SCAN_FILE_BYTES:
+                return files, 1
+            return [root], 0
+        except OSError:
+            return files, 1
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        base = Path(dirpath)
+        dirnames[:] = [d for d in dirnames if not (base / d).is_symlink()]
         for name in filenames:
-            path = Path(dirpath) / name
+            path = base / name
             try:
                 if path.is_symlink() or path.stat().st_size > MAX_SCAN_FILE_BYTES:
+                    skipped += 1
                     continue
             except OSError:
+                skipped += 1
                 continue
-            count += 1
-            if count > MAX_FILES:
-                return
-            yield path
+            if len(files) >= MAX_FILES:
+                skipped += 1
+                continue
+            files.append(path)
+    return files, skipped
 
 
-def _match_file(ruleset: Any, path: Path) -> list[dict[str, str]]:
+def _match_file(ruleset: Any, path: Path) -> tuple[list[dict[str, str]], str | None]:
     findings = []
     try:
         matches = ruleset.match(str(path), timeout=120)
-    except _yara.TimeoutError:
-        return [{"tool": "yara", "rule": "SCAN_TIMEOUT", "severity": "informational", "file": str(path)[:300], "description": "rule evaluation timed out"}]
-    except (_yara.Error, OSError):
-        return []
+    except Exception as exc:
+        # yara-python exposes timeout and matching errors through version-
+        # specific exception classes; none may be converted into a clean scan.
+        label = "timeout" if "timeout" in type(exc).__name__.lower() else "match error"
+        return [], f"YARA {label} for {path.name}: {exc}"
     for match in matches:
         meta = match.meta or {}
+        severity = str(meta.get("severity", "medium")).lower()
         findings.append({
             "tool": "yara",
             "rule": match.rule,
-            "severity": SEVERITY_MAP.get(str(meta.get("severity", "medium")).lower(), "medium"),
+            "severity": SEVERITY_MAP.get(severity, "medium"),
             "file": str(path)[:300],
             "description": str(meta.get("description", ""))[:300],
         })
-    return findings
+    return findings, None
 
 
 def scan(path: Path, rules_dir: Path) -> dict[str, Any]:
     result = base_result("yara")
     if _yara is None:
-        result["status"] = "scanner_unavailable"
-        result["error"] = "yara-python not installed"
+        result.update({"status": "scanner_unavailable", "error": "yara-python not installed"})
         return result
-    result["version"] = _yara.__version__
+    result["version"] = getattr(_yara, "__version__", "unknown")
     try:
         ruleset = _load_ruleset(rules_dir)
     except RuntimeError as exc:
-        result["status"] = "scan_error"
-        result["error"] = str(exc)[:500]
+        result.update({"status": "scan_error", "error": str(exc)[:500]})
         return result
     if ruleset is None:
-        result["status"] = "scanner_unavailable"
-        result["error"] = "no YARA rule files found"
+        result.update({"status": "scanner_unavailable", "error": "no YARA rule files found"})
         return result
+
     result["available"] = True
     result["scanned_at"] = now_iso()
+    files, skipped = _iter_files(path)
     detections: list[dict[str, str]] = []
-    for file_path in _iter_files(path if path.is_dir() else path.parent):
-        detections.extend(_match_file(ruleset, file_path))
-    result["detections"] = detections[:200]
-    result["status"] = "detection" if detections else "no_detection"
+    errors: list[str] = []
+    for file_path in files:
+        found, error = _match_file(ruleset, file_path)
+        detections.extend(found)
+        if error:
+            errors.append(error)
+    result["files_scanned"] = len(files)
+    result["files_skipped"] = skipped
+    result["detections"] = detections[:500]
+    if skipped or errors:
+        result["status"] = "scan_error"
+        result["error"] = "; ".join(errors[:20])[:2000] or f"{skipped} file(s) skipped by YARA limits"
+    else:
+        result["status"] = "detection" if detections else "no_detection"
     return result

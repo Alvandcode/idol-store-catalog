@@ -15,7 +15,7 @@ class CacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = self._cache(tmp)
             key = cache_key("sha-1", "sha-2")
-            cache.store("app.id", key, {"release_version": "v1", "overall_status": "SAFE"})
+            cache.store("app.id", key, {"release_version": "v1", "overall_status": "ASSESSED", "trust_percent": 100, "assessment_coverage_percent": 100})
             loaded = cache.load("app.id", key)
             self.assertIsNotNone(loaded)
             self.assertEqual(loaded["release_version"], "v1")
@@ -33,6 +33,16 @@ class CacheTest(unittest.TestCase):
             cache.store("app.id", key, {"release_version": "v1", "overall_status": "SCAN_ERROR"})
             self.assertIsNone(cache.load("app.id", key))
 
+    def test_incomplete_assessment_is_never_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = self._cache(tmp)
+            key = cache_key("partial")
+            cache.store("app.id", key, {
+                "release_version": "v1", "overall_status": "INCOMPLETE",
+                "trust_percent": 35, "assessment_coverage_percent": 35,
+            })
+            self.assertIsNone(cache.load("app.id", key))
+
     def test_corrupt_cache_file_is_a_miss(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = self._cache(tmp)
@@ -41,6 +51,16 @@ class CacheTest(unittest.TestCase):
             path.parent.mkdir(parents=True)
             path.write_text("{broken json", encoding="utf-8")
             self.assertIsNone(cache.load("app.id", key))
+
+    def test_valid_json_non_object_cache_is_a_miss(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = self._cache(tmp)
+            key = cache_key("non-object")
+            path = cache._path("app.id", key)
+            path.parent.mkdir(parents=True)
+            for payload in ("[]", "null", '"text"', "123"):
+                path.write_text(payload, encoding="utf-8")
+                self.assertIsNone(cache.load("app.id", key), payload)
 
     def test_hash_changes_detect_new_content(self):
         h1 = sha256_bytes(b"content v1")

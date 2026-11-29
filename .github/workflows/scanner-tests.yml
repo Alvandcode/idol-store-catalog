@@ -1,0 +1,52 @@
+name: Scanner Regression Tests
+# Manual dispatch runs the complete regression suite against the selected branch head.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "fix/**"
+      - "security/**"
+    paths:
+      - "scanner/**"
+      - "tests/**"
+      - ".github/workflows/scanner-tests.yml"
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scanner-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Scanner unit and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install system scanners
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clamav clamav-freshclam file apksigner gh
+          sudo systemctl stop clamav-freshclam.service 2>/dev/null || true
+          # This runner has no clamd daemon; avoid a stale NotifyClamd target.
+          sudo sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
+          sudo freshclam --quiet
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Python scanners
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check "semgrep>=1.78,<2" "yara-python>=4.3,<5" "androguard>=4.1.3,<5"
+
+      - name: Run regression suite
+        run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,55 @@
+name: Artifact Attestation Real-World Smoke Test
+
+on:
+  push:
+    branches:
+      - "fix/security-scanner-coverage-v2"
+    paths:
+      - "scanner/attestation.py"
+      - "scanner/github_client.py"
+      - "scanner-config/trusted-attestation-signers.json"
+      - "scripts/attestation_smoke.py"
+      - ".github/workflows/attestation-smoke.yml"
+      - ".github/workflows/scanner-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scanner/attestation.py"
+      - "scanner/github_client.py"
+      - "scanner-config/trusted-attestation-signers.json"
+      - "scripts/attestation_smoke.py"
+      - ".github/workflows/attestation-smoke.yml"
+      - ".github/workflows/scanner-tests.yml"
+  # Manual dispatch validates the selected branch HEAD; push changes to this file also trigger the smoke test.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: read
+
+concurrency:
+  group: attestation-smoke
+  cancel-in-progress: false
+
+jobs:
+  verify-real-artifacts:
+    name: Verify one attested and one unattested release asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Confirm GitHub CLI
+        run: gh --version
+
+      - name: Run real artifact verification
+        run: python3 scripts/attestation_smoke.py

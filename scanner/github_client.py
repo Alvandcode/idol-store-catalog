@@ -1,24 +1,33 @@
-"""GitHub API client with SSRF protection, rate-limit handling and size-capped downloads.
+"""GitHub API client with SSRF protection, safe redirects and bounded downloads.
 
-Security rules enforced here:
-- Only github.com / api.github.com URLs are ever requested (validated host).
-- Redirect targets are re-validated; redirect count is capped.
-- Every download is size-capped; nothing is written to disk until hashed.
-- The GitHub token is used only in Authorization headers, never in reports.
+Security rules:
+- HTTPS only, exact GitHub-owned host allowlist, standard TLS port only.
+- Credentials are sent only to api.github.com, never release/CDN hosts.
+- Redirect destinations are revalidated and cross-host credentials are stripped.
+- Downloads are size-capped while streaming (at most one byte over the cap).
 """
 from __future__ import annotations
 
 import json
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
 
 from . import USER_AGENT
-from .config import DOWNLOAD_TIMEOUT_SECONDS, HTTP_RETRIES, MAX_REDIRECTS
+from .config import API_CALL_BUDGET_PER_APP, DOWNLOAD_TIMEOUT_SECONDS, HTTP_RETRIES, MAX_REDIRECTS
 
-_ALLOWED_HOSTS = {"github.com", "www.github.com", "api.github.com", "objects.githubusercontent.com", "raw.githubusercontent.com", "codeload.github.com"}
+_ALLOWED_HOSTS = {
+    "github.com",
+    "www.github.com",
+    "api.github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "raw.githubusercontent.com",
+    "codeload.github.com",
+}
 _CHUNK = 1024 * 1024
 
 
@@ -35,9 +44,19 @@ class SSRFBlocked(GitHubError):
 
 
 def validate_url(url: str) -> str:
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in ("https",):
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        port = parsed.port
+    except ValueError as exc:
+        raise SSRFBlocked("Malformed URL blocked") from exc
+    if parsed.scheme != "https":
         raise SSRFBlocked(f"Non-HTTPS URL blocked: {url[:120]}")
+    if parsed.username is not None or parsed.password is not None:
+        raise SSRFBlocked("URL credentials are not allowed")
+    if port not in (None, 443):
+        raise SSRFBlocked("Non-standard HTTPS port blocked")
+    if parsed.fragment:
+        raise SSRFBlocked("URL fragments are not allowed")
     host = (parsed.hostname or "").lower()
     if host not in _ALLOWED_HOSTS:
         raise SSRFBlocked(f"Host not allowed: {host}")
@@ -45,11 +64,7 @@ def validate_url(url: str) -> str:
 
 
 def repo_ref(value: str) -> str:
-    """Accept 'owner/repo' or full GitHub URL; return 'owner/repo'.
-
-    The returned value is validated against the owner/repo grammar so it can
-    only ever be used as a URL path segment, never as a shell command.
-    """
+    """Accept 'owner/repo' or full GitHub URL; return a normalized repo name."""
     value = str(value).strip().rstrip("/")
     if value.lower().startswith(("http://", "https://")) or "github.com" in value.split("/")[0]:
         parsed = urllib.parse.urlparse(value if "://" in value else "https://" + value)
@@ -59,45 +74,73 @@ def repo_ref(value: str) -> str:
     else:
         parts = [p for p in value.split("/") if p]
     if len(parts) >= 2:
-        candidate = f"{parts[0]}/{parts[1]}"
+        owner, name = parts[0], parts[1]
+        if owner in (".", "..") or name in (".", ".."):
+            raise GitHubError("Repository path traversal segments are not allowed")
+        candidate = f"{owner}/{name}"
         if candidate.endswith(".git"):
-            candidate = candidate[: -len(".git")]
+            candidate = candidate[:-4]
+            name = candidate.split("/", 1)[1]
         import re
-
-        if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", candidate):
+        if (
+            owner not in (".", "..")
+            and name not in (".", "..")
+            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", candidate)
+        ):
             return candidate
     raise GitHubError(f"Unsupported GitHub repository reference: {value[:120]}")
 
 
 class GitHubClient:
-    def __init__(self, token: str | None = None):
+    def __init__(self, token: str | None = None, api_call_budget: int = API_CALL_BUDGET_PER_APP):
         self.token = token or ""
         self.calls = 0
+        self.api_call_budget = max(1, int(api_call_budget))
+        self._api_budget_lock = threading.Lock()
 
-    def _headers(self, binary: bool) -> dict:
+    def _consume_api_call(self) -> None:
+        """Atomically account for one outbound GitHub REST request attempt."""
+        with self._api_budget_lock:
+            if self.calls >= self.api_call_budget:
+                raise RateLimitError(
+                    f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
+                )
+            self.calls += 1
+
+    def _headers(self, binary: bool, host: str | None = None) -> dict:
         headers = {
             "User-Agent": USER_AGENT,
             "Accept": "application/octet-stream" if binary else "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }
-        if self.token:
+        if self.token and (host or "").lower() == "api.github.com":
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
     def _open(self, url: str, binary: bool):
         validate_url(url)
-        req = urllib.request.Request(url, headers=self._headers(binary))
-        opener = urllib.request.build_opener(_SafeRedirectHandler())
+        host = urllib.parse.urlsplit(url).hostname
+        req = urllib.request.Request(url, headers=self._headers(binary, host))
+        opener = urllib.request.build_opener(_SafeRedirectHandler(self))
         return opener.open(req, timeout=DOWNLOAD_TIMEOUT_SECONDS)
 
     def request(self, url: str, *, binary: bool = False, max_bytes: int | None = None) -> bytes:
+        validate_url(url)
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
         last_error: Exception | None = None
         for attempt in range(HTTP_RETRIES + 1):
+            # Count every outbound REST attempt, including retries.
+            if host == "api.github.com":
+                self._consume_api_call()
             try:
                 with self._open(url, binary) as response:
                     data = bytearray()
                     while True:
-                        part = response.read(_CHUNK)
+                        read_size = _CHUNK
+                        if max_bytes is not None:
+                            remaining = max_bytes - len(data)
+                            read_size = min(_CHUNK, max(1, remaining + 1))
+                        part = response.read(read_size)
                         if not part:
                             break
                         data.extend(part)
@@ -123,8 +166,6 @@ class GitHubClient:
         raise GitHubError(f"Request failed: {url[:120]}") from last_error
 
     def api_json(self, path: str) -> Any:
-        """path is an API path such as '/repos/owner/repo/releases'."""
-        self.calls += 1
         url = f"https://api.github.com{path}"
         return json.loads(self.request(url).decode("utf-8"))
 
@@ -133,14 +174,27 @@ class GitHubClient:
 
 
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Cap redirects; every redirect target is validated by GitHubClient._open."""
-
+    """Cap redirects and account for API redirects without leaking credentials."""
     max_redirections = MAX_REDIRECTS
+
+    def __init__(self, client: GitHubClient):
+        super().__init__()
+        self.client = client
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         validate_url(newurl)
+        new_host = (urllib.parse.urlsplit(newurl).hostname or "").lower()
+        if new_host == "api.github.com":
+            self.client._consume_api_call()
         count = getattr(req, "_idol_redirect_count", 0)
         if count >= self.max_redirections:
             raise GitHubError("Too many redirects")
-        req._idol_redirect_count = count + 1  # type: ignore[attr-defined]
-        return urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
+        redirected = urllib.request.HTTPRedirectHandler.redirect_request(
+            self, req, fp, code, msg, headers, newurl
+        )
+        if redirected is not None:
+            old_host = (urllib.parse.urlsplit(req.full_url).hostname or "").lower()
+            if old_host != new_host:
+                redirected.remove_header("Authorization")
+            redirected._idol_redirect_count = count + 1
+        return redirected

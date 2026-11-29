@@ -1,104 +1,195 @@
 import unittest
+
 from scanner.risk_engine import evaluate
-from scanner import models
 
 
-def ok_source(**overrides):
+def clean_source(**overrides):
     source = {
-        "clamav": {"status": "no_detection"},
-        "dependency": {"status": "no_known_vulnerabilities", "vulnerabilities": []},
-        "yara": {"status": "no_detection", "detections": []},
-        "semgrep": {"status": "no_findings", "findings": []},
-        "gitleaks": {"status": "no_findings", "findings": []},
+        "clamav": {"status": "no_detection", "available": True, "detections": []},
+        "dependency": {"status": "no_known_vulnerabilities", "available": True, "vulnerabilities": []},
+        "yara": {"status": "no_detection", "available": True, "detections": []},
+        "semgrep": {"status": "no_findings", "available": True, "findings": []},
+        "gitleaks": {"status": "no_findings", "available": True, "findings": []},
     }
     source.update(overrides)
     return source
 
 
-def ok_asset(name="app.apk", **overrides):
+def clean_asset(**overrides):
     asset = {
-        "name": name,
+        "name": "app.apk",
         "status": "no_detection",
-        "sha256": "a" * 64,
-        "binary": {"status": "inspected", "flags": []},
-        "clamav": {"status": "no_detection"},
-        "yara": {"status": "no_detection", "detections": []},
+        "integrity_verified": True,
+        "binary": {"status": "inspected", "flags": [], "apk_signature": "verified",
+                   "android_analysis": {"status": "inspected", "available": True, "findings": []}},
+        "clamav": {"status": "no_detection", "available": True, "detections": []},
+        "yara": {"status": "no_detection", "available": True, "detections": []},
+        "attestation": {"status": "verified", "available": True},
     }
     asset.update(overrides)
     return asset
 
 
-class RiskEngineTest(unittest.TestCase):
-    def test_safe_requires_all_required_engines(self):
-        status, risk, blocking, warnings = evaluate(
-            source_scan=ok_source(), scanned_assets=[ok_asset()], had_release=True)
-        self.assertEqual(status, models.SAFE)
-        self.assertEqual(blocking, [])
+class TrustScoreTests(unittest.TestCase):
+    def evaluate_clean(self, **kwargs):
+        return evaluate(
+            source_scan=clean_source(),
+            scanned_assets=[clean_asset()],
+            had_release=True,
+            release_asset_count=1,
+            **kwargs,
+        )
 
-    def test_nothing_found_is_not_safe_when_tool_missing(self):
-        source = ok_source()
-        source["clamav"]["status"] = "scanner_unavailable"
-        status, *_ = evaluate(source_scan=source, scanned_assets=[ok_asset()], had_release=True)
-        self.assertEqual(status, models.INCOMPLETE)
+    def test_complete_clean_assessment_scores_100(self):
+        result = self.evaluate_clean()
+        self.assertEqual(result["trust_percent"], 100)
+        self.assertEqual(result["coverage_percent"], 100)
+        self.assertEqual(result["assessment_status"], "ASSESSED")
+        self.assertEqual(result["findings"], [])
 
-    def test_clamav_source_detection_is_dangerous(self):
-        status, risk, blocking, _ = evaluate(
-            source_scan=ok_source(clamav={"status": "detection", "detections": [{"signature": "X"}]}),
-            scanned_assets=[], had_release=True)
-        self.assertEqual(status, models.DANGEROUS)
-        self.assertEqual(risk, "critical")
+    def test_missing_engine_reduces_coverage_and_never_claims_safe(self):
+        source = clean_source()
+        source.pop("yara")
+        result = evaluate(
+            source_scan=source, scanned_assets=[clean_asset()],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["coverage_percent"], 90)
+        self.assertLess(result["trust_percent"], 100)
+        self.assertEqual(result["assessment_status"], "INCOMPLETE")
 
-    def test_clamav_asset_detection_is_dangerous_and_blocking(self):
-        asset = ok_asset(clamav={"status": "detection", "detections": [{"signature": "Win.Virus"}]})
-        status, risk, blocking, _ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
-        self.assertEqual(status, models.DANGEROUS)
-        self.assertTrue(blocking)
+    def test_unavailable_engine_is_not_counted_as_complete(self):
+        source = clean_source()
+        source["clamav"] = {"status": "no_detection", "available": False}
+        result = evaluate(
+            source_scan=source, scanned_assets=[clean_asset()],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertLess(result["coverage_percent"], 100)
+        self.assertGreaterEqual(result["trust_percent"], 1)
 
-    def test_yara_critical_is_dangerous_medium_is_warning(self):
-        asset = ok_asset(yara={"status": "detection", "detections": [{"rule": "r", "severity": "medium"}]})
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
-        self.assertEqual(status, models.WARNING)
-        asset2 = ok_asset(yara={"status": "detection", "detections": [{"rule": "r", "severity": "critical"}]})
-        status2, risk2, _, _ = evaluate(source_scan=ok_source(), scanned_assets=[asset2], had_release=True)
-        self.assertEqual(status2, models.DANGEROUS)
-        self.assertEqual(risk2, "critical")
+    def test_skipped_asset_reduces_coverage_but_still_returns_percentage(self):
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[],
+            skipped_assets=[{"name": "notes.txt", "reason": "unsupported_file_type"}],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["coverage_percent"], 50)
+        self.assertEqual(result["trust_percent"], 50)
+        self.assertEqual(result["assessment_status"], "INCOMPLETE")
 
-    def test_osv_vulnerabilities_are_warning_not_dangerous(self):
-        source = ok_source(dependency={"status": "vulnerabilities_found",
-                                       "vulnerabilities": [{"id": "GHSA-x", "severity": "medium"}]})
-        status, risk, _, warnings = evaluate(source_scan=source, scanned_assets=[ok_asset()], had_release=True)
-        self.assertEqual(status, models.WARNING)
-        self.assertEqual(risk, "medium")
-        self.assertTrue(any("dependency" in w for w in warnings))
+    def test_missing_artifact_attestation_reduces_coverage(self):
+        asset = clean_asset()
+        asset.pop("attestation")
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["coverage_percent"], 95)
+        self.assertTrue(any("artifact_attestation" in gap for gap in result["coverage_gaps"]))
 
-    def test_skipped_asset_makes_result_incomplete(self):
-        asset = ok_asset(status="not_scanned_size_limit")
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
-        self.assertEqual(status, models.INCOMPLETE)
+    def test_unverified_artifact_attestation_is_scored_as_evidence(self):
+        asset = clean_asset(attestation={"status": "unverified", "available": True,
+                                         "reason": "no verified record"})
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 87)
+        self.assertTrue(any(f["engine"] == "artifact-attestation" for f in result["findings"]))
 
-    def test_unsupported_format_asset_is_incomplete_not_safe(self):
-        asset = ok_asset(status="not_scanned_unsupported_format")
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
-        self.assertEqual(status, models.INCOMPLETE)
+    def test_clamav_detection_is_evidence_not_install_block(self):
+        source = clean_source(clamav={
+            "status": "detection", "available": True,
+            "detections": [{"signature": "Eicar-Test"}],
+        })
+        result = evaluate(
+            source_scan=source, scanned_assets=[clean_asset()],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 10)
+        self.assertEqual(result["risk_level"], "critical")
+        self.assertEqual(result["assessment_status"], "ASSESSED")
+        self.assertNotIn("blocking_evidence", result)
 
-    def test_no_release_is_not_scanned(self):
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[], had_release=False)
-        self.assertEqual(status, models.NOT_SCANNED)
+    def test_critical_yara_detection_reduces_score(self):
+        asset = clean_asset(yara={
+            "status": "detection", "available": True,
+            "detections": [{"rule": "critical_rule", "severity": "critical"}],
+        })
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 20)
+        self.assertEqual(result["risk_level"], "critical")
 
-    def test_technical_error_is_scan_error_not_clean(self):
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[], had_release=True,
-                              technical_error="disk full")
-        self.assertEqual(status, models.SCAN_ERROR)
+    def test_dependency_vulnerability_penalty(self):
+        source = clean_source(dependency={
+            "status": "vulnerabilities_found", "available": True,
+            "vulnerabilities": [{"id": "GHSA-test", "severity": "high"}],
+        })
+        result = evaluate(
+            source_scan=source, scanned_assets=[clean_asset()],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 75)
+        self.assertTrue(any(f["engine"] == "osv-scanner" for f in result["findings"]))
 
-    def test_corrupt_archive_is_incomplete(self):
-        asset = ok_asset(binary={"status": "corrupt_archive", "flags": []})
-        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
-        self.assertEqual(status, models.INCOMPLETE)
+    def test_integrity_mismatch_invalidates_all_asset_coverage(self):
+        asset = clean_asset(integrity_verified=False)
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["coverage_percent"], 50)
+        self.assertIn("asset:app.apk:integrity_not_verified", result["coverage_gaps"])
 
-    def test_gitleaks_secrets_are_warning(self):
-        source = ok_source(gitleaks={"status": "secrets_found", "findings": [{"rule": "r"}]})
-        status, *_ = evaluate(source_scan=source, scanned_assets=[], had_release=True)
-        self.assertEqual(status, models.WARNING)
+    def test_scan_error_still_returns_a_numeric_percentage(self):
+        result = evaluate(
+            source_scan={}, scanned_assets=[], had_release=True,
+            technical_error="network failed", release_asset_count=1,
+        )
+        self.assertEqual(result["assessment_status"], "SCAN_ERROR")
+        self.assertGreaterEqual(result["trust_percent"], 1)
+        self.assertLessEqual(result["trust_percent"], 100)
+        self.assertLess(result["trust_percent"], 100)
+
+    def test_no_release_returns_one_percent_and_zero_coverage(self):
+        result = evaluate(source_scan={}, scanned_assets=[], had_release=False)
+        self.assertEqual(result["trust_percent"], 1)
+        self.assertEqual(result["coverage_percent"], 0)
+        self.assertEqual(result["assessment_status"], "NOT_SCANNED")
+
+    def test_invalid_apk_signature_is_a_penalty(self):
+        asset = clean_asset(binary={
+            "status": "inspected", "flags": ["apk_signature_invalid"],
+            "apk_signature": "invalid",
+            "android_analysis": {"status": "inspected", "available": True, "findings": []},
+        })
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 55)
+        self.assertEqual(result["risk_level"], "high")
+
+    def test_missing_android_static_analysis_reduces_coverage(self):
+        asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified"})
+        result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
+                          had_release=True, release_asset_count=1)
+        self.assertEqual(result["coverage_percent"], 94)
+        self.assertTrue(any("android_static_analysis" in gap for gap in result["coverage_gaps"]))
+
+    def test_android_static_finding_reduces_trust_score(self):
+        asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified",
+            "android_analysis": {"status": "inspected", "available": True, "findings": [
+                {"category": "dynamic_code_loading", "severity": "high", "penalty": 12,
+                 "evidence": ["DexClassLoader"]}]}})
+        result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
+                          had_release=True, release_asset_count=1)
+        self.assertEqual(result["trust_percent"], 88)
+        self.assertTrue(any(f["engine"] == "android-static-analysis" for f in result["findings"]))
 
 
 if __name__ == "__main__":

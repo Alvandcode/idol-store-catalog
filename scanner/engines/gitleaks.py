@@ -25,8 +25,13 @@ def scan(path: Path) -> dict[str, Any]:
     elif run["exit_code"] in (0, 1) and report_path.exists():
         try:
             parsed = json.loads(report_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            parsed = []
+            if not isinstance(parsed, list):
+                raise ValueError("Gitleaks report root must be a JSON array")
+        except (json.JSONDecodeError, OSError, ValueError) as exc:
+            result["status"] = "scan_error"
+            result["error"] = f"Gitleaks produced an invalid report: {exc}"[:1000]
+            report_path.unlink(missing_ok=True)
+            return result
         findings = [
             {
                 "tool": "gitleaks",

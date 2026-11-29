@@ -1,50 +1,32 @@
-"""Status vocabulary. v2 statuses are uppercase; v1-compatible lowercase
-aliases keep the existing Android app working without changes.
-"""
+"""Neutral assessment states and backward-compatible display aliases."""
 from __future__ import annotations
 
-# App-level (report.results[].overall_status)
-APP_STATUSES = (
-    "SAFE",          # all required scans completed, nothing found
-    "LOW_RISK",      # minor findings only (e.g. informational gitleaks hits)
-    "WARNING",       # vulnerabilities or suspicious behaviour needing review
-    "DANGEROUS",     # malware identified with credible evidence
-    "INCOMPLETE",    # part of the scans did not run or tool unavailable
-    "NOT_SCANNED",   # no scan performed yet
-    "SCAN_ERROR",    # scan failed with a technical error
-)
+# These describe the assessment process, not a verdict about whether to install.
+APP_STATUSES = ("ASSESSED", "INCOMPLETE", "NOT_SCANNED", "SCAN_ERROR")
 
-# v1 aliases consumed by the Idol Store Android app
+# The legacy app consumes these strings. In particular, never emit "dangerous":
+# the scanner reports evidence and a score; installation remains the user's choice.
 V1_ALIASES = {
-    "SAFE": "no_detection",
-    "LOW_RISK": "no_detection",
-    "WARNING": "warning",
-    "DANGEROUS": "dangerous",
+    "ASSESSED": "no_detection",
     "INCOMPLETE": "incomplete",
     "NOT_SCANNED": "not_scanned",
     "SCAN_ERROR": "scan_error",
 }
 
 ASSET_STATUSES = (
-    "no_detection",          # scanners ran, nothing found (not a guarantee)
-    "malware_detected",      # credible malware evidence -> blocks download
-    "suspicious_content",    # needs human review -> WARNING
+    "no_detection",
+    "malware_detected",       # finding label only; does not block installation
+    "suspicious_content",
     "not_scanned_size_limit",
     "not_scanned_unsupported_format",
     "download_or_scan_error",
     "scan_error",
 )
 
-SAFE = "SAFE"
-LOW_RISK = "LOW_RISK"
-WARNING = "WARNING"
-DANGEROUS = "DANGEROUS"
+ASSESSED = "ASSESSED"
 INCOMPLETE = "INCOMPLETE"
 NOT_SCANNED = "NOT_SCANNED"
 SCAN_ERROR = "SCAN_ERROR"
-
-# Which app statuses block a download in the store UI: only DANGEROUS.
-BLOCKING_STATUSES = ("DANGEROUS",)
 
 ENGINE_CLAMAV = "clamav"
 ENGINE_YARA = "yara"
@@ -54,5 +36,7 @@ ENGINE_OSV = "osv-scanner"
 ENGINE_BINARY = "binary-inspection"
 
 
-def v1_status(overall: str) -> str:
+def v1_status(overall: str, *, has_findings: bool = False) -> str:
+    if overall == ASSESSED and has_findings:
+        return "warning"
     return V1_ALIASES.get(overall, "scan_error")

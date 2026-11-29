@@ -3,17 +3,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scanner import models
 from scanner.false_positives import FalsePositiveRegistry
-from scanner.models import APP_STATUSES, V1_ALIASES
 
 
 class ReportModelTest(unittest.TestCase):
-    def test_v1_alias_covers_all_statuses(self):
-        for status in APP_STATUSES:
-            self.assertIn(status, V1_ALIASES)
+    def test_assessment_states_are_neutral_and_non_blocking(self):
+        self.assertEqual(
+            set(models.APP_STATUSES),
+            {"ASSESSED", "INCOMPLETE", "NOT_SCANNED", "SCAN_ERROR"},
+        )
+        self.assertNotIn("DANGEROUS", models.APP_STATUSES)
+        self.assertNotIn("SAFE", models.APP_STATUSES)
+        self.assertNotIn("dangerous", models.V1_ALIASES.values())
 
-    def test_dangerous_alias_stays_blocking(self):
-        self.assertEqual(V1_ALIASES["DANGEROUS"], "dangerous")
+    def test_legacy_alias_is_warning_when_findings_exist(self):
+        self.assertEqual(models.v1_status("ASSESSED", has_findings=True), "warning")
+        self.assertEqual(models.v1_status("ASSESSED"), "no_detection")
+        self.assertEqual(models.v1_status("INCOMPLETE"), "incomplete")
 
     def test_false_positive_registry_lookup(self):
         with tempfile.TemporaryDirectory() as tmp:

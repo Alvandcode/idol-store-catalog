@@ -1,11 +1,9 @@
-"""Idol Security Scanner v2.
+"""Idol Security Scanner v2.3 — evidence-based trust scoring.
 
-Independent, free and open-source security scanner for the Idol Store catalog.
-Scans GitHub repository sources and release assets (APK/EXE/ZIP/MSI/JAR/...)
-without ever executing downloaded content. No VirusTotal, no paid services.
+Scans source archives and release assets without executing downloaded files.
+The trust percentage is a heuristic assessment, not a probability or guarantee.
 """
-
 SCANNER_NAME = "Idol Security Scanner"
-SCANNER_VERSION = "2.0.0"
-REPORT_SCHEMA_VERSION = 2
+SCANNER_VERSION = "2.6.1"
+REPORT_SCHEMA_VERSION = 3
 USER_AGENT = f"{SCANNER_NAME}/{SCANNER_VERSION}"
