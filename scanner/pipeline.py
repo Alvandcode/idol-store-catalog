@@ -1,8 +1,4 @@
-"""Per-application scanning pipeline.
-
-Downloaded files are never executed. Every published release asset is either
-scanned or explicitly recorded as skipped; skipped assets prevent SAFE.
-"""
+"""Per-application scanning pipeline. Downloaded files are never executed."""
 from __future__ import annotations
 
 import fnmatch
@@ -21,7 +17,10 @@ from .github_client import GitHubClient, GitHubError
 from .risk_engine import evaluate
 from .util import now_iso, safe_filename, sha256_bytes, sha256_file
 
-_ASSET_SCAN_EXTS = (".apk", ".exe", ".zip", ".msi", ".jar", ".dex", ".so", ".aar", ".7z", ".tar", ".gz", ".tgz", ".bin", ".ipa", ".whl")
+_ASSET_SCAN_EXTS = (
+    ".apk", ".aab", ".exe", ".zip", ".msi", ".jar", ".dex", ".so",
+    ".aar", ".7z", ".tar", ".gz", ".tgz", ".bin", ".ipa", ".whl",
+)
 
 
 def scan_app(
@@ -39,10 +38,14 @@ def scan_app(
         "github_repository": str(app.get("github") or ""),
         "scan_timestamp": now_iso(),
         "scanner_version": SCANNER_VERSION,
+        "trust_model": "evidence-weighted-heuristic-v1",
+        "trust_percent": 1,
+        "assessment_coverage_percent": 0,
         "from_cache": False,
         "release_version": None,
         "release_date": None,
         "overall_status": models.NOT_SCANNED,
+        "status": models.v1_status(models.NOT_SCANNED),
         "risk_level": "unknown",
         "source_scan": None,
         "scanned_assets": [],
@@ -50,19 +53,21 @@ def scan_app(
         "vulnerabilities": [],
         "warnings": [],
         "scan_errors": [],
+        "coverage_gaps": [],
         "skipped_files": [],
-        "execution_statistics": {"api_calls": 0, "downloaded_bytes": 0, "duration_note": "single-run"},
+        "trust_findings": [],
+        "execution_statistics": {
+            "api_calls": 0, "downloaded_bytes": 0, "duration_note": "single-run"
+        },
     }
+
     try:
         from .github_client import repo_ref
-
         repo = repo_ref(entry["github_repository"])
-        repo_data = client.api_json(f"/repos/{repo}")
         releases = client.api_json(f"/repos/{repo}/releases?per_page=20")
         stable = next((r for r in releases if not r.get("draft") and not r.get("prerelease")), None)
         if not stable:
-            entry["overall_status"] = models.NOT_SCANNED
-            entry["warnings"].append("no stable release found")
+            entry["warnings"].append("No stable release was available to assess.")
             return _finalize(entry)
         tag = str(stable.get("tag_name", ""))
         entry["release_version"] = tag
@@ -73,20 +78,33 @@ def scan_app(
         return _finalize(entry)
 
     release_assets = stable.get("assets", []) or []
-    asset_ids = [a.get("browser_download_url", "") for a in release_assets]
-    key = cache_key(tag, entry["github_repository"], *asset_ids)
+    asset_fingerprints = []
+    for asset in release_assets:
+        asset_fingerprints.extend([
+            str(asset.get("id", "")), str(asset.get("name", "")),
+            str(asset.get("size", "")), str(asset.get("updated_at", "")),
+            str(asset.get("digest", "")), str(asset.get("browser_download_url", "")),
+        ])
+    key = cache_key(
+        tag, entry["github_repository"], str(stable.get("id", "")),
+        str(stable.get("target_commitish", "")), *asset_fingerprints,
+    )
     cached = cache.load(app_id, key)
-    if cached and cached.get("release_version") == tag:
-        entry.update({k: cached[k] for k in cached if k not in ("from_cache", "cache_key", "scanner_version", "policy_key")})
+    if cached and cached.get("release_version") == tag and "trust_percent" in cached:
+        entry.update({
+            k: cached[k] for k in cached
+            if k not in ("from_cache", "cache_key", "scanner_version", "policy_key")
+        })
         entry["from_cache"] = True
         entry["scan_timestamp"] = now_iso()
+        entry.setdefault("trust_model", "evidence-weighted-heuristic-v1")
         entry["execution_statistics"]["cache_hit"] = True
         return _finalize(entry)
 
     try:
         with tempfile.TemporaryDirectory(prefix="idol-scan-v2-") as tmp:
             root = Path(tmp)
-            _scan_sources(entry, repo, tag, stable, root, client, config, rules_dir)
+            _scan_sources(entry, repo, tag, root, client, config, rules_dir)
             _scan_assets(entry, stable, root, client, config, rules_dir, fp_registry)
     except (UnsafeArchive, GitHubError) as exc:
         entry["scan_errors"].append(str(exc)[:500])
@@ -94,52 +112,59 @@ def scan_app(
         entry["scan_errors"].append(f"unexpected: {type(exc).__name__}: {exc}"[:500])
 
     entry["execution_statistics"]["api_calls"] = client.calls
-    status, risk, blocking, warnings = evaluate(
+    release_asset_count = len(release_assets)
+    assessment = evaluate(
         source_scan=entry["source_scan"] or {},
         scanned_assets=entry["scanned_assets"],
         had_release=True,
-        technical_error=None,
+        technical_error="; ".join(entry["scan_errors"]) if entry["scan_errors"] else None,
         skipped_assets=entry["skipped_files"],
-        release_asset_count=len(release_assets),
+        release_asset_count=release_asset_count,
     )
-    if entry["scan_errors"]:
-        status = models.SCAN_ERROR
-        risk = "unknown"
-    if status == models.INCOMPLETE:
-        entry["scan_errors"].extend(warnings)
-        warnings = []
-    entry["overall_status"] = status
-    entry["risk_level"] = risk
-    entry["blocking_evidence"] = blocking
-    entry["warnings"].extend(warnings)
-    entry["status"] = models.v1_status(status)
+    entry["trust_percent"] = assessment["trust_percent"]
+    entry["assessment_coverage_percent"] = assessment["coverage_percent"]
+    entry["overall_status"] = assessment["assessment_status"]
+    entry["risk_level"] = assessment["risk_level"]
+    entry["trust_findings"] = assessment["findings"]
+    entry["coverage_gaps"] = assessment["coverage_gaps"]
+    entry["warnings"].extend(assessment["warnings"])
+    entry["status"] = models.v1_status(
+        entry["overall_status"], has_findings=bool(entry["trust_findings"])
+    )
 
     src = entry["source_scan"] or {}
-    entry["detections"].extend(src.get("detections", []))
-    entry["vulnerabilities"].extend((src.get("dependency") or {}).get("vulnerabilities", []))
+    for engine_name in ("clamav", "yara"):
+        entry["detections"].extend((src.get(engine_name) or {}).get("detections", []))
+    entry["vulnerabilities"].extend(
+        (src.get("dependency") or {}).get("vulnerabilities", [])
+    )
+    for asset in entry["scanned_assets"]:
+        for engine_name in ("clamav", "yara"):
+            entry["detections"].extend((asset.get(engine_name) or {}).get("detections", []))
 
-    store = {k: entry[k] for k in entry if k not in ("from_cache",)}
-    store["release_version"] = entry["release_version"]
+    store = {k: entry[k] for k in entry if k != "from_cache"}
     cache.store(app_id, key, store)
     return _finalize(entry)
 
 
 def _scan_sources(
-    entry: dict[str, Any], repo: str, tag: str, stable: dict[str, Any],
-    root: Path, client: GitHubClient, config: AppConfig, rules_dir: Path,
+    entry: dict[str, Any], repo: str, tag: str, root: Path,
+    client: GitHubClient, config: AppConfig, rules_dir: Path,
 ) -> None:
     archive_url = f"https://codeload.github.com/{repo}/legacy.zip/refs/tags/{tag}"
     try:
         archive = client.download(archive_url, config.max_source_bytes)
     except GitHubError:
-        archive = client.download(f"https://api.github.com/repos/{repo}/zipball/{tag}", config.max_source_bytes)
-    entry["source_scan"] = {"sha256_source_archive": sha256_bytes(archive), "archive_bytes": len(archive)}
-    try:
-        source_dir = find_source_root(extract_zip_source(archive, root / "source", max_files=config.max_source_files))
-    except UnsafeArchive as exc:
-        entry["scan_errors"].append(str(exc)[:300])
-        entry["source_scan"]["status"] = "extraction_rejected"
-        return
+        archive = client.download(
+            f"https://api.github.com/repos/{repo}/zipball/{tag}", config.max_source_bytes
+        )
+    entry["source_scan"] = {
+        "sha256_source_archive": sha256_bytes(archive),
+        "archive_bytes": len(archive),
+    }
+    source_dir = find_source_root(
+        extract_zip_source(archive, root / "source", max_files=config.max_source_files)
+    )
     entry["source_scan"]["clamav"] = clamav.scan(source_dir)
     entry["source_scan"]["dependency"] = osv.scan(source_dir)
     entry["source_scan"]["yara"] = yara.scan(source_dir, rules_dir)
@@ -159,59 +184,81 @@ def _scan_assets(
         name = str(asset.get("name") or "asset")
         size = int(asset.get("size") or 0)
         item: dict[str, Any] = {"name": name, "declared_size": size}
-        url = asset.get("browser_download_url", "")
         if size > config.max_asset_bytes:
             item.update({"status": "not_scanned_size_limit", "sha256": None})
             return item
         try:
-            data = client.download(url, config.max_asset_bytes)
+            data = client.download(asset.get("browser_download_url", ""), config.max_asset_bytes)
+            item["size"] = len(data)
+            item["sha256"] = sha256_bytes(data)
+            asset_id = str(asset.get("id") or item["sha256"][:12])
+            path = root / "assets" / f"{asset_id}-{safe_filename(name)}"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+            # Run independent scanners even if binary inspection reports a
+            # malformed archive; one failed engine must not suppress evidence
+            # from the other engines.
+            try:
+                item["binary"] = binary_inspect.inspect(path, pre_hash=item["sha256"])
+            except Exception as exc:
+                item["binary"] = {"status": "scan_error", "error": str(exc)[:300]}
+            item["clamav"] = clamav.scan(path)
+            item["yara"] = yara.scan(path, rules_dir)
+
+            post_hash = sha256_file(path)
+            item["sha256_after_scan"] = post_hash
+            item["integrity_verified"] = post_hash == item["sha256"]
+            review = fp_registry.lookup(item["sha256"])
+            if review:
+                item["manual_review"] = review
+
+            if not item["integrity_verified"]:
+                item["status"] = "download_or_scan_error"
+                item["error"] = "file changed during scanning"
+            elif item["clamav"].get("status") == "detection" or any(
+                str(hit.get("severity", "")).lower() == "critical"
+                for hit in item["yara"].get("detections", [])
+            ):
+                item["status"] = "malware_detected"
+            elif (
+                item["yara"].get("detections")
+                or (item["binary"].get("flags") or [])
+                or item["binary"].get("apk_signature") == "unsigned"
+            ):
+                item["status"] = "suspicious_content"
+            elif (
+                item["binary"].get("status") != "inspected"
+                or item["clamav"].get("status") not in ("no_detection", "detection")
+                or item["yara"].get("status") not in ("no_detection", "detection")
+            ):
+                item["status"] = "scan_error"
+            else:
+                item["status"] = "no_detection"
+            return item
         except GitHubError as exc:
-            item.update({"status": "download_or_scan_error", "error": str(exc)[:400], "sha256": None})
+            item.update({
+                "status": "download_or_scan_error",
+                "error": str(exc)[:400],
+                "sha256": None,
+            })
             return item
-        path = root / "assets" / safe_filename(name)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        item["sha256"] = sha256_bytes(data)
-        item["size"] = len(data)
-        binary = binary_inspect.inspect(path, pre_hash=item["sha256"])
-        if binary.get("status") != "inspected":
-            item["status"] = "download_or_scan_error"
-            item["error"] = binary.get("error", "binary inspection did not complete")
-            item["binary"] = binary
+        except Exception as exc:
+            item.update({
+                "status": "scan_error",
+                "error": f"{type(exc).__name__}: {exc}"[:400],
+                "sha256": None,
+            })
             return item
-        cl = clamav.scan(path)
-        yr = yara.scan(path, rules_dir)
-        item["binary"] = binary
-        item["clamav"] = cl
-        item["yara"] = yr
-        post_hash = sha256_file(path)
-        item["sha256_after_scan"] = post_hash
-        item["integrity_verified"] = post_hash == item["sha256"]
-        review = fp_registry.lookup(item["sha256"])
-        if review:
-            item["manual_review"] = review
-        if not item["integrity_verified"]:
-            item["status"] = "download_or_scan_error"
-            item["error"] = "file changed during scanning"
-        elif cl.get("status") == "detection":
-            item["status"] = "malware_detected"
-        elif any(d.get("severity") == "critical" for d in yr.get("detections", [])):
-            item["status"] = "malware_detected"
-        elif yr.get("detections") or binary.get("flags"):
-            item["status"] = "suspicious_content"
-        else:
-            item["status"] = "no_detection"
-        return item
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(scan_one, assets))
-    entry["scanned_assets"].extend(results)
+        entry["scanned_assets"].extend(pool.map(scan_one, assets))
 
     for asset in release_assets:
         if _skip(asset, config):
             name = str(asset.get("name") or "unnamed")
-            ext_supported = name.lower().endswith(_ASSET_SCAN_EXTS)
-            reason = "configured_skip_glob" if ext_supported else "unsupported_file_type"
+            supported = name.lower().endswith(_ASSET_SCAN_EXTS)
+            reason = "configured_skip_glob" if supported else "unsupported_file_type"
             entry["skipped_files"].append({"name": name, "reason": reason})
 
 
@@ -219,9 +266,11 @@ def _skip(asset: dict[str, Any], config: AppConfig) -> bool:
     name = str(asset.get("name") or "")
     if not name.lower().endswith(_ASSET_SCAN_EXTS):
         return True
-    return any(fnmatch.fnmatch(name, pat) for pat in config.skip_asset_globs)
+    return any(fnmatch.fnmatch(name, pattern) for pattern in config.skip_asset_globs)
 
 
 def _finalize(entry: dict[str, Any]) -> dict[str, Any]:
+    entry.setdefault("trust_percent", 1)
+    entry.setdefault("assessment_coverage_percent", 0)
     entry.setdefault("status", models.v1_status(entry.get("overall_status", models.SCAN_ERROR)))
     return entry
