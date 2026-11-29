@@ -1,12 +1,9 @@
 """Manual, network-backed smoke test for real GitHub artifact attestations.
 
-Latest verifier regression: external signer workflow uses the CLI's mutually exclusive signer-workflow selector.
-
-Downloads two public release artifacts but never extracts or executes them:
-- cli/cli v2.103.3: known SLSA provenance from deployment.yml on refs/heads/trunk.
-- 2dust/v2rayNG 2.3.15: repository attestation page reports no attestations.
-
-Run only from the dedicated workflow_dispatch workflow.
+The positive fixture uses a trusted reusable workflow and an explicitly pinned
+branch source ref, even though the release itself is tagged. The negative
+fixture has no attestation. Files are downloaded and hashed but never extracted
+or executed.
 """
 from __future__ import annotations
 
@@ -25,6 +22,7 @@ from scanner.github_client import GitHubClient
 
 POSITIVE = {
     "repo": "cli/cli",
+    "release_tag_ref": "refs/tags/v2.103.3",
     "source_ref": "refs/heads/trunk",
     "signer_repo": "cli/cli",
     "workflow": ".github/workflows/deployment.yml",
@@ -67,6 +65,7 @@ def main() -> int:
                 POSITIVE["repo"]: [{
                     "repository": POSITIVE["signer_repo"],
                     "workflow": POSITIVE["workflow"],
+                    "source_ref": POSITIVE["source_ref"],
                 }]
             },
         }), encoding="utf-8")
@@ -74,7 +73,9 @@ def main() -> int:
         attestation.TRUSTED_SIGNERS_FILE = policy
         try:
             positive = attestation.verify_attestation(
-                positive_file, repo=POSITIVE["repo"], source_ref=POSITIVE["source_ref"]
+                positive_file,
+                repo=POSITIVE["repo"],
+                source_ref=POSITIVE["release_tag_ref"],
             )
             if positive.get("status") != "verified":
                 raise RuntimeError(
@@ -97,6 +98,7 @@ def main() -> int:
         "positive": {
             "repo": POSITIVE["repo"],
             "status": positive["status"],
+            "expected_source_ref": positive.get("expected_source_ref"),
             "signer_repository": positive.get("signer_repository"),
             "signer_workflow_policy": positive.get("signer_workflow_policy"),
         },
