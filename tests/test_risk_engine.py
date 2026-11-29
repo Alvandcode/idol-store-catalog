@@ -131,6 +131,7 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(result["assessment_status"], "SCAN_ERROR")
         self.assertGreaterEqual(result["trust_percent"], 1)
         self.assertLessEqual(result["trust_percent"], 100)
+        self.assertLess(result["trust_percent"], 100)
 
     def test_no_release_returns_one_percent_and_zero_coverage(self):
         result = evaluate(source_scan={}, scanned_assets=[], had_release=False)
