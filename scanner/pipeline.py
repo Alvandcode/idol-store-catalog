@@ -252,6 +252,8 @@ def _compare_previous_signers(
                     })
                     if changed:
                         binary.setdefault("flags", []).append("apk_signer_changed")
+                        if current.get("status") not in ("malware_detected", "download_or_scan_error"):
+                            current["status"] = "suspicious_content"
             binary["signer_history"] = comparison
         except (GitHubError, OSError, ValueError) as exc:
             comparison["status"] = "comparison_error"
