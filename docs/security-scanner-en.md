@@ -41,7 +41,7 @@ These are process states, not install verdicts. The application-level report doe
 - ZIP/APK inspection reads bounded metadata and small entry headers rather than loading the full archive into memory.
 - A META-INF certificate file alone does not prove APK signature validity. apksigner performs cryptographic verification; without it, signature state is unverified.
 - Incomplete/error results are never reused from cache.
-- Scanner version and scoring policy changes invalidate prior cached entries.
+- Cache keys include the immutable commit SHA resolved from the release tag and release-asset metadata. If the tag cannot be resolved, cache use is bypassed. Scanner version and scoring-policy changes also invalidate prior entries.
 
 ## Output
 
