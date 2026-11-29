@@ -252,10 +252,12 @@ def _scan_assets(
                 or item["yara"].get("detections")
                 or (item["binary"].get("flags") or [])
                 or item["binary"].get("apk_signature") == "unsigned"
+                or (item["binary"].get("android_analysis") or {}).get("findings")
             ):
                 item["status"] = "suspicious_content"
             elif (
                 item["binary"].get("status") != "inspected"
+                or (item["binary"].get("android_analysis") or {}).get("status") not in ("inspected", "not_applicable")
                 or item["clamav"].get("status") not in ("no_detection", "detection")
                 or item["yara"].get("status") not in ("no_detection", "detection")
             ):
