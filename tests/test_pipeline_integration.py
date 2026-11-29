@@ -198,6 +198,41 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertTrue(any(f["engine"] == "binary-inspection" for f in entry["trust_findings"]))
         self.assertEqual(entry["risk_level"], "high")
 
+    def test_publisher_digest_mismatch_invalidates_asset_integrity(self):
+        class DigestMismatchClient(FakeClient):
+            def api_json(self, path):
+                data = super().api_json(path)
+                if "releases" in path:
+                    data[0]["assets"][0]["digest"] = "sha256:" + ("0" * 64)
+                return data
+
+        entry = scan_app(
+            APP, DigestMismatchClient(), self.config, self.root, self.cache, self.fp
+        )
+        asset = entry["scanned_assets"][0]
+        self.assertEqual(asset["release_digest_status"], "mismatch")
+        self.assertFalse(asset["integrity_verified"])
+        self.assertIn("integrity_not_verified", " ".join(entry["coverage_gaps"]))
+        self.assertEqual(entry["overall_status"], models.INCOMPLETE)
+
+    def test_publisher_digest_match_is_recorded(self):
+        import hashlib
+
+        class DigestMatchClient(FakeClient):
+            def api_json(self, path):
+                data = super().api_json(path)
+                if "releases" in path:
+                    payload = self.download(data[0]["assets"][0]["browser_download_url"], 1024)
+                    data[0]["assets"][0]["digest"] = "sha256:" + hashlib.sha256(payload).hexdigest()
+                return data
+
+        entry = scan_app(
+            APP, DigestMatchClient(), self.config, self.root, self.cache, self.fp
+        )
+        asset = entry["scanned_assets"][0]
+        self.assertEqual(asset["release_digest_status"], "verified")
+        self.assertTrue(asset["integrity_verified"])
+
     def test_android_static_finding_is_visible_on_asset(self):
         binary_result = {
             "engine": "binary-inspection", "available": True,
