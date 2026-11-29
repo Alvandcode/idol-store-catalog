@@ -1,6 +1,8 @@
 import unittest
+import tempfile
+from pathlib import Path
 
-from scanner.package_identity import identify_package
+from scanner.package_identity import identify_package, identify_source_package
 
 
 def apk(name, package, digest="a" * 64):
@@ -63,6 +65,50 @@ class PackageIdentityTests(unittest.TestCase):
     def test_non_apk_release_has_no_package_identity(self):
         result = identify_package([{"name": "source.zip"}], [], "v1")
         self.assertEqual(result["status"], "not_found")
+
+    def test_extracts_unique_gradle_application_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            module = root / "app"
+            module.mkdir()
+            (module / "build.gradle.kts").write_text(
+                'plugins { id("com.android.application") }\\n'
+                'android { namespace = "org.example.client" }\\n'
+                'defaultConfig { applicationId = "org.example.client" }\\n',
+                encoding="utf-8",
+            )
+            result = identify_source_package(root, "v2")
+            self.assertEqual(result["status"], "verified_source")
+            self.assertEqual(result["package_name"], "org.example.client")
+
+    def test_gradle_suffix_is_not_assumed_to_be_installed_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            module = root / "app"
+            module.mkdir()
+            (module / "build.gradle").write_text(
+                'plugins { id "com.android.application" }\\n'
+                'android { applicationId "org.example.client"; applicationIdSuffix ".debug" }',
+                encoding="utf-8",
+            )
+            result = identify_source_package(root, "v2")
+            self.assertEqual(result["status"], "incomplete")
+            self.assertIsNone(result["package_name"])
+
+    def test_conflicting_gradle_app_modules_are_not_guessed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, package in (("app", "org.example.one"), ("demo", "org.example.two")):
+                module = root / name
+                module.mkdir()
+                (module / "build.gradle").write_text(
+                    f'plugins {{ id "com.android.application" }}\\n'
+                    f'android {{ applicationId "{package}" }}',
+                    encoding="utf-8",
+                )
+            result = identify_source_package(root, "v2")
+            self.assertEqual(result["status"], "conflict")
+            self.assertIsNone(result["package_name"])
 
 
 if __name__ == "__main__":
