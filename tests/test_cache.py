@@ -52,6 +52,16 @@ class CacheTest(unittest.TestCase):
             path.write_text("{broken json", encoding="utf-8")
             self.assertIsNone(cache.load("app.id", key))
 
+    def test_valid_json_non_object_cache_is_a_miss(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = self._cache(tmp)
+            key = cache_key("non-object")
+            path = cache._path("app.id", key)
+            path.parent.mkdir(parents=True)
+            for payload in ("[]", "null", '"text"', "123"):
+                path.write_text(payload, encoding="utf-8")
+                self.assertIsNone(cache.load("app.id", key), payload)
+
     def test_hash_changes_detect_new_content(self):
         h1 = sha256_bytes(b"content v1")
         h2 = sha256_bytes(b"content v2")
