@@ -1,162 +1,255 @@
-"""Security Risk Engine — independent, documented, testable.
+"""Evidence-weighted trust score.
 
-Aggregates per-engine results into exactly one of the public statuses.
-SAFE is possible only when every required engine completed and every
-published release asset was covered by the required asset scanners.
+The percentage is a transparent heuristic, NOT a calibrated probability and
+never an install/deny verdict. It combines scan coverage with observed findings.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from . import models
-
-CRITICAL_YARA = "critical"
-
-SOURCE_ENGINE_STATES = {
+SOURCE_WEIGHTS = {
+    "clamav": 14,
+    "dependency": 11,
+    "yara": 10,
+    "semgrep": 9,
+    "gitleaks": 6,
+}
+SOURCE_STATES = {
     "clamav": {"no_detection", "detection"},
     "dependency": {"no_known_vulnerabilities", "vulnerabilities_found", "no_manifests"},
     "yara": {"no_detection", "detection"},
     "semgrep": {"no_findings", "findings"},
     "gitleaks": {"no_findings", "secrets_found"},
 }
-ASSET_CLAMAV_STATES = {"no_detection", "detection"}
+ASSET_WEIGHT = 50
+ASSET_CHECK_WEIGHTS = {"binary": 0.40, "clamav": 0.40, "yara": 0.20}
 
 
-def _engine_status(scan: dict[str, Any] | None) -> str:
-    if not scan:
+def _status(result: dict[str, Any] | None) -> str:
+    if not isinstance(result, dict):
         return "missing"
-    return str(scan.get("status", "scan_error"))
+    if result.get("available") is False:
+        return "unavailable"
+    return str(result.get("status", "scan_error"))
 
 
-def _required_missing(
-    source: dict[str, Any],
-    assets_scanned: list[dict[str, Any]],
-) -> list[str]:
-    missing: list[str] = []
-    for engine, accepted in SOURCE_ENGINE_STATES.items():
-        if _engine_status(source.get(engine)) not in accepted:
-            missing.append(f"source:{engine}")
+def _complete(result: dict[str, Any] | None, accepted: set[str]) -> bool:
+    return _status(result) in accepted
 
-    for asset in assets_scanned:
-        name = asset.get("name", "unnamed")
-        if _engine_status(asset.get("clamav")) not in ASSET_CLAMAV_STATES:
-            missing.append(f"asset:{name}:clamav")
+
+def _append(
+    findings: list[dict[str, Any]],
+    *,
+    engine: str,
+    severity: str,
+    penalty: int,
+    description: str,
+    evidence: Any = None,
+    location: str = "source",
+) -> None:
+    findings.append({
+        "engine": engine,
+        "severity": severity,
+        "penalty": penalty,
+        "description": description[:400],
+        "location": location[:300],
+        "evidence": evidence,
+    })
+
+
+def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+
+    clam = source.get("clamav") or {}
+    for hit in clam.get("detections") or []:
+        _append(findings, engine="clamav", severity="critical", penalty=90,
+                description="ClamAV malware signature matched in repository source",
+                evidence=hit)
+    if _status(clam) == "detection" and not clam.get("detections"):
+        _append(findings, engine="clamav", severity="critical", penalty=90,
+                description="ClamAV reported a malware detection in repository source")
+
+    yara = source.get("yara") or {}
+    for hit in yara.get("detections") or []:
+        sev = str(hit.get("severity", "medium")).lower()
+        penalty = {"critical": 80, "high": 55, "medium": 25, "informational": 10, "low": 10}.get(sev, 20)
+        _append(findings, engine="yara", severity=sev, penalty=penalty,
+                description=f"YARA rule matched: {hit.get('rule', 'unknown rule')}",
+                evidence=hit, location=str(hit.get("file", "source")))
+
+    dep = source.get("dependency") or {}
+    for vuln in dep.get("vulnerabilities") or []:
+        sev = str(vuln.get("severity", "medium")).lower()
+        penalty = {"critical": 30, "high": 25, "medium": 12, "low": 6}.get(sev, 8)
+        _append(findings, engine="osv-scanner", severity=sev, penalty=penalty,
+                description=f"Known dependency vulnerability: {vuln.get('id', 'unknown')}",
+                evidence=vuln, location=str(vuln.get("source", "dependency")))
+
+    sem = source.get("semgrep") or {}
+    for hit in sem.get("findings") or []:
+        sev = str(hit.get("severity", "info")).lower()
+        penalty = {"error": 18, "critical": 18, "high": 15, "warning": 8, "medium": 8, "low": 3, "info": 2}.get(sev, 4)
+        _append(findings, engine="semgrep", severity=sev, penalty=penalty,
+                description=str(hit.get("message") or hit.get("rule") or "Static-analysis finding"),
+                evidence=hit, location=str(hit.get("file", "source")))
+
+    leaks = source.get("gitleaks") or {}
+    for hit in leaks.get("findings") or []:
+        _append(findings, engine="gitleaks", severity="high", penalty=20,
+                description=f"Possible exposed secret: {hit.get('rule', 'secret pattern')}",
+                evidence=hit, location=str(hit.get("file", "source")))
+
+    for asset in assets:
+        name = str(asset.get("name", "unnamed"))
+        location = f"asset:{name}"
+        ac = asset.get("clamav") or {}
+        for hit in ac.get("detections") or []:
+            _append(findings, engine="clamav", severity="critical", penalty=90,
+                    description="ClamAV malware signature matched in release asset",
+                    evidence=hit, location=location)
+        if _status(ac) == "detection" and not ac.get("detections"):
+            _append(findings, engine="clamav", severity="critical", penalty=90,
+                    description="ClamAV reported a malware detection in release asset",
+                    location=location)
+
+        ay = asset.get("yara") or {}
+        for hit in ay.get("detections") or []:
+            sev = str(hit.get("severity", "medium")).lower()
+            penalty = {"critical": 80, "high": 55, "medium": 25, "informational": 10, "low": 10}.get(sev, 20)
+            _append(findings, engine="yara", severity=sev, penalty=penalty,
+                    description=f"YARA rule matched: {hit.get('rule', 'unknown rule')}",
+                    evidence=hit, location=location)
+
         binary = asset.get("binary") or {}
-        if binary.get("status") != "inspected":
-            missing.append(f"asset:{name}:binary-inspection")
-    return missing
+        flags = binary.get("flags") or []
+        for flag in flags:
+            normalized = str(flag).lower()
+            penalty = 15 if "embedded_executable" in normalized else 5
+            _append(findings, engine="binary-inspection", severity="medium", penalty=penalty,
+                    description=f"Binary structure requires review: {flag}", location=location)
+        if binary.get("apk_signature") == "unsigned":
+            _append(findings, engine="binary-inspection", severity="low", penalty=8,
+                    description="APK has no recognized signing-certificate entry",
+                    location=location)
+
+    return findings
 
 
 def evaluate(
     *,
-    source_scan: dict[str, Any],
+    source_scan: dict[str, Any] | None,
     scanned_assets: list[dict[str, Any]],
     had_release: bool,
     technical_error: str | None = None,
     skipped_assets: list[dict[str, Any]] | None = None,
     release_asset_count: int | None = None,
-) -> tuple[str, str, list[str], list[str]]:
-    """Return (overall_status, risk_level, blocking_evidence, warnings).
+) -> dict[str, Any]:
+    """Return trust_percent, coverage_percent, assessment_status and evidence."""
+    source = source_scan or {}
+    skipped = skipped_assets or []
+    if not had_release:
+        return {
+            "trust_percent": 1,
+            "coverage_percent": 0,
+            "assessment_status": "NOT_SCANNED",
+            "risk_level": "unknown",
+            "findings": [],
+            "warnings": ["No stable release was available to assess."],
+            "coverage_gaps": ["stable_release_missing"],
+        }
 
-    A missing/failed required engine, skipped release asset, or release with
-    no downloadable assets is INCOMPLETE — never SAFE.
-    """
-    warnings: list[str] = []
-    blocking: list[str] = []
+    source_covered = sum(
+        weight for engine, weight in SOURCE_WEIGHTS.items()
+        if _complete(source.get(engine), SOURCE_STATES[engine])
+    )
+
+    if release_asset_count is None:
+        release_asset_count = len(scanned_assets) + len(skipped)
+    asset_covered = 0.0
+    if release_asset_count > 0:
+        per_asset = ASSET_WEIGHT / release_asset_count
+        for asset in scanned_assets:
+            # If the bytes changed during scanning, none of the asset checks
+            # can be relied upon even if individual tools returned a result.
+            if asset.get("integrity_verified") is False:
+                continue
+            binary_ok = _status(asset.get("binary")) == "inspected"
+            clam_ok = _complete(asset.get("clamav"), {"no_detection", "detection"})
+            yara_ok = _complete(asset.get("yara"), {"no_detection", "detection"})
+            if binary_ok:
+                asset_covered += per_asset * ASSET_CHECK_WEIGHTS["binary"]
+            if clam_ok:
+                asset_covered += per_asset * ASSET_CHECK_WEIGHTS["clamav"]
+            if yara_ok:
+                asset_covered += per_asset * ASSET_CHECK_WEIGHTS["yara"]
+
+    coverage = max(0.0, min(100.0, source_covered + asset_covered))
+    findings = _collect_findings(source, scanned_assets)
+    # Diminishing returns prevent dozens of duplicate findings from driving
+    # the score below the useful floor; a single credible malware match is severe.
+    raw_penalty = sum(int(item["penalty"]) for item in findings)
+    penalty = min(99, raw_penalty)
+    trust = max(1, min(100, round(coverage * (100 - penalty) / 100)))
+
+    gaps: list[str] = []
+    for engine, accepted in SOURCE_STATES.items():
+        if not _complete(source.get(engine), accepted):
+            gaps.append(f"source:{engine}:{_status(source.get(engine))}")
+    for asset in scanned_assets:
+        name = str(asset.get("name", "unnamed"))
+        if asset.get("integrity_verified") is False:
+            gaps.append(f"asset:{name}:integrity_not_verified")
+        if not _complete(asset.get("binary"), {"inspected"}):
+            gaps.append(f"asset:{name}:binary_inspection")
+        if not _complete(asset.get("clamav"), {"no_detection", "detection"}):
+            gaps.append(f"asset:{name}:clamav")
+        if not _complete(asset.get("yara"), {"no_detection", "detection"}):
+            gaps.append(f"asset:{name}:yara")
+    for item in skipped:
+        gaps.append(f"asset:{item.get('name', 'unnamed')}:{item.get('reason', 'skipped')}")
+    if release_asset_count == 0:
+        gaps.append("release:no_downloadable_assets")
+    if technical_error:
+        gaps.append(f"technical_error:{technical_error[:200]}")
 
     if technical_error:
-        return models.SCAN_ERROR, "unknown", [], [f"scan failed: {technical_error[:300]}"]
+        assessment_status = "SCAN_ERROR"
+    elif coverage < 99.5:
+        assessment_status = "INCOMPLETE"
+    else:
+        assessment_status = "ASSESSED"
 
-    if not had_release:
-        return models.NOT_SCANNED, "unknown", [], ["no stable release found"]
+    if any(f["severity"] == "critical" for f in findings):
+        risk_level = "critical"
+    elif any(f["severity"] in ("high", "error") for f in findings):
+        risk_level = "high"
+    elif findings:
+        risk_level = "medium"
+    elif coverage < 99.5:
+        risk_level = "unknown"
+    else:
+        risk_level = "low"
 
-    # 1) DANGEROUS — ClamAV detection on sources or any asset.
-    if _engine_status(source_scan.get("clamav")) == "detection":
-        return models.DANGEROUS, "critical", ["clamav detected malware in repository sources"], []
-    for asset in scanned_assets:
-        if _engine_status(asset.get("clamav")) == "detection":
-            return models.DANGEROUS, "critical", [f"clamav detected malware in asset {asset.get('name')}"], []
+    warnings = []
+    if findings:
+        warnings.append(f"{len(findings)} security finding(s) need user review.")
+    if gaps:
+        warnings.append(f"Assessment coverage is {round(coverage)}%; some checks did not complete.")
+    if technical_error:
+        warnings.append(f"Technical error: {technical_error[:250]}")
 
-    # 2) DANGEROUS — critical YARA evidence.
-    for yara_hit in _all_yara(source_scan, scanned_assets):
-        if str(yara_hit.get("severity", "")).lower() == CRITICAL_YARA:
-            return models.DANGEROUS, "critical", [f"yara critical rule {yara_hit.get('rule')}"], []
-
-    # 3) INCOMPLETE — missing required engines or incomplete asset coverage.
-    missing = _required_missing(source_scan, scanned_assets)
-    for asset in scanned_assets:
-        st = asset.get("status", "")
-        if st in (
-            "not_scanned_size_limit",
-            "not_scanned_unsupported_format",
-            "download_or_scan_error",
-            "scan_error",
-        ):
-            missing.append(f"asset:{asset.get('name')}:{st}")
-        if (asset.get("binary") or {}).get("status") == "corrupt_archive":
-            missing.append(f"asset:{asset.get('name')}:corrupt")
-
-    for skipped in skipped_assets or []:
-        missing.append(
-            f"asset:{skipped.get('name', 'unnamed')}:"
-            f"{skipped.get('reason', 'not_scanned')}"
-        )
-
-    if release_asset_count == 0:
-        missing.append("release:no_downloadable_assets")
-
-    if missing:
-        # Keep evidence deterministic and avoid duplicate messages.
-        return models.INCOMPLETE, "unknown", [], list(dict.fromkeys(missing))
-
-    # 4) WARNING — vulnerabilities and review findings.
-    osv = source_scan.get("dependency") or {}
-    vulns = osv.get("vulnerabilities") or []
-    if vulns:
-        warnings.append(f"{len(vulns)} known dependency vulnerabilities (OSV)")
-
-    yara_all = _all_yara(source_scan, scanned_assets)
-    if yara_all:
-        warnings.append(f"{len(yara_all)} YARA rule matches requiring review")
-
-    semgrep = source_scan.get("semgrep") or {}
-    sg = semgrep.get("findings") or []
-    if sg:
-        warnings.append(f"{len(sg)} static analysis findings (semgrep)")
-
-    gitleaks = source_scan.get("gitleaks") or {}
-    secrets = gitleaks.get("findings") or []
-    if secrets:
-        warnings.append(f"{len(secrets)} possible exposed secrets (gitleaks)")
-
-    for asset in scanned_assets:
-        binary = asset.get("binary") or {}
-        flags = binary.get("flags") or []
-        if flags:
-            warnings.append(f"asset {asset.get('name')}: {', '.join(flags)}")
-        if asset.get("status") == "suspicious_content":
-            warnings.append(f"asset {asset.get('name')}: suspicious content needs review")
-
-    if warnings:
-        critical = any(str(v.get("severity", "")).lower() == "high" for v in vulns) or any(
-            str(y.get("severity", "")).lower() == "high" for y in yara_all
-        )
-        return models.WARNING, ("high" if critical else "medium"), [], warnings
-
-    return models.SAFE, "low", [], warnings
+    return {
+        "trust_percent": trust,
+        "coverage_percent": round(coverage),
+        "assessment_status": assessment_status,
+        "risk_level": risk_level,
+        "findings": findings[:500],
+        "warnings": warnings,
+        "coverage_gaps": list(dict.fromkeys(gaps)),
+        "penalty_points": penalty,
+    }
 
 
-def _all_yara(source_scan: dict[str, Any], assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    hits: list[dict[str, Any]] = []
-    yara_src = source_scan.get("yara")
-    if yara_src:
-        hits.extend(yara_src.get("detections") or [])
-    for asset in assets:
-        ay = asset.get("yara")
-        if ay:
-            hits.extend(ay.get("detections") or [])
-    return hits
-
-
-def v1_overall(overall: str) -> str:
-    return models.v1_status(overall)
+def v1_overall(overall: str, *, has_findings: bool = False) -> str:
+    from . import models
+    return models.v1_status(overall, has_findings=has_findings)
