@@ -156,7 +156,7 @@ def scan_app(
         with tempfile.TemporaryDirectory(prefix="idol-scan-v2-") as tmp:
             root = Path(tmp)
             _scan_sources(entry, repo, tag, root, client, config, rules_dir)
-            _scan_assets(entry, stable, root, client, config, rules_dir, fp_registry)
+            _scan_assets(entry, stable, repo, tag, root, client, config, rules_dir, fp_registry)
             _compare_previous_signers(entry, previous_stable, root, client, config)
     except (UnsafeArchive, GitHubError) as exc:
         entry["scan_errors"].append(str(exc)[:500])
@@ -348,7 +348,7 @@ def _scan_sources(
 
 
 def _scan_assets(
-    entry: dict[str, Any], stable: dict[str, Any], root: Path,
+    entry: dict[str, Any], stable: dict[str, Any], repo: str, tag: str, root: Path,
     client: GitHubClient, config: AppConfig, rules_dir: Path,
     fp_registry: FalsePositiveRegistry,
 ) -> None:
