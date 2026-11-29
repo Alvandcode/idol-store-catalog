@@ -108,9 +108,21 @@ def scan_app(
             str(asset.get("size", "")), str(asset.get("updated_at", "")),
             str(asset.get("digest", "")), str(asset.get("browser_download_url", "")),
         ])
+    history_fingerprints = []
+    if previous_stable:
+        history_fingerprints.extend([
+            "previous-release", str(previous_stable.get("id", "")),
+            str(previous_stable.get("tag_name", "")),
+        ])
+        for asset in (previous_stable.get("assets", []) or []):
+            history_fingerprints.extend([
+                str(asset.get("id", "")), str(asset.get("name", "")),
+                str(asset.get("size", "")), str(asset.get("updated_at", "")),
+                str(asset.get("digest", "")), str(asset.get("browser_download_url", "")),
+            ])
     key = cache_key(
         tag, tag_commit_sha or "", entry["github_repository"], str(stable.get("id", "")),
-        str(stable.get("target_commitish", "")), *asset_fingerprints,
+        str(stable.get("target_commitish", "")), *asset_fingerprints, *history_fingerprints,
     )
     cached = cache.load(app_id, key) if tag_commit_sha else None
     if cached and cached.get("release_version") == tag and "trust_percent" in cached:
