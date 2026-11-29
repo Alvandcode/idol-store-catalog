@@ -1,45 +1,36 @@
-# راهنمای اتصال Idol Security Scanner به Idol Store
+# اتصال گزارش اعتماد امنیتی به Idol Store
 
-## آدرس عمومی گزارش
+## نشانی گزارش
+`https://raw.githubusercontent.com/Alvandcode/idol-store-catalog/main/security-results.json`
 
-```
-https://raw.githubusercontent.com/Alvandcode/idol-store-catalog/main/security-results.json
-```
+## فیلدهای اصلی هر برنامه
 
-این همان آدرسی است که اپلیکیشن اندروید در `SecurityRepository.kt` می‌خواند.
+| فیلد | کاربرد |
+|---|---|
+| `trust_percent` | امتیاز قابلیت اعتماد، عدد ۱ تا ۱۰۰ |
+| `assessment_coverage_percent` | پوشش واقعی اسکن، عدد ۰ تا ۱۰۰ |
+| `overall_status` | وضعیت فرایند: ASSESSED / INCOMPLETE / NOT_SCANNED / SCAN_ERROR |
+| `trust_model` | نسخه مدل امتیازدهی |
+| `trust_findings[]` | شواهد، شدت، موتور و محل یافته |
+| `coverage_gaps[]` | موتور یا فایلی که بررسی آن کامل نشده |
+| `release_version` | نسخه‌ای که گزارش برای آن ساخته شده |
+| `scanned_assets[]` | فایل‌های انتشار، هش و نتایج موتورهای آن‌ها |
 
-## سازگاری اسکیمای v2 با اپ (بدون تغییر در اپ)
+## منطق نمایش و نصب
 
-اسکنر v2 برای حفظ سازگاری، فیلدهای قدیمی را نگه می‌دارد و فیلدهای جدید اضافه می‌کند:
+- درصد قابلیت اعتماد را در کنار درصد پوشش نمایش بده؛ این دو مفهوم یکسان نیستند.
+- برای `INCOMPLETE`، پوشش ناقص را واضح نمایش بده؛ درصد را حذف نکن.
+- برای `NOT_SCANNED` یا `SCAN_ERROR`، امتیاز حداقلی ۱٪ همراه با پوشش صفر و علت وضعیت نمایش داده شود.
+- یافته‌های امنیتی باید با نام موتور، شدت، توضیح و محل تشخیص قابل مشاهده باشند.
+- وضعیت یا یافته اسکنر نباید دکمه نصب را غیرفعال کند؛ تصمیم نصب با کاربر است.
+- `trust_percent` احتمال آماری سلامت نیست و نباید با عبارت «احتمال سالم بودن» نمایش داده شود.
+- قبل از نمایش نتیجه، `release_version` را با نسخه فعلی برنامه تطبیق بده.
+- SHA-256 فایل دانلودی را با `scanned_assets[].sha256` همان Release مقایسه کن. عدم تطابق باید هشدار جدی و قابل مشاهده ایجاد کند؛ تصمیم ادامه با کاربر باقی می‌ماند.
 
-| فیلد v1 (قبلی اپ) | در v2 | توضیح |
-|---|---|---|
-| `results[].id` | ✅ | شناسه برنامه (عیناً از `apps.json`) |
-| `results[].status` | ✅ | مستعار سازگار: `no_detection`/`warning`/`dangerous`/`incomplete`/`not_scanned`/`scan_error` |
-| `results[].release.tag` | ✅ (`release_version`) | نسخه اسکن‌شده |
-| `results[].source.status` | ✅ (تحت `source_scan`) | وضعیت اسکن سورس |
-| `results[].source.dependencyAudit.status` | ✅ | وضعیت OSV |
-| `assets[].name/sha256/status` | ✅ (تحت `scanned_assets`) | وضعیت هر فایل انتشار |
+## سازگاری
 
-فیلدهای جدید v2 که اپ می‌تواند تدریجی مصرف کند (`ignoreUnknownKeys = true`):
-`overall_status` (SAFE/LOW_RISK/WARNING/…), `risk_level`, `scan_timestamp`,
-`scanner_version`, `detections`, `vulnerabilities`, `warnings`, `scan_errors`,
-`skipped_files`, `sha256_after_scan`, `integrity_verified`, `summary`.
+گزارش از `schemaVersion: 3` استفاده می‌کند. فیلدهای قدیمی `id`، `status` و `scanned_assets` برای مهاجرت تدریجی حفظ شده‌اند. وضعیت سازگار قدیمی هرگز مقدار `dangerous` تولید نمی‌کند؛ وجود یافته با `warning` نشان داده می‌شود و نبود یافته با `no_detection`، بدون ادعای تضمین سلامت.
 
-## قواعد نمایش در اپ
+## به‌روزرسانی
 
-- **DANGEROUS** (`status: "dangerous"`) → دانلود مسدود (اپ فعلی این را از قبل اعمال می‌کند: `StoreViewModel.canDownload`).
-- **INCOMPLETE** (`status: "incomplete"`) → هرگز نشان تأیید امنیت نمایش داده نشود؛ پیام «اسکن کامل نشده».
-- **بدون گزارش** → «اسکن‌نشده»؛ معنای سالم بودن ندارد.
-- **SHA-256** فایل دانلودی باید با `scanned_assets[].sha256` همان `release_version` مقایسه شود؛ عدم تطابق → توقف دانلود یا هشدار جدی (فایل جایگزین‌شده است).
-- رنگ‌ها: سبز = تهدید شناسایی نشده، زرد = نیاز به بازبینی (warning)، نارنجی = اسکن ناقص، قرمز = تهدید قطعی (مسدود).
-
-## انطباق نسخه
-
-اپ باید قبل از اعتماد به گزارش، `release.tag == نسخه ریلیز فعلی` را چک کند — نتایج نسخه‌های دیگر برای نسخه جدید معتبر نیستند. این منطق از قبل در `StoreViewModel` وجود دارد و حفظ شده است.
-
-## اجرای اسکن
-
-1. تغییر کاتالوگ یا هفتگی یا دستی → Actions → *Idol Security Scan v2*.
-2. گزارش + کش (`security-cache/`) با کامیت ربات در `main` منتشر می‌شود.
-3. اپ آدرس خام بالا را می‌خواند (کش‌شده با `Cache-Control: no-cache`).
+GitHub Actions با تغییر کاتالوگ، اجرای دستی یا برنامه هفتگی گزارش را بازسازی می‌کند. گزارش و کش جدید پس از اجرای موفق منتشر می‌شوند.
