@@ -63,7 +63,7 @@ def validate_url(url: str) -> str:
 
 
 def repo_ref(value: str) -> str:
-    """Accept 'owner/repo' or full GitHub URL; return 'owner/repo'."""
+    """Accept 'owner/repo' or full GitHub URL; return a normalized repo name."""
     value = str(value).strip().rstrip("/")
     if value.lower().startswith(("http://", "https://")) or "github.com" in value.split("/")[0]:
         parsed = urllib.parse.urlparse(value if "://" in value else "https://" + value)
@@ -73,11 +73,19 @@ def repo_ref(value: str) -> str:
     else:
         parts = [p for p in value.split("/") if p]
     if len(parts) >= 2:
-        candidate = f"{parts[0]}/{parts[1]}"
+        owner, name = parts[0], parts[1]
+        if owner in (".", "..") or name in (".", ".."):
+            raise GitHubError("Repository path traversal segments are not allowed")
+        candidate = f"{owner}/{name}"
         if candidate.endswith(".git"):
             candidate = candidate[:-4]
+            name = candidate.split("/", 1)[1]
         import re
-        if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", candidate):
+        if (
+            owner not in (".", "..")
+            and name not in (".", "..")
+            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", candidate)
+        ):
             return candidate
     raise GitHubError(f"Unsupported GitHub repository reference: {value[:120]}")
 
@@ -94,7 +102,6 @@ class GitHubClient:
             "Accept": "application/octet-stream" if binary else "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }
-        # A GitHub API token is never sent to github.com or any asset CDN.
         if self.token and (host or "").lower() == "api.github.com":
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
@@ -111,8 +118,7 @@ class GitHubClient:
         host = (urllib.parse.urlsplit(url).hostname or "").lower()
         last_error: Exception | None = None
         for attempt in range(HTTP_RETRIES + 1):
-            # Count each outbound REST attempt, including retries. Otherwise a
-            # transient 5xx could multiply the configured per-app API budget.
+            # Count every outbound REST attempt, including retries.
             if host == "api.github.com":
                 if self.calls >= self.api_call_budget:
                     raise RateLimitError(
@@ -177,5 +183,5 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
             new_host = (urllib.parse.urlsplit(newurl).hostname or "").lower()
             if old_host != new_host:
                 redirected.remove_header("Authorization")
-            redirected._idol_redirect_count = count + 1  # type: ignore[attr-defined]
+            redirected._idol_redirect_count = count + 1
         return redirected
