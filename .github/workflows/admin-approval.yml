@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
   issues: write
+  administration: write
 
 jobs:
   approve-admin:
@@ -52,6 +53,11 @@ jobs:
               -f message="chore: approve admin $LOGIN [skip ci]" \
               -f content="$CONTENT" --silent
           fi
+
+          # دعوت خودکار به همکاری (Write) — همسطح دکمه تایید سریع در اپ
+          gh api -X PUT repos/${{ github.repository }}/collaborators/$LOGIN -f permission=push --silent \
+            && echo "invite sent to $LOGIN" \
+            || echo "::warning::automatic invite failed for $LOGIN — owner must invite manually"
 
           # بستن هر دو issue: درخواست اولیه و issue تایید
           REQ=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=50" --jq '.[] | select(.title | startswith("[admin-access]")) | select(.title | test("'$LOGIN'"; "i")) | .number' | head -1 || true)
