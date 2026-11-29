@@ -8,6 +8,7 @@ def clean_source(**overrides):
         "clamav": {"status": "no_detection", "available": True, "detections": []},
         "dependency": {"status": "no_known_vulnerabilities", "available": True, "vulnerabilities": []},
         "yara": {"status": "no_detection", "available": True, "detections": []},
+        "attestation": {"status": "verified", "available": True},
         "semgrep": {"status": "no_findings", "available": True, "findings": []},
         "gitleaks": {"status": "no_findings", "available": True, "findings": []},
     }
