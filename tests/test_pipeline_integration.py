@@ -160,6 +160,27 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(entry["scanned_assets"][0]["status"], "not_scanned_size_limit")
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
 
+    def test_android_static_finding_is_visible_on_asset(self):
+        binary_result = {
+            "engine": "binary-inspection", "available": True,
+            "status": "inspected", "flags": [], "apk_signature": "verified",
+            "android_analysis": {
+                "status": "inspected", "available": True,
+                "findings": [{
+                    "category": "dynamic_code_loading", "severity": "high",
+                    "penalty": 12, "evidence": ["DexClassLoader"],
+                }],
+            },
+        }
+        with patch("scanner.pipeline.binary_inspect.inspect", return_value=binary_result):
+            entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
+        self.assertEqual(entry["scanned_assets"][0]["status"], "suspicious_content")
+        self.assertEqual(entry["risk_level"], "high")
+        self.assertTrue(any(
+            finding["engine"] == "android-static-analysis"
+            for finding in entry["trust_findings"]
+        ))
+
     def test_result_is_json_serializable_and_contains_score(self):
         import json
         entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
