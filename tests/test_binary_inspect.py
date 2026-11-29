@@ -72,6 +72,17 @@ class BinaryInspectTest(unittest.TestCase):
         self.assertEqual(result["status"], "inspected")
         self.assertEqual(result["sha256"], binary_inspect.inspect(path)["sha256"])
 
+    def test_apksigner_certificate_fingerprint_parser(self):
+        digest = "ab" * 32
+        output = (
+            "Signer #1 certificate DN: CN=Example App,O=Example\n"
+            f"Signer #1 certificate SHA-256 digest: {':'.join(digest[i:i+2] for i in range(0, 64, 2))}\n"
+        )
+        signers = binary_inspect._parse_apksigner_signers(output)
+        self.assertEqual(len(signers), 1)
+        self.assertEqual(signers[0]["certificate_sha256"], digest)
+        self.assertEqual(signers[0]["certificate_dn"], "CN=Example App,O=Example")
+
     def test_hash_before_and_after_stable(self):
         data = _make_zip([("AndroidManifest.xml", b"x")])
         path = self._write("stable.apk", data)
