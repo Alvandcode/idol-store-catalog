@@ -32,7 +32,7 @@ def sync_catalog(catalog: dict[str, Any], report: dict[str, Any]) -> dict[str, A
         package_name = str(identity.get("package_name") or "").strip()
         app_id = str(result.get("id") or "")
         if (
-            identity.get("status") == "verified"
+            identity.get("status") in ("verified", "verified_source")
             and PACKAGE_NAME_RE.fullmatch(package_name)
             and app_id in by_id
         ):
