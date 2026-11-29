@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "scanner": "Idol Security Scanner",
-  "scannerVersion": "2.1.0",
+  "scannerVersion": "2.6.0",
   "generatedAt": "2026-11-29T00:00:00Z",
   "policy": {
     "trust_model": "evidence-weighted-heuristic-v1",
