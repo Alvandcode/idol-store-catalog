@@ -141,6 +141,26 @@ class AttestationTests(unittest.TestCase):
         self.assertEqual(result["status"], "policy_error")
         run.assert_not_called()
 
+    def test_dot_segment_signer_repository_fails_closed(self):
+        policy = Path(self.tmp.name) / "trusted-signers-dot-segment.json"
+        policy.write_text(json.dumps({
+            "schema_version": 1,
+            "repositories": {
+                "owner/repo": [{
+                    "repository": "../security",
+                    "workflow": ".github/workflows/release.yml",
+                }]
+            },
+        }), encoding="utf-8")
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), patch(
+            "scanner.attestation.shutil.which", return_value="/usr/bin/gh"
+        ), patch("scanner.attestation.subprocess.run") as run:
+            result = verify_attestation(
+                self.path, repo="owner/repo", source_ref="refs/tags/v1"
+            )
+        self.assertEqual(result["status"], "policy_error")
+        run.assert_not_called()
+
     @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
     @patch("scanner.attestation.subprocess.run", side_effect=subprocess.TimeoutExpired("gh", 90))
     def test_timeout_is_incomplete(self, _run, _which):
