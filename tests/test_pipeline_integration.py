@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from scanner import models
 from scanner.cache import ResultCache
@@ -68,6 +69,37 @@ class PipelineIntegrationTest(unittest.TestCase):
             max_asset_bytes=700 * 1024 * 1024,
             max_source_bytes=300 * 1024 * 1024,
         )
+        # Pipeline orchestration tests are deterministic; each engine wrapper
+        # has its own focused tests and is not re-run for every fixture case.
+        self._engine_patches = [
+            patch("scanner.pipeline.clamav.scan", return_value={
+                "engine": "clamav", "available": True, "status": "no_detection",
+                "detections": [],
+            }),
+            patch("scanner.pipeline.osv.scan", return_value={
+                "engine": "osv-scanner", "available": True,
+                "status": "no_manifests", "vulnerabilities": [],
+            }),
+            patch("scanner.pipeline.yara.scan", return_value={
+                "engine": "yara", "available": True, "status": "no_detection",
+                "detections": [],
+            }),
+            patch("scanner.pipeline.semgrep.scan", return_value={
+                "engine": "semgrep", "available": True,
+                "status": "no_findings", "findings": [],
+            }),
+            patch("scanner.pipeline.gitleaks.scan", return_value={
+                "engine": "gitleaks", "available": True,
+                "status": "no_findings", "findings": [],
+            }),
+            patch("scanner.pipeline.binary_inspect.inspect", return_value={
+                "engine": "binary-inspection", "available": True,
+                "status": "inspected", "flags": [], "apk_signature": "verified",
+            }),
+        ]
+        for engine_patch in self._engine_patches:
+            engine_patch.start()
+            self.addCleanup(engine_patch.stop)
 
     def test_unsupported_asset_reduces_trust_coverage(self):
         entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
