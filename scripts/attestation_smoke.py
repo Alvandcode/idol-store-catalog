@@ -1,5 +1,7 @@
 """Manual, network-backed smoke test for real GitHub artifact attestations.
 
+Latest verifier regression: external signer workflow uses the CLI's mutually exclusive signer-workflow selector.
+
 Downloads two public release artifacts but never extracts or executes them:
 - cli/cli v2.103.3: known SLSA provenance from deployment.yml on refs/heads/trunk.
 - 2dust/v2rayNG 2.3.15: repository attestation page reports no attestations.
