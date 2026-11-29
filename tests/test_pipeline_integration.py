@@ -194,6 +194,7 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(comparison["status"], "signer_changed")
         self.assertTrue(comparison["signer_changed"])
         self.assertIn("apk_signer_changed", entry["scanned_assets"][0]["binary"]["flags"])
+        self.assertEqual(entry["scanned_assets"][0]["status"], "suspicious_content")
         self.assertTrue(any(f["engine"] == "binary-inspection" for f in entry["trust_findings"]))
         self.assertEqual(entry["risk_level"], "high")
 
