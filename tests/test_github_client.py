@@ -1,5 +1,7 @@
 import unittest
-from scanner.github_client import validate_url, repo_ref, SSRFBlocked, GitHubError
+from scanner.github_client import (
+    GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError,
+)
 
 
 class GitHubClientTest(unittest.TestCase):
@@ -7,6 +9,7 @@ class GitHubClientTest(unittest.TestCase):
         validate_url("https://github.com/a/b/releases/download/v1/x.apk")
         validate_url("https://api.github.com/repos/a/b")
         validate_url("https://codeload.github.com/a/b/legacy.zip/refs/tags/v1")
+        validate_url("https://release-assets.githubusercontent.com/assets/123")
 
     def test_ssrf_blocked_non_https(self):
         with self.assertRaises(SSRFBlocked):
@@ -17,6 +20,24 @@ class GitHubClientTest(unittest.TestCase):
                     "https://10.0.0.1/x", "https://evil.example.com/x"):
             with self.assertRaises(SSRFBlocked):
                 validate_url(url)
+
+    def test_nonstandard_ports_are_rejected(self):
+        for url in ("https://api.github.com:8443/repos/a/b",
+                    "https://github.com:444/a/b"):
+            with self.assertRaises(SSRFBlocked):
+                validate_url(url)
+
+    def test_url_userinfo_and_fragments_are_rejected(self):
+        for url in ("https://user:pass@github.com/a/b",
+                    "https://github.com/a/b#fragment"):
+            with self.assertRaises(SSRFBlocked):
+                validate_url(url)
+
+    def test_api_token_is_not_sent_to_download_or_cdn_hosts(self):
+        client = GitHubClient(token="test-secret")
+        self.assertIn("Authorization", client._headers(False, "api.github.com"))
+        self.assertNotIn("Authorization", client._headers(True, "github.com"))
+        self.assertNotIn("Authorization", client._headers(True, "release-assets.githubusercontent.com"))
 
     def test_repo_ref_accepts_owner_slash_repo(self):
         self.assertEqual(repo_ref("2dust/v2rayNG"), "2dust/v2rayNG")
