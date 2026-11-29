@@ -34,7 +34,7 @@ These are process states, not install verdicts. The application-level report doe
 
 ## Accuracy fixes
 
-- Skipped release assets are recorded and reduce coverage.
+- Unsupported installable-looking release assets are recorded and reduce coverage. Ancillary release notes, checksums and artwork are excluded from the installable-asset coverage denominator.
 - An integrity mismatch invalidates the coverage credit for that asset.
 - YARA scans only the requested file for single-file scans; it no longer scans sibling files by accident.
 - Tool failures, timeouts, missing binaries and malformed Semgrep output cannot be reported as successful clean scans.
