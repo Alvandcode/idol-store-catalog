@@ -136,8 +136,12 @@ def verify_attestation(
     saw_malformed_output = False
     last_diagnostic = ""
     last_expected_source_ref = source_ref
+    remaining_records = MAX_ATTESTATIONS_PER_CHECK
 
-    for signer in signer_options:
+    for signer_index, signer in enumerate(signer_options):
+        signers_after = len(signer_options) - signer_index - 1
+        request_limit = max(1, remaining_records - signers_after)
+        remaining_records -= request_limit
         signer_repo = signer["repository"]
         workflow = signer.get("workflow", "")
         expected_source_ref = signer.get("source_ref", source_ref)
@@ -148,7 +152,7 @@ def verify_attestation(
             "--source-ref", expected_source_ref,
             "--format", "json",
             "--jq", "map({verificationResult: {statement: {predicateType: .verificationResult.statement.predicateType, subject: .verificationResult.statement.subject}, signature: {certificate: {sourceRepositoryIdentifier: .verificationResult.signature.certificate.sourceRepositoryIdentifier, sourceRepository: .verificationResult.signature.certificate.sourceRepository, sourceRepositoryRef: .verificationResult.signature.certificate.sourceRepositoryRef, workflow: .verificationResult.signature.certificate.workflow}}}})",
-            "--limit", str(MAX_ATTESTATIONS_PER_CHECK),
+            "--limit", str(request_limit),
         ]
         if workflow:
             command.extend(["--signer-workflow", f"{signer_repo}/{workflow}"])
