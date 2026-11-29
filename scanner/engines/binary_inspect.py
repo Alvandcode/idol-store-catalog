@@ -132,7 +132,15 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
                 result["flags"].append("archive_entry_read_errors")
 
         result["available"] = True
-        result["status"] = "inspected"
+        if result.get("zip_inventory") and (
+            result["zip_inventory"].get("entry_limit_exceeded")
+            or result["zip_inventory"].get("expanded_size_limit_exceeded")
+            or result["zip_inventory"].get("entry_read_errors")
+        ):
+            result["status"] = "scan_error"
+            result["error"] = "Archive inspection reached a safety limit or could not read every entry."
+        else:
+            result["status"] = "inspected"
         return result
     except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError) as exc:
         result.update({
