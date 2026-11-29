@@ -1,10 +1,12 @@
 import io
 import unittest
 import urllib.error
+import urllib.request
 from unittest.mock import patch
 
 from scanner.github_client import (
     GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError, RateLimitError,
+    _SafeRedirectHandler,
 )
 
 
@@ -62,6 +64,24 @@ class GitHubClientTest(unittest.TestCase):
             with self.assertRaises(RateLimitError):
                 client.api_json("/repos/a/b")
         self.assertEqual(request.call_count, 1)
+        self.assertEqual(client.calls, 1)
+
+    def test_api_redirects_consume_the_per_app_budget(self):
+        client = GitHubClient(api_call_budget=1)
+        handler = _SafeRedirectHandler(client)
+        first = urllib.request.Request("https://github.com/owner/repo/download")
+        redirected = handler.redirect_request(
+            first, None, 302, "Found", {},
+            "https://api.github.com/repos/owner/repo/releases",
+        )
+        self.assertIsNotNone(redirected)
+        self.assertEqual(client.calls, 1)
+        second = urllib.request.Request("https://github.com/owner/repo/download")
+        with self.assertRaises(RateLimitError):
+            handler.redirect_request(
+                second, None, 302, "Found", {},
+                "https://api.github.com/repos/owner/repo/releases",
+            )
         self.assertEqual(client.calls, 1)
 
     def test_repo_ref_accepts_owner_slash_repo(self):
