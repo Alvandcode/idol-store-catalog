@@ -159,13 +159,36 @@ def scan_app(
     try:
         with tempfile.TemporaryDirectory(prefix="idol-scan-v2-") as tmp:
             root = Path(tmp)
-            _scan_sources(entry, repo, tag, root, client, config, rules_dir)
+            # A rejected or unavailable source archive must not prevent
+            # independent release APK/assets from being inspected.
+            try:
+                _scan_sources(entry, repo, tag, root, client, config, rules_dir)
+            except RateLimitError:
+                raise
+            except Exception as exc:
+                reason = f"{type(exc).__name__}: {exc}"[:500]
+                engine_names = ("clamav", "dependency", "yara", "semgrep", "gitleaks")
+                entry["source_scan"] = {
+                    "status": "scan_error",
+                    "error": reason,
+                    **{
+                        name: {
+                            "engine": name,
+                            "available": False,
+                            "status": "scan_error",
+                            "error": reason,
+                        }
+                        for name in engine_names
+                    },
+                }
+                entry["warnings"].append(
+                    "Source archive analysis could not complete; release assets will still be scanned: "
+                    + reason
+                )
             _scan_assets(entry, stable, repo, tag, root, client, config, rules_dir, fp_registry)
             _compare_previous_signers(entry, previous_stable, root, client, config)
     except RateLimitError:
         raise
-    except (UnsafeArchive, GitHubError) as exc:
-        entry["scan_errors"].append(str(exc)[:500])
     except Exception as exc:
         entry["scan_errors"].append(f"unexpected: {type(exc).__name__}: {exc}"[:500])
 
