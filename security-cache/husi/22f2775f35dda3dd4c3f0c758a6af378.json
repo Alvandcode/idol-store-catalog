@@ -1,0 +1,227 @@
+{
+  "id": "husi",
+  "name": "husi",
+  "github_repository": "xchacha20-poly1305/husi",
+  "scan_timestamp": "2026-11-29T07:06:57+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v2.4.3",
+  "release_date": "2026-11-27T13:40:27Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "e1015f35fafd56ae7f36ff22f6454450a04b2cf09ed2fc91f3d353182d0b5e72",
+    "archive_bytes": 5074013,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:07:23+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:07:31+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": " dir /tmp/idol-scan-v2-xzpqs1yh/source/xchacha20-poly1305-husi-2c25d6b\nNot in a Git repository, ignoring .gitignores\nScanned /tmp/idol-scan-v2-xzpqs1yh/source/xchacha20-poly1305-husi-2c25d6b/composeApp/browser/package-lock.json file and found 212 packages\nScanned /tmp/idol-scan-v2-xzpqs1yh/source/xchacha20-poly1305-husi-2c25d6b/kotlin-js-store/wasm/package-lock.json file and found 21 packages\nScanned /tmp/idol-scan-v2-xzpqs1yh/source/xchacha20-poly1305-husi-2c25d6b/libcore/go.mod file and found 176 packages\nFiltered 10 local/unscannable package/s from the scan.\npanic: unexpected expr: *ast.KeyValueExpr\n\ngoroutine 5260 [running]:\ngolang.org/x/tools/go/ssa.(*builder).expr0(0x1ff4eb9cede0?, 0x1ff4eb660600?, {0x2ed78c0?, 0x1ff4e823af30?}, {0x0, {0x0, 0x0}, {0x0, 0x0}})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:960 +0x206e\ngolang.org/x/tools/go/ssa.(*builder).expr(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed78c0, 0x1ff4e823af30})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:635 +0x13a\ngolang.org/x/tools/go/ssa.(*builder).assign(0x28?, 0x1ff4eb660600, {0x2ed9fe8, 0x1ff4ebb861b0}, {0x2ed78c0?, 0x1ff4e823af30?}, 0x58?, 0x1ff4e897d598)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:608 +0x3a5\ngolang.org/x/tools/go/ssa.(*builder).compLit(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2edfd28, 0x1ff4ebb83ce0}, 0x1ff4e8239140, 0x1, 0x1ff4e897d598)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:1306 +0x1252\ngolang.org/x/tools/go/ssa.(*builder).addr(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed7890?, 0x1ff4e8239140}, 0x1)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:455 +0xc7b\ngolang.org/x/tools/go/ssa.(*builder).expr0(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed79b0?, 0x1ff4e824aee0}, {0x7, {0x2ed3370, 0x1ff4d3a13530}, {0x0, 0x0}})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:725 +0xce\ngolang.org/x/tools/go/ssa.(*builder).expr(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed79b0, 0x1ff4e824aee0})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:635 +0x13a\ngolang.org/x/tools/go/ssa.(*builder).returnStmt(0x1ff4eb9cede0, 0x1ff4eb660600, 0x1ff4e824af40)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2841 +0x15a\ngolang.org/x/tools/go/ssa.(*builder).stmt(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed7b00?, 0x1ff4e824af40?})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2741 +0x53e\ngolang.org/x/tools/go/ssa.(*builder).stmtList(...)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:966\ngolang.org/x/tools/go/ssa.(*builder).stmt(0x1ff4eb9cede0, 0x1ff4eb660600, {0x2ed7b60?, 0x1ff4e823af90?})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2747 +0x10f1\ngolang.org/x/tools/go/ssa.(*builder).buildFromSyntax(0x1ff4eb9cede0, 0x1ff4eb660600)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2953 +0x25a\ngolang.org/x/tools/go/ssa.(*builder).buildFunction(0x1ff4eb9cede0?, 0x1ff4eb660600)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2906 +0x185\ngolang.org/x/tools/go/ssa.(*builder).iterate(0x1ff4eb9cede0)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2891 +0x25\ngolang.org/x/tools/go/ssa.(*Package).build(0x1ff4eb54d100)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3174 +0xdc\nsync.(*Once).doSlow(0x0?, 0x2ed76b0?)\n\t/opt/hostedtoolcache/go/1.27.4/x64/src/sync/once.go:78 +0xab\nsync.(*Once).Do(...)\n\t/opt/hostedtoolcache/go/1.27.4/x64/src/sync/once.go:69\ngolang.org/x/tools/go/ssa.(*Package).Build(...)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3163\ngolang.org/x/tools/go/ssa.(*Program).Build.func1(0x1ff49a39dfa8?)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3142 +0x45\ncreated by golang.org/x/tools/go/ssa.(*Program).Build in goroutine 5173\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3141 +0x1b4\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:07:31+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:07:34+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:07:37+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-xzpqs1yh/source/xchacha20-poly1305-husi-2c25d6b/composeApp/src/jvmTest/kotlin/fr/husi/fmt/ssh/SSHFmtTest.kt",
+          "line": 38,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "dashboard.zip",
+      "declared_size": 6877885,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "fr.husi-2.4.3-windows-amd64-jbr.msi",
+      "declared_size": 133430784,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "fr.husi-2.4.3-windows-amd64-jbr.zip",
+      "declared_size": 125369023,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "fr.husi-2.4.3-windows-amd64.msi",
+      "declared_size": 78191616,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "fr.husi-2.4.3-windows-amd64.zip",
+      "declared_size": 72818903,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "husi-2.4.3-arm64-v8a.apk",
+      "declared_size": 36639977,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "husi-2.4.3-armeabi-v7a.apk",
+      "declared_size": 36682675,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "husi-2.4.3-x86.apk",
+      "declared_size": 39545002,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "husi-2.4.3-x86_64.apk",
+      "declared_size": 38548601,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "mapping-v2.4.3.zip",
+      "declared_size": 19929760,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:dashboard.zip:download_or_scan_error",
+    "asset:fr.husi-2.4.3-windows-amd64-jbr.msi:download_or_scan_error",
+    "asset:fr.husi-2.4.3-windows-amd64-jbr.zip:download_or_scan_error",
+    "asset:fr.husi-2.4.3-windows-amd64.msi:download_or_scan_error",
+    "asset:fr.husi-2.4.3-windows-amd64.zip:download_or_scan_error",
+    "asset:husi-2.4.3-arm64-v8a.apk:download_or_scan_error",
+    "asset:husi-2.4.3-armeabi-v7a.apk:download_or_scan_error",
+    "asset:husi-2.4.3-x86.apk:download_or_scan_error",
+    "asset:husi-2.4.3-x86_64.apk:download_or_scan_error",
+    "asset:mapping-v2.4.3.zip:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "fr.husi-2.4.3-1-aarch64.pkg.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-1-x86_64.pkg.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-1.aarch64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-1.x86_64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-arm64.dmg",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-aarch64.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-aarch64.AppImage.zsync",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-aarch64.flatpak",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-amd64.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-arm64.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-x86_64.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-x86_64.AppImage.zsync",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi-2.4.3-linux-x86_64.flatpak",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi_2.4.3_amd64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "fr.husi_2.4.3_arm64.deb",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "22f2775f35dda3dd4c3f0c758a6af378432ece5cfd02432558eb68de76edc0ab",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

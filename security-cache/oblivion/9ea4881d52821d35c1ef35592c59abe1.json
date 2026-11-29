@@ -1,0 +1,85 @@
+{
+  "id": "oblivion",
+  "name": "oblivion",
+  "github_repository": "bepass-org/oblivion",
+  "scan_timestamp": "2026-11-29T07:08:31+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v8",
+  "release_date": "2026-09-08T19:21:36Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "e39d82c69a1c74bc45d98afea87ff4b1f729b1dbf1fed9a371046448e415ae62",
+    "archive_bytes": 2140066,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:08:46+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:08:46+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": []
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:08:46+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:08:49+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:08:49+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "oblivion-v8-signed.apk",
+      "declared_size": 62486494,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "asset:oblivion-v8-signed.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "9ea4881d52821d35c1ef35592c59abe1ab8022bf12d33d2ed0581cf85d3d6daa",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

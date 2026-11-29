@@ -1,0 +1,126 @@
+{
+  "id": "begzarapp",
+  "name": "BegzarApp",
+  "github_repository": "Begzar/BegzarApp",
+  "scan_timestamp": "2026-11-29T07:06:33+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v8.0.0",
+  "release_date": "2026-10-25T05:01:12Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "bbdb00ed5f030ec680d8547e4fac951fd26ac3675b302051d209d519ead0db2d",
+    "archive_bytes": 4593,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:06:43+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:06:43+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-xwajoyeu/source/Begzar-BegzarApp-18215c1\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:06:43+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:06:46+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:06:46+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "Begzar-8.0.0-Android-arm64-v8a.apk",
+      "declared_size": 98678457,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Begzar-8.0.0-Android-armeabi-v7a.apk",
+      "declared_size": 94367913,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Begzar-8.0.0-Android-x86_64.apk",
+      "declared_size": 102626881,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Begzar-8.0.0-Android.apk",
+      "declared_size": 212777765,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Begzar-8.0.0-Windows-Portable.zip",
+      "declared_size": 76812128,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Begzar-8.0.0-Windows-Setup.exe",
+      "declared_size": 65168709,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:Begzar-8.0.0-Android-arm64-v8a.apk:download_or_scan_error",
+    "asset:Begzar-8.0.0-Android-armeabi-v7a.apk:download_or_scan_error",
+    "asset:Begzar-8.0.0-Android-x86_64.apk:download_or_scan_error",
+    "asset:Begzar-8.0.0-Android.apk:download_or_scan_error",
+    "asset:Begzar-8.0.0-Windows-Portable.zip:download_or_scan_error",
+    "asset:Begzar-8.0.0-Windows-Setup.exe:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "e9442a37fc7ce5a03e6e0c8d01fbca69b06d88af43a4e48b7ff366f9648a07bc",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

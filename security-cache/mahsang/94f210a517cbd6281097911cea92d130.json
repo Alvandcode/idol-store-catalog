@@ -1,0 +1,118 @@
+{
+  "id": "mahsang",
+  "name": "MahsaNG",
+  "github_repository": "GFW-knocker/MahsaNG",
+  "scan_timestamp": "2026-11-29T07:05:34+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v18-(1405-7-10)",
+  "release_date": "2026-10-02T06:52:13Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "80da781532cd46bad6941507859505e68d733904cf7c0ad82ac953c504af3f8c",
+    "archive_bytes": 7866987,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:05:50+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:05:51+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-6dw4d1gw/source/GFW-knocker-MahsaNG-ecfef2c\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:05:51+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:05:52+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:06:00+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "MahsaNG_18_arm64-v8a.apk",
+      "declared_size": 64789460,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "MahsaNG_18_armeabi-v7a.apk",
+      "declared_size": 66052068,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "MahsaNG_18_universal.apk",
+      "declared_size": 180048043,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "MahsaNG_18_x86.apk",
+      "declared_size": 69463869,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "MahsaNG_18_x86_64.apk",
+      "declared_size": 68078203,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:MahsaNG_18_arm64-v8a.apk:download_or_scan_error",
+    "asset:MahsaNG_18_armeabi-v7a.apk:download_or_scan_error",
+    "asset:MahsaNG_18_universal.apk:download_or_scan_error",
+    "asset:MahsaNG_18_x86.apk:download_or_scan_error",
+    "asset:MahsaNG_18_x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "94f210a517cbd6281097911cea92d1307abde030d476303f0810462f28b3f2f9",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

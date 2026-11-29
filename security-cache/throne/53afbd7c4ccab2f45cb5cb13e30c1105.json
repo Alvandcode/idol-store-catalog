@@ -1,0 +1,471 @@
+{
+  "id": "throne",
+  "name": "Throne",
+  "github_repository": "throneproj/Throne",
+  "scan_timestamp": "2026-11-29T07:10:02+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "1.4.5",
+  "release_date": "2026-11-26T16:05:58Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "885e7be66343281f183a8cb88931c4b59139ef4ee2b7d1c23892afb406369d7b",
+    "archive_bytes": 8783336,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:10:36+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:10:44+00:00",
+      "exit_code": 1,
+      "status": "vulnerabilities_found",
+      "vulnerabilities": [
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-3fxj-6jh8-hvhx",
+          "package": "Go/github.com/go-chi/chi/v5",
+          "installed_version": "5.2.5",
+          "fixed_versions": [],
+          "summary": "chi Has an IP Spoofing Vulnerability in `middleware.RealIP`",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-j6qf-3m9c-vwj3",
+          "package": "Go/github.com/go-chi/chi/v5",
+          "installed_version": "5.2.5",
+          "fixed_versions": [],
+          "summary": "chi: Client IP spoofing in ClientIPFromXFF via X-Forwarded-For",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GO-2026-5774",
+          "package": "Go/github.com/go-chi/chi/v5",
+          "installed_version": "5.2.5",
+          "fixed_versions": [],
+          "summary": "Chi has an IP spoofing vulnerability in middleware.RealIP in github.com/go-chi/chi",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GO-2026-5775",
+          "package": "Go/github.com/go-chi/chi/v5",
+          "installed_version": "5.2.5",
+          "fixed_versions": [],
+          "summary": "Chi Middleware vulnerable to IP spoofing via X-Forwarded-For header in github.com/go-chi/chi",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GO-2026-5777",
+          "package": "Go/github.com/go-chi/chi/v5",
+          "installed_version": "5.2.5",
+          "fixed_versions": [],
+          "summary": "Chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header in github.com/go-chi/chi",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-4w3g-jfj2-cw2q",
+          "package": "Go/github.com/go-jose/go-jose/v4",
+          "installed_version": "4.1.4",
+          "fixed_versions": [],
+          "summary": "Go JOSE: Panic during CBC-HMAC processing",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-mgcc-cww5-fp2q",
+          "package": "Go/github.com/go-jose/go-jose/v4",
+          "installed_version": "4.1.4",
+          "fixed_versions": [],
+          "summary": "Go JOSE: DoS when parsing JWKs that contain RSA keys",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-vvm8-gf78-28g4",
+          "package": "Go/github.com/go-jose/go-jose/v4",
+          "installed_version": "4.1.4",
+          "fixed_versions": [],
+          "summary": "Go JOSE: Panics in JSON parsing",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GO-2026-6278",
+          "package": "Go/github.com/gorilla/websocket",
+          "installed_version": "1.5.3",
+          "fixed_versions": [],
+          "summary": "Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket",
+          "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+          "severity": "medium"
+        }
+      ]
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:10:44+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:10:47+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:10:53+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/.github/workflows/build.yml",
+          "line": 24,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/src/configs/outbounds/ssh.cpp",
+          "line": 70,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/script/ci/e2e/macos_launchd.sh",
+          "line": 61,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/src/scanner/ScanProfiles.cpp",
+          "line": 16,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/ru_RU.ts",
+          "line": 13461,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/zh_CN.ts",
+          "line": 13365,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/ru_RU.ts",
+          "line": 14253,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/ru_RU.ts",
+          "line": 14261,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/zh_CN.ts",
+          "line": 14281,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "private-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/res/translations/zh_CN.ts",
+          "line": 14289,
+          "description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/3rdparty/SQLiteCpp/src/sqlite3.c",
+          "line": 137809,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/3rdparty/SQLiteCpp/src/sqlite3.c",
+          "line": 137965,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/3rdparty/SQLiteCpp/src/sqlite3.c",
+          "line": 138057,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/3rdparty/SQLiteCpp/src/sqlite3.c",
+          "line": 251523,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "Throne-1.4.5-linux-amd64.zip",
+      "declared_size": 71386291,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-linux-arm64.zip",
+      "declared_size": 67313012,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-macos-amd64.zip",
+      "declared_size": 59816755,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-macos-arm64.zip",
+      "declared_size": 53594408,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-macoslegacy-amd64.zip",
+      "declared_size": 58236331,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-windows-arm64.zip",
+      "declared_size": 50196714,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-windows-universal-installer.exe",
+      "declared_size": 143417000,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-windows32.zip",
+      "declared_size": 44111953,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-windows64.zip",
+      "declared_size": 55251260,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Throne-1.4.5-windowslegacy64.zip",
+      "declared_size": 47004843,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-3fxj-6jh8-hvhx",
+      "package": "Go/github.com/go-chi/chi/v5",
+      "installed_version": "5.2.5",
+      "fixed_versions": [],
+      "summary": "chi Has an IP Spoofing Vulnerability in `middleware.RealIP`",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-j6qf-3m9c-vwj3",
+      "package": "Go/github.com/go-chi/chi/v5",
+      "installed_version": "5.2.5",
+      "fixed_versions": [],
+      "summary": "chi: Client IP spoofing in ClientIPFromXFF via X-Forwarded-For",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GO-2026-5774",
+      "package": "Go/github.com/go-chi/chi/v5",
+      "installed_version": "5.2.5",
+      "fixed_versions": [],
+      "summary": "Chi has an IP spoofing vulnerability in middleware.RealIP in github.com/go-chi/chi",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GO-2026-5775",
+      "package": "Go/github.com/go-chi/chi/v5",
+      "installed_version": "5.2.5",
+      "fixed_versions": [],
+      "summary": "Chi Middleware vulnerable to IP spoofing via X-Forwarded-For header in github.com/go-chi/chi",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GO-2026-5777",
+      "package": "Go/github.com/go-chi/chi/v5",
+      "installed_version": "5.2.5",
+      "fixed_versions": [],
+      "summary": "Chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header in github.com/go-chi/chi",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-4w3g-jfj2-cw2q",
+      "package": "Go/github.com/go-jose/go-jose/v4",
+      "installed_version": "4.1.4",
+      "fixed_versions": [],
+      "summary": "Go JOSE: Panic during CBC-HMAC processing",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-mgcc-cww5-fp2q",
+      "package": "Go/github.com/go-jose/go-jose/v4",
+      "installed_version": "4.1.4",
+      "fixed_versions": [],
+      "summary": "Go JOSE: DoS when parsing JWKs that contain RSA keys",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-vvm8-gf78-28g4",
+      "package": "Go/github.com/go-jose/go-jose/v4",
+      "installed_version": "4.1.4",
+      "fixed_versions": [],
+      "summary": "Go JOSE: Panics in JSON parsing",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GO-2026-6278",
+      "package": "Go/github.com/gorilla/websocket",
+      "installed_version": "1.5.3",
+      "fixed_versions": [],
+      "summary": "Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket",
+      "source": "/tmp/idol-scan-v2-jnfe23yh/source/throneproj-Throne-46e0691/core/go.mod",
+      "severity": "medium"
+    }
+  ],
+  "warnings": [],
+  "scan_errors": [
+    "asset:Throne-1.4.5-linux-amd64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-linux-arm64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-macos-amd64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-macos-arm64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-macoslegacy-amd64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-windows-arm64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-windows-universal-installer.exe:download_or_scan_error",
+    "asset:Throne-1.4.5-windows32.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-windows64.zip:download_or_scan_error",
+    "asset:Throne-1.4.5-windowslegacy64.zip:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "Throne-1.4.5-debian-amd64-system-qt.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-debian-amd64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-debian-arm64-system-qt.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-debian-arm64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-fedora-amd64-system-qt.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-fedora-amd64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-fedora-arm64-system-qt.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Throne-1.4.5-fedora-arm64.rpm",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "53afbd7c4ccab2f45cb5cb13e30c11055a05d46513135dce7ce82746d3367514",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

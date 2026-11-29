@@ -1,0 +1,32 @@
+{
+  "id": "ultimatum",
+  "name": "Ultimatum",
+  "github_repository": "gonzazoid/Ultimatum",
+  "scan_timestamp": "2026-11-29T07:09:37+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "147.0.7727.93_android",
+  "release_date": "2026-04-21T13:29:55Z",
+  "overall_status": "SCAN_ERROR",
+  "risk_level": "unknown",
+  "source_scan": null,
+  "scanned_assets": [],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [
+    "source:clamav",
+    "source:osv"
+  ],
+  "scan_errors": [
+    "HTTP 415 for https://api.github.com/repos/gonzazoid/Ultimatum/zipball/147.0.7727.93_android"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "scan_error",
+  "cache_key": "531be0bd3e7f2e25c32974cf6bc57d7c972a74b317c90f2ed2a099cf0af2423b",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

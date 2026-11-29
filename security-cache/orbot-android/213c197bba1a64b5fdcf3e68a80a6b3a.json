@@ -1,0 +1,232 @@
+{
+  "id": "orbot-android",
+  "name": "orbot-android",
+  "github_repository": "guardianproject/orbot-android",
+  "scan_timestamp": "2026-11-29T07:09:13+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "17.9.9-RC-1-tor-0.4.9.17.1",
+  "release_date": "2026-11-24T03:35:54Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "79c0a82845381d5f6b67fb4ba7b8965edc0c68927511ceadbfd426f9ce43f5f3",
+    "archive_bytes": 69214042,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:09:55+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:09:56+00:00",
+      "exit_code": 1,
+      "status": "vulnerabilities_found",
+      "vulnerabilities": [
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-539f-xcgw-2gjg",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable display_uri can show misleading hosts containing bidi and invisible characters",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-8gmh-2hhj-2hv9",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable URI normalization resolves some dotted path segments to the wrong path",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-9crm-g4mf-wc5j",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable display_uri can show misleading hosts with invalid Punycode A-labels",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-9f42-57jx-vpp3",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable: Regular Expression Denial of Service in templates with multiple variables",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-j82w-28jv-3pmj",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable: Regular Expression Denial of Service in templates with certain exploded expressions",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        },
+        {
+          "tool": "osv-scanner",
+          "id": "GHSA-qq38-m9mg-xjj5",
+          "package": "RubyGems/addressable",
+          "installed_version": "2.9.0",
+          "fixed_versions": [],
+          "summary": "Addressable: Denial of service in URI path normalization",
+          "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+          "severity": "medium"
+        }
+      ]
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:09:56+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:09:58+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:09:59+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/app/src/main/res/xml/preferences.xml",
+          "line": 177,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-arm64-v8a-release.apk",
+      "declared_size": 36116041,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-armeabi-v7a-release.apk",
+      "declared_size": 36097527,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-539f-xcgw-2gjg",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable display_uri can show misleading hosts containing bidi and invisible characters",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-8gmh-2hhj-2hv9",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable URI normalization resolves some dotted path segments to the wrong path",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-9crm-g4mf-wc5j",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable display_uri can show misleading hosts with invalid Punycode A-labels",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-9f42-57jx-vpp3",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable: Regular Expression Denial of Service in templates with multiple variables",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-j82w-28jv-3pmj",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable: Regular Expression Denial of Service in templates with certain exploded expressions",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    },
+    {
+      "tool": "osv-scanner",
+      "id": "GHSA-qq38-m9mg-xjj5",
+      "package": "RubyGems/addressable",
+      "installed_version": "2.9.0",
+      "fixed_versions": [],
+      "summary": "Addressable: Denial of service in URI path normalization",
+      "source": "/tmp/idol-scan-v2-3x1b29d9/source/guardianproject-orbot-android-b4a5e52/Gemfile.lock",
+      "severity": "medium"
+    }
+  ],
+  "warnings": [],
+  "scan_errors": [
+    "asset:Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-arm64-v8a-release.apk:download_or_scan_error",
+    "asset:Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-armeabi-v7a-release.apk:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-arm64-v8a-release.apk.asc",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-armeabi-v7a-release.apk.asc",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "213c197bba1a64b5fdcf3e68a80a6b3a62b0a321a0085499d6a119d4b0c1ee18",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

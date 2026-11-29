@@ -1,0 +1,117 @@
+{
+  "id": "proxycloud",
+  "name": "ProxyCloud",
+  "github_repository": "code3-dev/ProxyCloud",
+  "scan_timestamp": "2026-11-29T07:07:24+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v3.9.0",
+  "release_date": "2026-02-07T20:15:23Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "69048fba1258b3b0259d428a6169c1bb99e2bddea6889e6cdfdde6661f5822fb",
+    "archive_bytes": 54737609,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:08:27+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:08:27+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": []
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:08:27+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:08:30+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:08:30+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-1z7hkyhb/source/code3-dev-ProxyCloud-a020166/local_packages/flutter_v2ray_client/pubspec.yaml",
+          "line": 16,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "proxycloud-arm64-v8a.apk",
+      "declared_size": 31110745,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "proxycloud-armeabi-v7a.apk",
+      "declared_size": 31024515,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "proxycloud-universal.apk",
+      "declared_size": 69165164,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "proxycloud-x86_64.apk",
+      "declared_size": 32084622,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "asset:proxycloud-arm64-v8a.apk:download_or_scan_error",
+    "asset:proxycloud-armeabi-v7a.apk:download_or_scan_error",
+    "asset:proxycloud-universal.apk:download_or_scan_error",
+    "asset:proxycloud-x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "dc7d79177b5968295ba7ade94aef374dd8d94f49fec2705f0aace4f3187764f3",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

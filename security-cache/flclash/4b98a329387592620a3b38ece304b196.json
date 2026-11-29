@@ -1,0 +1,178 @@
+{
+  "id": "flclash",
+  "name": "FlClash",
+  "github_repository": "chen08209/FlClash",
+  "scan_timestamp": "2026-11-29T07:06:43+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v0.9.5",
+  "release_date": "2026-11-26T08:31:49Z",
+  "overall_status": "SCAN_ERROR",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "0ff9c02a34c7b61f1104517857b03a8b7b0a2a865127f0cac686322a04502feb",
+    "archive_bytes": 23909655,
+    "status": "extraction_rejected"
+  },
+  "scanned_assets": [
+    {
+      "name": "FlClash-0.9.5-android-amd64.apk",
+      "declared_size": 63682033,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-android-arm64.apk",
+      "declared_size": 61099059,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-android-armv7.apk",
+      "declared_size": 61180827,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-windows-amd64-portable.zip",
+      "declared_size": 69287213,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-windows-amd64-setup.exe",
+      "declared_size": 43310941,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-windows-arm64-portable.zip",
+      "declared_size": 65565255,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-0.9.5-windows-arm64-setup.exe",
+      "declared_size": 40261830,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-dev-0.9.5-android-amd64.apk",
+      "declared_size": 63682033,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-dev-0.9.5-android-arm64.apk",
+      "declared_size": 61099059,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-dev-0.9.5-android-armv7.apk",
+      "declared_size": 61180827,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-dev-0.9.5-windows-amd64-setup.exe",
+      "declared_size": 43310941,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "FlClash-dev-0.9.5-windows-arm64-setup.exe",
+      "declared_size": 40261830,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [
+    "source:clamav",
+    "source:osv",
+    "asset:FlClash-0.9.5-android-amd64.apk:download_or_scan_error",
+    "asset:FlClash-0.9.5-android-arm64.apk:download_or_scan_error",
+    "asset:FlClash-0.9.5-android-armv7.apk:download_or_scan_error",
+    "asset:FlClash-0.9.5-windows-amd64-portable.zip:download_or_scan_error",
+    "asset:FlClash-0.9.5-windows-amd64-setup.exe:download_or_scan_error",
+    "asset:FlClash-0.9.5-windows-arm64-portable.zip:download_or_scan_error",
+    "asset:FlClash-0.9.5-windows-arm64-setup.exe:download_or_scan_error",
+    "asset:FlClash-dev-0.9.5-android-amd64.apk:download_or_scan_error",
+    "asset:FlClash-dev-0.9.5-android-arm64.apk:download_or_scan_error",
+    "asset:FlClash-dev-0.9.5-android-armv7.apk:download_or_scan_error",
+    "asset:FlClash-dev-0.9.5-windows-amd64-setup.exe:download_or_scan_error",
+    "asset:FlClash-dev-0.9.5-windows-arm64-setup.exe:download_or_scan_error"
+  ],
+  "scan_errors": [
+    "Symlink entry rejected: Vialibrex-FlClash-deba70d/.claude/skills/core-platform"
+  ],
+  "skipped_files": [
+    {
+      "name": "FlClash-0.9.5-linux-amd64.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-linux-amd64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-linux-amd64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-linux-arm64.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-linux-arm64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-linux-arm64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-macos-amd64.dmg",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-macos-arm64.dmg",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-0.9.5-SHA256SUMS",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "FlClash-dev-0.9.5-SHA256SUMS",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "manifest.json",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "scan_error",
+  "cache_key": "4b98a329387592620a3b38ece304b1966a858c90a312cf65798e34862ccc5631",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}
