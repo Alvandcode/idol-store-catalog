@@ -29,6 +29,13 @@ TRUSTED_SIGNERS_FILE = (
 _REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 
+def _valid_repository(value: str) -> bool:
+    if not _REPO_PATTERN.fullmatch(value):
+        return False
+    owner, name = value.split("/", 1)
+    return owner not in (".", "..") and name not in (".", "..")
+
+
 def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
     """Load exact trusted reusable-workflow identities for one source repo."""
     try:
@@ -56,7 +63,7 @@ def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
             return [], "trusted signer entry must be an object"
         signer_repo = str(entry.get("repository") or "").strip()
         workflow = str(entry.get("workflow") or "").strip()
-        if not _REPO_PATTERN.fullmatch(signer_repo):
+        if not _valid_repository(signer_repo):
             return [], "trusted signer repository is invalid"
         parts = workflow.split("/")
         if (
@@ -93,8 +100,6 @@ def verify_attestation(
             "available": False,
             "reason": policy_error,
         }
-    # Same-repository signing remains the default. Cross-repository reusable
-    # workflows require an explicit exact repository + workflow allow-list.
     signer_options = trusted or [{"repository": repo, "workflow": ""}]
     expected_digest = _sha256(artifact_path)
     saw_subject_mismatch = False
@@ -113,8 +118,6 @@ def verify_attestation(
             "--limit", str(MAX_ATTESTATIONS_PER_CHECK),
         ]
         if workflow:
-            # gh treats signer-repo and signer-workflow as mutually exclusive.
-            # A fully qualified workflow path also pins its repository.
             command.extend(["--signer-workflow", f"{signer_repo}/{workflow}"])
         else:
             command.extend(["--signer-repo", signer_repo])
