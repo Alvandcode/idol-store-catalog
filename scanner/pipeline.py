@@ -18,6 +18,7 @@ from .false_positives import FalsePositiveRegistry
 from .github_client import GitHubClient, GitHubError, RateLimitError
 from .risk_engine import evaluate
 from .util import now_iso, safe_filename, sha256_bytes, sha256_file
+from .package_identity import identify_package
 
 _ASSET_SCAN_EXTS = (
     ".apk", ".aab", ".exe", ".zip", ".msi", ".jar", ".dex", ".so",
@@ -57,6 +58,7 @@ def scan_app(
         "risk_level": "unknown",
         "source_scan": None,
         "scanned_assets": [],
+        "package_identity": {"status": "not_found", "package_name": None, "source": "release_apk_android_manifest", "release_tag": None, "assets": []},
         "detections": [],
         "vulnerabilities": [],
         "warnings": [],
@@ -500,6 +502,12 @@ def _scan_assets(
 
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL_ASSETS) as pool:
         entry["scanned_assets"].extend(pool.map(scan_one, enumerate(assets)))
+
+    # The Android package ID is derived only from intact APKs whose binary
+    # manifest analysis completed. All APK variants in a release must agree.
+    entry["package_identity"] = identify_package(
+        release_assets, entry["scanned_assets"], tag
+    )
 
     for asset in relevant_assets:
         if _skip(asset, config):
