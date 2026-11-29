@@ -21,6 +21,7 @@ on:
       - "scripts/attestation_smoke.py"
       - ".github/workflows/attestation-smoke.yml"
       - ".github/workflows/scanner-tests.yml"
+  # Manual dispatch validates the selected branch HEAD; push changes to this file also trigger the smoke test.
   workflow_dispatch:
 
 permissions:
