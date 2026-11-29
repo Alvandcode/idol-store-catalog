@@ -1,0 +1,86 @@
+{
+  "id": "com.idol.store",
+  "name": "Idol Store",
+  "github_repository": "https://github.com/Alvandcode/idol-store",
+  "scan_timestamp": "2026-11-29T07:05:16+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v1.0.22",
+  "release_date": "2026-11-28T20:22:51Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "5881090dc0149a2c8e340e88d3691fcc4270f7c155196269f8d7c9da668604f9",
+    "archive_bytes": 2419115,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:05:24+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:05:24+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-ptttjsfd/source/Alvandcode-idol-store-3b70829\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:05:25+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:05:26+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:05:26+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "idolstore-1.0.22.apk",
+      "declared_size": 3423656,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:idolstore-1.0.22.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "bfadc910f204dd263ef1b3c15f44422aad39659e9d8d89ead40c0a260816fa5c",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

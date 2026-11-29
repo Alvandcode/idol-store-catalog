@@ -1,0 +1,131 @@
+{
+  "id": "invizible",
+  "name": "InviZible",
+  "github_repository": "Gedsh/InviZible",
+  "scan_timestamp": "2026-11-29T07:08:57+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v2.7.8-beta",
+  "release_date": "2026-11-27T19:42:16Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "6c724e1f2a4a69694b773f1cb4abdb919b273d1aacb9c1ce4327ca48b3ad2ae6",
+    "archive_bytes": 130957816,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:09:59+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:09:59+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-y8unc8g5/source/Gedsh-InviZible-f673eab\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:09:59+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:10:02+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:10:04+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-y8unc8g5/source/Gedsh-InviZible-f673eab/tordnscrypt/src/main/java/pan/alexander/tordnscrypt/patches/ConfigUtil.kt",
+          "line": 193,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-y8unc8g5/source/Gedsh-InviZible-f673eab/tordnscrypt/src/main/java/pan/alexander/tordnscrypt/patches/ConfigUtil.kt",
+          "line": 199,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-y8unc8g5/source/Gedsh-InviZible-f673eab/tordnscrypt/src/main/java/pan/alexander/tordnscrypt/settings/SettingsParser.java",
+          "line": 138,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-y8unc8g5/source/Gedsh-InviZible-f673eab/tordnscrypt/src/main/res/xml/preferences_dnscrypt.xml",
+          "line": 145,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "Invizible_Pro__beta_ver.2.7.8.apk",
+      "declared_size": 46255683,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Invizible_Pro__beta_ver.2.7.8_arm64.apk",
+      "declared_size": 47166194,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Invizible_Pro__beta_ver.2.7.8_x86_64.apk",
+      "declared_size": 49304099,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:Invizible_Pro__beta_ver.2.7.8.apk:download_or_scan_error",
+    "asset:Invizible_Pro__beta_ver.2.7.8_arm64.apk:download_or_scan_error",
+    "asset:Invizible_Pro__beta_ver.2.7.8_x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "c19063bf20e6350f4783ffa485a48e1bee06b408f4a69eb0111c59a148357b0b",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

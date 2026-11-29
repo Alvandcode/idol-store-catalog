@@ -1,0 +1,171 @@
+{
+  "id": "exclave",
+  "name": "Exclave",
+  "github_repository": "dyhkwong/Exclave",
+  "scan_timestamp": "2026-11-29T07:06:17+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "0.17.70",
+  "release_date": "2026-11-23T14:00:56Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "0428910fbc41f07173ccde21b531b5526a14e41b06c70c534276215bd9ab0933",
+    "archive_bytes": 2528202,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:06:36+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:06:36+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": [
+        {
+          "tool": "osv-scanner",
+          "id": "GO-2026-6278",
+          "package": "Go/github.com/gorilla/websocket",
+          "installed_version": "1.5.3",
+          "fixed_versions": [],
+          "summary": "Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket",
+          "source": "/tmp/idol-scan-v2-409ycyd0/source/ExclaveNetwork-Exclave-d74dc7c/library/core/go.mod",
+          "severity": "medium"
+        }
+      ]
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:06:36+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:06:39+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:06:41+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-409ycyd0/source/ExclaveNetwork-Exclave-d74dc7c/app/src/main/java/io/nekohasekai/sagernet/group/SingBoxJSONParser.kt",
+          "line": 321,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "Exclave-0.17.70-arm64-v8a.apk",
+      "declared_size": 25468256,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-armeabi-v7a.apk",
+      "declared_size": 26137858,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-legacy-arm64-v8a.apk",
+      "declared_size": 25416395,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-legacy-armeabi-v7a.apk",
+      "declared_size": 26085069,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-legacy-x86.apk",
+      "declared_size": 27317258,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-legacy-x86_64.apk",
+      "declared_size": 26702885,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-x86.apk",
+      "declared_size": 27370474,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "Exclave-0.17.70-x86_64.apk",
+      "declared_size": 26753943,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [
+    {
+      "tool": "osv-scanner",
+      "id": "GO-2026-6278",
+      "package": "Go/github.com/gorilla/websocket",
+      "installed_version": "1.5.3",
+      "fixed_versions": [],
+      "summary": "Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket",
+      "source": "/tmp/idol-scan-v2-409ycyd0/source/ExclaveNetwork-Exclave-d74dc7c/library/core/go.mod",
+      "severity": "medium"
+    }
+  ],
+  "warnings": [],
+  "scan_errors": [
+    "asset:Exclave-0.17.70-arm64-v8a.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-armeabi-v7a.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-legacy-arm64-v8a.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-legacy-armeabi-v7a.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-legacy-x86.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-legacy-x86_64.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-x86.apk:download_or_scan_error",
+    "asset:Exclave-0.17.70-x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "2619b595d1e0432725c946c0157f7735272739ec94d29614115d10dec364f8b3",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

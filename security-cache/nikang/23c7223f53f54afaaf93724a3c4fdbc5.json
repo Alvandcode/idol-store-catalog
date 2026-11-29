@@ -1,0 +1,118 @@
+{
+  "id": "nikang",
+  "name": "NikaNG",
+  "github_repository": "mahsanet/NikaNG",
+  "scan_timestamp": "2026-11-29T07:05:47+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v1.9.34",
+  "release_date": "2025-02-06T16:22:33Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "db28c98243254500c4e8dea64c0d95f1ad8d2f0b0e4d0f2b2eafe01de612ad9f",
+    "archive_bytes": 41846296,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:06:17+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:06:17+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-jo7nmwo9/source/mahsanet-NikaNG-deb3c19\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:06:17+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:06:19+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:06:32+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "NikaNG_1.9.34_arm64-v8a.apk",
+      "declared_size": 41025723,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NikaNG_1.9.34_armeabi-v7a.apk",
+      "declared_size": 40854365,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NikaNG_1.9.34_universal.apk",
+      "declared_size": 102877458,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NikaNG_1.9.34_x86.apk",
+      "declared_size": 43095304,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NikaNG_1.9.34_x86_64.apk",
+      "declared_size": 42626016,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:NikaNG_1.9.34_arm64-v8a.apk:download_or_scan_error",
+    "asset:NikaNG_1.9.34_armeabi-v7a.apk:download_or_scan_error",
+    "asset:NikaNG_1.9.34_universal.apk:download_or_scan_error",
+    "asset:NikaNG_1.9.34_x86.apk:download_or_scan_error",
+    "asset:NikaNG_1.9.34_x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "23c7223f53f54afaaf93724a3c4fdbc5fe7c6f274f6920a150a3de7b4507a67d",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

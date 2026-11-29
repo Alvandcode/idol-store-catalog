@@ -1,0 +1,1230 @@
+{
+  "id": "sing-box-plus",
+  "name": "sing-box-plus",
+  "github_repository": "kyochikuto/sing-box-plus",
+  "scan_timestamp": "2026-11-29T07:10:37+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v1.14.4",
+  "release_date": "2026-10-31T17:12:13Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "47ee3a3377b4ed7b31be91b84203742760fce88b9c8e8e412e504a0c6ee31bba",
+    "archive_bytes": 2817084,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:11:02+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:11:13+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c\nNot in a Git repository, ignoring .gitignores\nScanned /tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/go.mod file and found 194 packages\nScanned /tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/go.mod file and found 206 packages\nFiltered 1 local/unscannable package/s from the scan.\npanic: unexpected expr: *ast.KeyValueExpr\n\ngoroutine 7522 [running]:\ngolang.org/x/tools/go/ssa.(*builder).expr0(0x129880aad470?, 0x129853f37a00?, {0x2ed78c0?, 0x1297fae09020?}, {0x0, {0x0, 0x0}, {0x0, 0x0}})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:960 +0x206e\ngolang.org/x/tools/go/ssa.(*builder).expr(0x129880aad470, 0x129853f37a00, {0x2ed78c0, 0x1297fae09020})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:635 +0x13a\ngolang.org/x/tools/go/ssa.(*builder).assign(0x28?, 0x129853f37a00, {0x2ed9fe8, 0x12988162bd10}, {0x2ed78c0?, 0x1297fae09020?}, 0x58?, 0x1298433e5598)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:608 +0x3a5\ngolang.org/x/tools/go/ssa.(*builder).compLit(0x129880aad470, 0x129853f37a00, {0x2edfd28, 0x129881635200}, 0x1297fb83e600, 0x1, 0x1298433e5598)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:1306 +0x1252\ngolang.org/x/tools/go/ssa.(*builder).addr(0x129880aad470, 0x129853f37a00, {0x2ed7890?, 0x1297fb83e600}, 0x1)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:455 +0xc7b\ngolang.org/x/tools/go/ssa.(*builder).expr0(0x129880aad470, 0x129853f37a00, {0x2ed79b0?, 0x1297fae0e180}, {0x7, {0x2ed3370, 0x1297ffe0a660}, {0x0, 0x0}})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:725 +0xce\ngolang.org/x/tools/go/ssa.(*builder).expr(0x129880aad470, 0x129853f37a00, {0x2ed79b0, 0x1297fae0e180})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:635 +0x13a\ngolang.org/x/tools/go/ssa.(*builder).returnStmt(0x129880aad470, 0x129853f37a00, 0x1297fae0e1a0)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2841 +0x15a\ngolang.org/x/tools/go/ssa.(*builder).stmt(0x129880aad470, 0x129853f37a00, {0x2ed7b00?, 0x1297fae0e1a0?})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2741 +0x53e\ngolang.org/x/tools/go/ssa.(*builder).stmtList(...)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:966\ngolang.org/x/tools/go/ssa.(*builder).stmt(0x129880aad470, 0x129853f37a00, {0x2ed7b60?, 0x1297fae090e0?})\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2747 +0x10f1\ngolang.org/x/tools/go/ssa.(*builder).buildFromSyntax(0x129880aad470, 0x129853f37a00)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2953 +0x25a\ngolang.org/x/tools/go/ssa.(*builder).buildFunction(0x129880aad470?, 0x129853f37a00)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2906 +0x185\ngolang.org/x/tools/go/ssa.(*builder).iterate(0x129880aad470)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:2891 +0x25\ngolang.org/x/tools/go/ssa.(*Package).build(0x129853e58400)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3174 +0xdc\nsync.(*Once).doSlow(0x129856a390a0?, 0xffffffffffffffff?)\n\t/opt/hostedtoolcache/go/1.27.4/x64/src/sync/once.go:78 +0xab\nsync.(*Once).Do(...)\n\t/opt/hostedtoolcache/go/1.27.4/x64/src/sync/once.go:69\ngolang.org/x/tools/go/ssa.(*Package).Build(...)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3163\ngolang.org/x/tools/go/ssa.(*Program).Build.func1(0x1297f29c1fa8?)\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3142 +0x45\ncreated by golang.org/x/tools/go/ssa.(*Program).Build in goroutine 6731\n\t/home/runner/go/pkg/mod/golang.org/x/tools@v0.33.0/go/ssa/builder.go:3141 +0x1b4\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:11:13+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:11:15+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:11:17+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/common/sniff/quic.go",
+          "line": 157,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/common/sniff/quic.go",
+          "line": 160,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.md",
+          "line": 11,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.md",
+          "line": 22,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.md",
+          "line": 26,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.md",
+          "line": 39,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.md",
+          "line": 45,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.zh.md",
+          "line": 11,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.zh.md",
+          "line": 22,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.zh.md",
+          "line": 26,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.zh.md",
+          "line": 39,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowsocks.zh.md",
+          "line": 45,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowtls.md",
+          "line": 23,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/shadowtls.zh.md",
+          "line": 23,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/trojan.md",
+          "line": 13,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/trojan.zh.md",
+          "line": 13,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/anytls.md",
+          "line": 19,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/inbound/anytls.zh.md",
+          "line": 19,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/trojan.md",
+          "line": 10,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/trojan.zh.md",
+          "line": 10,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/wireguard.md",
+          "line": 31,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/wireguard.md",
+          "line": 37,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/wireguard.md",
+          "line": 45,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/wireguard.zh.md",
+          "line": 31,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/wireguard.zh.md",
+          "line": 33,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/anytls.md",
+          "line": 16,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/anytls.zh.md",
+          "line": 16,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/shared/tls.zh.md",
+          "line": 100,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/shared/tls.md",
+          "line": 98,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/shadowsocks.md",
+          "line": 11,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/docs/configuration/outbound/shadowsocks.zh.md",
+          "line": 11,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/release/config/config.json",
+          "line": 21,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/service/ccm/credential.go",
+          "line": 19,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/config/wireguard.conf",
+          "line": 2,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/ktls_test.go",
+          "line": 235,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/shadowsocks_legacy_test.go",
+          "line": 49,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/reality_test.go",
+          "line": 50,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-ld70c_1y/source/kyochikuto-sing-box-plus-86ba22c/test/brutal_test.go",
+          "line": 324,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "SFA-1.14.4-arm64-v8a.apk",
+      "declared_size": 36831659,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-armeabi-v7a.apk",
+      "declared_size": 36710729,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-legacy-android-5-arm64-v8a.apk",
+      "declared_size": 31418869,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-legacy-android-5-armeabi-v7a.apk",
+      "declared_size": 31943719,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-legacy-android-5-universal.apk",
+      "declared_size": 107565062,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-legacy-android-5-x86.apk",
+      "declared_size": 33957824,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-legacy-android-5-x86_64.apk",
+      "declared_size": 33169802,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-universal.apk",
+      "declared_size": 127980480,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-x86.apk",
+      "declared_size": 39805341,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "SFA-1.14.4-x86_64.apk",
+      "declared_size": 38753450,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-darwin-amd64-legacy-macos-10.13.tar.gz",
+      "declared_size": 26319985,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-darwin-amd64.tar.gz",
+      "declared_size": 31663942,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-darwin-arm64.tar.gz",
+      "declared_size": 29350560,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-386-glibc.tar.gz",
+      "declared_size": 31337129,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-386-musl.tar.gz",
+      "declared_size": 31349842,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-386-softfloat.tar.gz",
+      "declared_size": 25980798,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-386.tar.gz",
+      "declared_size": 25972770,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-amd64-glibc.tar.gz",
+      "declared_size": 32696064,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-amd64-musl.tar.gz",
+      "declared_size": 32721942,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-amd64.tar.gz",
+      "declared_size": 31877574,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-arm64-glibc.tar.gz",
+      "declared_size": 29882150,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-arm64-musl.tar.gz",
+      "declared_size": 29919642,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-arm64.tar.gz",
+      "declared_size": 29294800,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-armv5.tar.gz",
+      "declared_size": 25527051,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-armv6.tar.gz",
+      "declared_size": 25518070,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-armv7-glibc.tar.gz",
+      "declared_size": 30027636,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-armv7.tar.gz",
+      "declared_size": 25489534,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-loong64-glibc.tar.gz",
+      "declared_size": 31550182,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-loong64.tar.gz",
+      "declared_size": 26388823,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mips-softfloat.tar.gz",
+      "declared_size": 24748135,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mips64-softfloat.tar.gz",
+      "declared_size": 24118245,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mips64le-glibc.tar.gz",
+      "declared_size": 29140210,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mips64le-softfloat.tar.gz",
+      "declared_size": 23544348,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mips64le.tar.gz",
+      "declared_size": 23537067,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mipsle-glibc.tar.gz",
+      "declared_size": 30256167,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mipsle-softfloat.tar.gz",
+      "declared_size": 24238064,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-mipsle.tar.gz",
+      "declared_size": 24243459,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-ppc64le.tar.gz",
+      "declared_size": 25031909,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-riscv64-glibc.tar.gz",
+      "declared_size": 30705232,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-riscv64.tar.gz",
+      "declared_size": 25845408,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-linux-s390x.tar.gz",
+      "declared_size": 27003447,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-windows-386.zip",
+      "declared_size": 26842066,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-windows-amd64.zip",
+      "declared_size": 33050053,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box-1.14.4-windows-arm64.zip",
+      "declared_size": 29610247,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_aarch64.apk",
+      "declared_size": 29712601,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armv7.apk",
+      "declared_size": 25232622,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_loongarch64.apk",
+      "declared_size": 26158105,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_riscv64.apk",
+      "declared_size": 25688615,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_x86.apk",
+      "declared_size": 31047262,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_linux_x86_64.apk",
+      "declared_size": 32428248,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a53.apk",
+      "declared_size": 29712275,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a72.apk",
+      "declared_size": 29712252,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a76.apk",
+      "declared_size": 29712275,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_generic.apk",
+      "declared_size": 29712272,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_arm1176jzf-s_vfp.apk",
+      "declared_size": 25262257,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_arm926ej-s.apk",
+      "declared_size": 25275490,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a15_neon-vfpv4.apk",
+      "declared_size": 25232081,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a5_vfpv4.apk",
+      "declared_size": 25232075,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7.apk",
+      "declared_size": 25275489,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7_neon-vfpv4.apk",
+      "declared_size": 25232109,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7_vfpv4.apk",
+      "declared_size": 25232075,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a8_vfpv3.apk",
+      "declared_size": 25232075,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9.apk",
+      "declared_size": 25275488,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9_neon.apk",
+      "declared_size": 25232072,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9_vfpv3-d16.apk",
+      "declared_size": 25232102,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_fa526.apk",
+      "declared_size": 25275472,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_xscale.apk",
+      "declared_size": 25275474,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_i386_pentium-mmx.apk",
+      "declared_size": 25690972,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_i386_pentium4.apk",
+      "declared_size": 31046970,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_loongarch64_generic.apk",
+      "declared_size": 26157763,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64el_mips64r2.apk",
+      "declared_size": 23235030,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64_mips64r2.apk",
+      "declared_size": 23492983,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64_octeonplus.apk",
+      "declared_size": 23492953,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_24kc.apk",
+      "declared_size": 23945446,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_24kc_24kf.apk",
+      "declared_size": 23952722,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_74kc.apk",
+      "declared_size": 23945444,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_mips32.apk",
+      "declared_size": 23945436,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_24kc.apk",
+      "declared_size": 24179837,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_4kec.apk",
+      "declared_size": 24179839,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_mips32.apk",
+      "declared_size": 24179848,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_riscv64_generic.apk",
+      "declared_size": 25688240,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_x86_64.apk",
+      "declared_size": 32427975,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:SFA-1.14.4-arm64-v8a.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-armeabi-v7a.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-legacy-android-5-arm64-v8a.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-legacy-android-5-armeabi-v7a.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-legacy-android-5-universal.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-legacy-android-5-x86.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-legacy-android-5-x86_64.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-universal.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-x86.apk:download_or_scan_error",
+    "asset:SFA-1.14.4-x86_64.apk:download_or_scan_error",
+    "asset:sing-box-1.14.4-darwin-amd64-legacy-macos-10.13.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-darwin-amd64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-darwin-arm64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-386-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-386-musl.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-386-softfloat.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-386.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-amd64-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-amd64-musl.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-amd64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-arm64-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-arm64-musl.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-arm64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-armv5.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-armv6.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-armv7-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-armv7.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-loong64-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-loong64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mips-softfloat.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mips64-softfloat.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mips64le-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mips64le-softfloat.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mips64le.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mipsle-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mipsle-softfloat.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-mipsle.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-ppc64le.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-riscv64-glibc.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-riscv64.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-linux-s390x.tar.gz:download_or_scan_error",
+    "asset:sing-box-1.14.4-windows-386.zip:download_or_scan_error",
+    "asset:sing-box-1.14.4-windows-amd64.zip:download_or_scan_error",
+    "asset:sing-box-1.14.4-windows-arm64.zip:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_aarch64.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_armv7.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_loongarch64.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_riscv64.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_x86.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_linux_x86_64.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_aarch64_cortex-a53.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_aarch64_cortex-a72.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_aarch64_cortex-a76.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_aarch64_generic.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_arm1176jzf-s_vfp.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_arm926ej-s.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a15_neon-vfpv4.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a5_vfpv4.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a7.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a7_neon-vfpv4.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a7_vfpv4.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a8_vfpv3.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a9.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a9_neon.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_cortex-a9_vfpv3-d16.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_fa526.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_arm_xscale.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_i386_pentium-mmx.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_i386_pentium4.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_loongarch64_generic.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips64el_mips64r2.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips64_mips64r2.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips64_octeonplus.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mipsel_24kc.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mipsel_24kc_24kf.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mipsel_74kc.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mipsel_mips32.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips_24kc.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips_4kec.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_mips_mips32.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_riscv64_generic.apk:download_or_scan_error",
+    "asset:sing-box_1.14.4_openwrt_x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "sing-box_1.14.4_linux_aarch64.pkg.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_aarch64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_amd64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_arm64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armel.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armhf.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armv6hl.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armv7hl.pkg.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_armv7hl.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_i386.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_i386.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_loongarch64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_loongarch64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_mips64el.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_mips64el.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_mipsel.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_mipsel.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_ppc64el.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_ppc64le.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_riscv64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_riscv64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_s390x.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_s390x.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_x86_64.pkg.tar.zst",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_linux_x86_64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a53.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a72.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_cortex-a76.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_aarch64_generic.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_arm1176jzf-s_vfp.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_arm926ej-s.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a15_neon-vfpv4.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a5_vfpv4.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7_neon-vfpv4.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a7_vfpv4.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a8_vfpv3.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9_neon.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_cortex-a9_vfpv3-d16.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_fa526.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_arm_xscale.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_i386_pentium-mmx.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_i386_pentium4.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_loongarch64_generic.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64el_mips64r2.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64_mips64r2.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips64_octeonplus.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_24kc.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_24kc_24kf.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_74kc.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mipsel_mips32.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_24kc.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_4kec.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_mips_mips32.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_riscv64_generic.ipk",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "sing-box_1.14.4_openwrt_x86_64.ipk",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "cfc2a5828bff54e559d91fba913048a0f71204ddb9e821f6f66e99e02ff63f37",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

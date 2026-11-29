@@ -1,0 +1,109 @@
+{
+  "id": "omidvpn",
+  "name": "OmidVPN",
+  "github_repository": "code3-dev/OmidVPN",
+  "scan_timestamp": "2026-11-29T07:10:28+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v1.0.5",
+  "release_date": "2025-12-01T03:35:03Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "0097d5a836476e00892a285a403bcefd0ed6710868e02e2d8f3eb26e8d3533f0",
+    "archive_bytes": 836129,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:10:43+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:10:43+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": []
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:10:43+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:10:46+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:10:46+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "omidvpn-arm64-v8a.apk",
+      "declared_size": 16702263,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "omidvpn-armeabi-v7a.apk",
+      "declared_size": 15926591,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "omidvpn-universal.apk",
+      "declared_size": 38362355,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "omidvpn-x86_64.apk",
+      "declared_size": 17159893,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "asset:omidvpn-arm64-v8a.apk:download_or_scan_error",
+    "asset:omidvpn-armeabi-v7a.apk:download_or_scan_error",
+    "asset:omidvpn-universal.apk:download_or_scan_error",
+    "asset:omidvpn-x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "e9d6bdd02c10c335ef83262ffb896a12aaea54c37a959922605c3c68497cdc94",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

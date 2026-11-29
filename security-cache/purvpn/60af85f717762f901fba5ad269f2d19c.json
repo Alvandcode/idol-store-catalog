@@ -1,0 +1,102 @@
+{
+  "id": "purvpn",
+  "name": "purvpn",
+  "github_repository": "davudsedft/purvpn",
+  "scan_timestamp": "2026-11-29T07:08:49+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "17.0.3",
+  "release_date": "2026-11-29T01:54:51Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "88ac49611df0573218759e6c23f6f4999dd5963d7d73e6152b3fadda4beab4e3",
+    "archive_bytes": 11129047,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:09:00+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:09:00+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-pg83o5f6/source/davudsedft-purvpn-c2f8e44\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:09:00+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:09:02+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:09:02+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "PurVpn-17.0-arm64-v8a.apk",
+      "declared_size": 72103636,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "PurVpn-17.0-armeabi-v7a.apk",
+      "declared_size": 82173003,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "PurVpn-17.0-universal.apk",
+      "declared_size": 152260139,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:PurVpn-17.0-arm64-v8a.apk:download_or_scan_error",
+    "asset:PurVpn-17.0-armeabi-v7a.apk:download_or_scan_error",
+    "asset:PurVpn-17.0-universal.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "60af85f717762f901fba5ad269f2d19c4010ed3240298d412a60080fe70be734",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

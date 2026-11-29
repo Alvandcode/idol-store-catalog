@@ -1,0 +1,69 @@
+{
+  "id": "nekoboxforandroid",
+  "name": "NekoBoxForAndroid",
+  "github_repository": "MatsuriDayo/NekoBoxForAndroid",
+  "scan_timestamp": "2026-11-29T07:06:42+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "1.4.2",
+  "release_date": "2026-02-09T03:55:00Z",
+  "overall_status": "SCAN_ERROR",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "64ea29d75d2310d24970bc75249833dfe43694ba3b86e1ae1df313d0dbe67605",
+    "archive_bytes": 1889729,
+    "status": "extraction_rejected"
+  },
+  "scanned_assets": [
+    {
+      "name": "NekoBox-1.4.2-arm64-v8a.apk",
+      "declared_size": 15252519,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NekoBox-1.4.2-armeabi-v7a.apk",
+      "declared_size": 15509280,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NekoBox-1.4.2-x86.apk",
+      "declared_size": 16222828,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "NekoBox-1.4.2-x86_64.apk",
+      "declared_size": 15934699,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [
+    "source:clamav",
+    "source:osv",
+    "asset:NekoBox-1.4.2-arm64-v8a.apk:download_or_scan_error",
+    "asset:NekoBox-1.4.2-armeabi-v7a.apk:download_or_scan_error",
+    "asset:NekoBox-1.4.2-x86.apk:download_or_scan_error",
+    "asset:NekoBox-1.4.2-x86_64.apk:download_or_scan_error"
+  ],
+  "scan_errors": [
+    "Symlink entry rejected: MatsuriDayo-NekoBoxForAndroid-5768494/buildScript/nkmr"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "scan_error",
+  "cache_key": "db8c6accccf2c6d036f9ae70ff8b5ad33f85787d996d4337fdda985c5614332a",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

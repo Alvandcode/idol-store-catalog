@@ -1,0 +1,138 @@
+{
+  "id": "defyxvpn",
+  "name": "defyxVPN",
+  "github_repository": "UnboundTechCo/defyxVPN",
+  "scan_timestamp": "2026-11-29T07:10:04+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v5.16.5",
+  "release_date": "2026-11-27T23:48:35Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "e123b041567f2279aa387a7c55e4b9d69e94ebe0397c38f14e995eb666a85231",
+    "archive_bytes": 5696888,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": []
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:10:26+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:10:27+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "DefyxVPN-Android-arm64-v8a.apk",
+      "declared_size": 98654850,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "DefyxVPN-Android-armeabi-v7a.apk",
+      "declared_size": 93771624,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "DefyxVPN-Android-universal.apk",
+      "declared_size": 282731049,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "DefyxVPN-Android-x86_64.apk",
+      "declared_size": 104931119,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "DefyxVPN-Windows-Installer-x64.exe",
+      "declared_size": 49730576,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "DefyxVPN-Windows-Portable-x64.zip",
+      "declared_size": 42125286,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "asset:DefyxVPN-Android-arm64-v8a.apk:download_or_scan_error",
+    "asset:DefyxVPN-Android-armeabi-v7a.apk:download_or_scan_error",
+    "asset:DefyxVPN-Android-universal.apk:download_or_scan_error",
+    "asset:DefyxVPN-Android-x86_64.apk:download_or_scan_error",
+    "asset:DefyxVPN-Windows-Installer-x64.exe:download_or_scan_error",
+    "asset:DefyxVPN-Windows-Portable-x64.zip:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "DefyxVPN-Linux.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "DefyxVPN-Linux.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "DefyxVPN-Linux.rpm",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "0830ae57cb9c96f8717068e147df441007f7eb68aa4d3091b5883efbd633be0a",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

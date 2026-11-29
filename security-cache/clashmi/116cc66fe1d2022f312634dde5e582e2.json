@@ -1,0 +1,139 @@
+{
+  "id": "clashmi",
+  "name": "clashmi",
+  "github_repository": "KaringX/clashmi",
+  "scan_timestamp": "2026-11-29T07:07:50+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v1.0.33.1905",
+  "release_date": "2026-11-22T06:38:43Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "ea50bad48924f367313fdfe688b286fccfd319268e9c4027fd1840332a7476e8",
+    "archive_bytes": 19035163,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:08:32+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:08:33+00:00",
+      "exit_code": 0,
+      "status": "no_known_vulnerabilities",
+      "vulnerabilities": []
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:08:33+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:08:51+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": [],
+      "engine_errors": "[{'code': 2, 'level': 'error', 'type': 'Rule parse error', 'rule_id': 'scanner.rules.semgrep.idol-hardcoded-secret-like', 'message': 'Rule parse error in rule scanner.rules.semgrep.idol-hardcoded-secret-like:\\n invalid language generic'}, {'code': 3, 'level': 'warn', 'type': 'Syntax error', 'message': 'Syntax error at line /tmp/idol-scan-v2-m1k91m72/source/KaringX-clashmi-62c15a2/assets/zashboard/assets/index-pEas8lRg.js:1:\\n `const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[\"./EarthGlobeCard-B1l-Y9of.js\",\"./palette-DPyxzM37.js\",\"./EarthGlobeCard-DQPfbIzt.css\"])))=>i.map(i=>d[i]);\\nvar e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=Object.getOwnPropertyNames,i=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty,o=(e,t,n)=>()=>{if(n)throw n[0];try{return e&&(t=e(e=0)),t}catch(e){throw n=[e],e}},s=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t),e=null),t.exports),c=(e,n)=>{let r={};for(var i in e)t(r,i,{get:e[i],enumerable:!0});return n||t(r,Symbol.toStringTag,{value:`Module`}),r},l=(e,i,o,s)=>{if(i&&typeof i==`object`||typeof i==`function`)for(var c=r(i),l=0,u=c.length,d;l<u;l++)d=c[l],!a.call(e,d)&&d!==o&&t(e,d,{get:(e=>i[e]).bind(null,d),enumerable:!(s=n(i,d))||s.enumerable});return e},u=(n,r,a)=>(a=n==null?{}:e(i(n)),l(r||!n||!n.__esModule?t(a,`default`,{value:n,enumerable:!0}):a,n)),d=e=>a.call(e,`module.exports`)?e[`module.exports`]:l(t({},`__esModule`,{value:!0}),e);(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel=\"modulepreload\"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),e.crossOrigin===`use-credentials`?t.credentials=`include`:e.crossOrigin===`"
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:08:56+00:00",
+      "exit_code": 0,
+      "status": "no_findings",
+      "findings": []
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "clashmi_1.0.33.1905_android_arm.apk",
+      "declared_size": 90329859,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "clashmi_1.0.33.1905_android_arm64-v8a.apk",
+      "declared_size": 53433001,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "clashmi_1.0.33.1905_android_armeabi-v7a.apk",
+      "declared_size": 53665277,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "clashmi_1.0.33.1905_windows_x64.exe",
+      "declared_size": 46220845,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "clashmi_1.0.33.1905_windows_x64.zip",
+      "declared_size": 67218011,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "asset:clashmi_1.0.33.1905_android_arm.apk:download_or_scan_error",
+    "asset:clashmi_1.0.33.1905_android_arm64-v8a.apk:download_or_scan_error",
+    "asset:clashmi_1.0.33.1905_android_armeabi-v7a.apk:download_or_scan_error",
+    "asset:clashmi_1.0.33.1905_windows_x64.exe:download_or_scan_error",
+    "asset:clashmi_1.0.33.1905_windows_x64.zip:download_or_scan_error"
+  ],
+  "skipped_files": [
+    {
+      "name": "clashmi_1.0.33.1905_linux_amd64.AppImage",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "clashmi_1.0.33.1905_linux_amd64.deb",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "clashmi_1.0.33.1905_linux_amd64.rpm",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "clashmi_1.0.33.1905_macos_universal.dmg",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "clashmi_1.0.33.1905_macos_universal.pkg",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "116cc66fe1d2022f312634dde5e582e21951a24fbe23c0e7cdcf38831e42e273",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

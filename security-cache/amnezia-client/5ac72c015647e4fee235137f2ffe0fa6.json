@@ -1,0 +1,118 @@
+{
+  "id": "amnezia-client",
+  "name": "amnezia-client",
+  "github_repository": "amnezia-vpn/amnezia-client",
+  "scan_timestamp": "2026-11-29T07:07:30+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "5.1.1.10",
+  "release_date": "2026-11-19T04:40:43Z",
+  "overall_status": "SCAN_ERROR",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "57c183d1ec9be0b8295c297a6d324df1cf6628dcf617f119b9fa28e9652d2057",
+    "archive_bytes": 12910521,
+    "status": "extraction_rejected"
+  },
+  "scanned_assets": [
+    {
+      "name": "AmneziaVPN_5.1.1.10_android11+_arm64-v8a.apk",
+      "declared_size": 77619170,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android11+_armeabi-v7a.apk",
+      "declared_size": 73781650,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android11+_x86.apk",
+      "declared_size": 84204994,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android11+_x86_64.apk",
+      "declared_size": 80927948,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android9-10_arm64-v8a.apk",
+      "declared_size": 77545952,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android9-10_armeabi-v7a.apk",
+      "declared_size": 73717488,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android9-10_x86.apk",
+      "declared_size": 84146764,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_android9-10_x86_64.apk",
+      "declared_size": 80865742,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_windows_x64.exe",
+      "declared_size": 116049160,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [
+    "source:clamav",
+    "source:osv",
+    "asset:AmneziaVPN_5.1.1.10_android11+_arm64-v8a.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android11+_armeabi-v7a.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android11+_x86.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android11+_x86_64.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android9-10_arm64-v8a.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android9-10_armeabi-v7a.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android9-10_x86.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_android9-10_x86_64.apk:download_or_scan_error",
+    "asset:AmneziaVPN_5.1.1.10_windows_x64.exe:download_or_scan_error"
+  ],
+  "scan_errors": [
+    "Symlink entry rejected: amnezia-vpn-amnezia-client-c71e65d/deploy/data/LICENSE.txt"
+  ],
+  "skipped_files": [
+    {
+      "name": "AmneziaVPN_5.1.1.10_linux_x64.run",
+      "reason": "unsupported_file_type"
+    },
+    {
+      "name": "AmneziaVPN_5.1.1.10_macos_x64.pkg",
+      "reason": "unsupported_file_type"
+    }
+  ],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "scan_error",
+  "cache_key": "5ac72c015647e4fee235137f2ffe0fa69b14d8de929a03033a457495152bc978",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}

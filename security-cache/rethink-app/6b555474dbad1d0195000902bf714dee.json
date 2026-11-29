@@ -1,0 +1,236 @@
+{
+  "id": "rethink-app",
+  "name": "rethink-app",
+  "github_repository": "celzero/rethink-app",
+  "scan_timestamp": "2026-11-29T07:09:59+00:00",
+  "scanner_version": "2.0.0",
+  "release_version": "v0.5.8",
+  "release_date": "2026-10-13T20:51:16Z",
+  "overall_status": "INCOMPLETE",
+  "risk_level": "unknown",
+  "source_scan": {
+    "sha256_source_archive": "7ce71164a1cb604964a9177d773056eae7b64591e7ef6727d91b7340de7f81a8",
+    "archive_bytes": 8867700,
+    "clamav": {
+      "engine": "clamav",
+      "available": true,
+      "version": "ClamAV 1.5.4/28196/Sun Nov 29 06:25:42 2026",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": 0,
+      "status": "no_detection",
+      "detections": []
+    },
+    "dependency": {
+      "engine": "osv-scanner",
+      "available": true,
+      "version": "osv-scanner version: 2.0.3",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": 128,
+      "status": "scan_error",
+      "error": "Scanning dir /tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334\nNot in a Git repository, ignoring .gitignores\nNo package sources found, --help for usage information.\n"
+    },
+    "yara": {
+      "engine": "yara",
+      "available": true,
+      "version": "4.5.4",
+      "scanned_at": "2026-11-29T07:10:23+00:00",
+      "exit_code": null,
+      "status": "no_detection",
+      "detections": []
+    },
+    "semgrep": {
+      "engine": "semgrep",
+      "available": true,
+      "version": "1.187.0",
+      "scanned_at": "2026-11-29T07:10:26+00:00",
+      "exit_code": 2,
+      "status": "scan_error",
+      "error": ""
+    },
+    "gitleaks": {
+      "engine": "gitleaks",
+      "available": true,
+      "version": "version is set by build process",
+      "scanned_at": "2026-11-29T07:10:36+00:00",
+      "exit_code": 1,
+      "status": "secrets_found",
+      "findings": [
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 213,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 219,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 226,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 232,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 282,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 292,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 296,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/main/java/com/celzero/bravedns/wireguard/WgInterface.kt",
+          "line": 315,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/test/java/com/celzero/bravedns/service/ProxyManagerTest.kt",
+          "line": 100,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/test/java/com/celzero/bravedns/service/ProxyManagerTest.kt",
+          "line": 102,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        },
+        {
+          "tool": "gitleaks",
+          "rule": "generic-api-key",
+          "file": "/tmp/idol-scan-v2-x47sr2uy/source/celzero-rethink-app-b750334/app/src/test/java/com/celzero/bravedns/service/ProxyManagerTest.kt",
+          "line": 860,
+          "description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+        }
+      ]
+    }
+  },
+  "scanned_assets": [
+    {
+      "name": "rethink-70-arm64-v8a.apk",
+      "declared_size": 31780409,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-70-armeabi-v7a.apk",
+      "declared_size": 31188568,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-70-x86.apk",
+      "declared_size": 31398810,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-70-x86_64.apk",
+      "declared_size": 33119817,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-70.apk",
+      "declared_size": 72146804,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-v0.5.8-izzy-arm64-v8a.apk",
+      "declared_size": 30940198,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-v0.5.8-izzy-armeabi-v7a.apk",
+      "declared_size": 30348340,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-v0.5.8-izzy-universal.apk",
+      "declared_size": 71306600,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-v0.5.8-izzy-x86.apk",
+      "declared_size": 30558564,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    },
+    {
+      "name": "rethink-v0.5.8-izzy-x86_64.apk",
+      "declared_size": 32279577,
+      "status": "download_or_scan_error",
+      "error": "Host not allowed: release-assets.githubusercontent.com",
+      "sha256": null
+    }
+  ],
+  "detections": [],
+  "vulnerabilities": [],
+  "warnings": [],
+  "scan_errors": [
+    "source:osv",
+    "asset:rethink-70-arm64-v8a.apk:download_or_scan_error",
+    "asset:rethink-70-armeabi-v7a.apk:download_or_scan_error",
+    "asset:rethink-70-x86.apk:download_or_scan_error",
+    "asset:rethink-70-x86_64.apk:download_or_scan_error",
+    "asset:rethink-70.apk:download_or_scan_error",
+    "asset:rethink-v0.5.8-izzy-arm64-v8a.apk:download_or_scan_error",
+    "asset:rethink-v0.5.8-izzy-armeabi-v7a.apk:download_or_scan_error",
+    "asset:rethink-v0.5.8-izzy-universal.apk:download_or_scan_error",
+    "asset:rethink-v0.5.8-izzy-x86.apk:download_or_scan_error",
+    "asset:rethink-v0.5.8-izzy-x86_64.apk:download_or_scan_error"
+  ],
+  "skipped_files": [],
+  "execution_statistics": {
+    "api_calls": 2,
+    "downloaded_bytes": 0,
+    "duration_note": "single-run"
+  },
+  "blocking_evidence": [],
+  "status": "incomplete",
+  "cache_key": "6b555474dbad1d0195000902bf714dee8ef172200636987388fe79d22486b525",
+  "policy_key": "idol-security-scanner-v2-policy-1"
+}
