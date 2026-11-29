@@ -107,6 +107,14 @@ class GitHubClient:
         return opener.open(req, timeout=DOWNLOAD_TIMEOUT_SECONDS)
 
     def request(self, url: str, *, binary: bool = False, max_bytes: int | None = None) -> bytes:
+        validate_url(url)
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+        if host == "api.github.com":
+            if self.calls >= self.api_call_budget:
+                raise RateLimitError(
+                    f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
+                )
+            self.calls += 1
         last_error: Exception | None = None
         for attempt in range(HTTP_RETRIES + 1):
             try:
@@ -143,11 +151,6 @@ class GitHubClient:
         raise GitHubError(f"Request failed: {url[:120]}") from last_error
 
     def api_json(self, path: str) -> Any:
-        if self.calls >= self.api_call_budget:
-            raise RateLimitError(
-                f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
-            )
-        self.calls += 1
         url = f"https://api.github.com{path}"
         return json.loads(self.request(url).decode("utf-8"))
 
