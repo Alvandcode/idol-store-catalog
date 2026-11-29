@@ -197,7 +197,7 @@ def verify_attestation(
         if not isinstance(payload, list) or not payload:
             continue
 
-        for record in payload[:MAX_ATTESTATIONS_PER_CHECK]:
+        for record in payload[:request_limit]:
             if not isinstance(record, dict):
                 continue
             verification = record.get("verificationResult") or {}
