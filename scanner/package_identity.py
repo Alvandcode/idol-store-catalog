@@ -104,21 +104,20 @@ def identify_source_package(source_root: Path | None, release_tag: str) -> dict[
             continue
         is_app_module = (
             "com.android.application" in content
-            or bool(re.search(r"\\bapplicationId\\s*(?:=\\s*)?[\\\"']",
-                              content))
+            or "applicationId" in content
         )
         if not is_app_module:
             continue
         rel_path = str(gradle_file.relative_to(source_root))[:300]
         modules.append(rel_path)
-        if re.search(r"\\bapplicationIdSuffix\\b", content):
+        if "applicationIdSuffix" in content:
             suffix_modules.append(rel_path)
         app_ids.update(re.findall(
-            r"\\bapplicationId\\s*(?:=\\s*)?[\\\"']([A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
+            r"applicationId[ \\t]*=?[ \\t]*[\\\"']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
             content,
         ))
         namespaces.update(re.findall(
-            r"\\bnamespace\\s*(?:=\\s*)?[\\\"']([A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
+            r"namespace[ \\t]*=?[ \\t]*[\\\"']([A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+)[\\\"']",
             content,
         ))
 
