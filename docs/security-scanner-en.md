@@ -1,117 +1,55 @@
-# Idol Security Scanner v2 — Technical Documentation
+# Idol Security Scanner v2.1 — Trust Percentage Model
 
-## Overview
+The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
-An automated, fully open-source security scanner for the Idol Store catalog.
-It reads `apps.json`, resolves each app's GitHub repository, downloads the
-latest stable release's source archive and downloadable assets, and scans them
-**without ever executing downloaded content**. Runs entirely on free GitHub
-Actions infrastructure; no VirusTotal, no paid APIs, no dedicated server.
+> The trust percentage is a heuristic score based on observed evidence. It is not a calibrated probability or a guarantee that an application is safe. The scanner does not decide whether a user may install an app; installation remains the user's choice.
 
-## Architecture
+## Engines
 
-```
-apps.json ──► Catalog Collector ──► Release Asset Downloader
-                                        │
-        ┌───────────────────────────────┤
-        ▼                               ▼
- Source Code Scanner            Binary Malware Scanner
- (ClamAV, YARA, Semgrep,        (ClamAV, YARA, Binary Inspection:
-  Gitleaks, OSV)                 format, signature, embedded execs,
-                                 nested archives, hash verification)
-        │                               │
-        └──────────► Security Risk Engine ◄──── File Integrity Verifier
-                            │
-                     Report Generator ──► security-results.json (schema v2)
-                            │
-                  Idol Store Integration (Android app)
-```
+ClamAV scans source and release assets; OSV-Scanner checks known dependency vulnerabilities; YARA scans source and individual assets; Semgrep performs static source analysis; Gitleaks detects exposed secrets; Binary Inspection checks file structure, archive metadata, embedded executables and integrity; apksigner verifies APK signatures when installed.
 
-Modules live in `scanner/` with independent inputs/outputs/statuses;
-`scripts/security_scan.py` is the workflow entry point.
+## Scoring
 
-## Report schema (v2)
+Each result exposes:
+- `trust_percent`: heuristic trust score from 1 to 100.
+- `assessment_coverage_percent`: proportion of expected checks that actually completed.
 
-Top level: `schemaVersion: 2`, `scannerVersion`, `generatedAt`, `policy`
-(engine versions, limits, meaning of statuses), `summary`, `results[]`.
+Source analysis contributes 50 points of coverage (ClamAV 14, OSV 11, YARA 10, Semgrep 9, Gitleaks 6). Release assets contribute the other 50 points, divided per asset among binary inspection (40%), ClamAV (40%) and YARA (20%).
 
-Each result contains (all required by the spec):
+Formula:
+`trust_percent = max(1, round(coverage × (100 - capped_penalty) / 100))`
 
-| Field | Meaning |
-|---|---|
-| `project_id`, `project_name`, `github_repository` | identity |
-| `release_version`, `release_date` | scanned release |
-| `scan_timestamp`, `scanner_version` | when/what scanned |
-| `overall_status`, `risk_level` | SAFE / LOW_RISK / WARNING / DANGEROUS / INCOMPLETE / NOT_SCANNED / SCAN_ERROR + risk level |
-| `status` | v1-compatible lowercase alias consumed by the Android app |
-| `source_scan` | per-engine results with versions, timestamps, findings |
-| `scanned_assets[]` | per-file result: `sha256`, `sha256_after_scan`, `integrity_verified`, per-engine findings, v1 `status` |
-| `detections`, `vulnerabilities`, `warnings` | separate finding categories |
-| `scan_errors`, `skipped_files` | explicit incompleteness |
-| `execution_statistics` | API calls, bytes, cache hit |
-| `from_cache` | result reused from the hash-keyed cache |
+Findings reduce the score according to engine and severity. Examples: a ClamAV malware match costs 90 points, critical YARA 80, high YARA 55, high-severity OSV 25, and a possible leaked secret 20. Total penalty is capped at 99.
 
-`scanned_assets[].status` uses v1 vocabulary (`no_detection`,
-`malware_detected`, `suspicious_content`, `not_scanned_size_limit`,
-`not_scanned_unsupported_format`, `download_or_scan_error`, `scan_error`).
+A 50%-covered scan with no findings cannot score above 50%. A missing release or a run with no usable evidence still returns 1% with 0% coverage. This is a transparent ranking heuristic; it has not been calibrated against a labeled dataset and must not be presented as a real-world probability.
 
-## Risk engine rule order (first match wins)
+## Assessment states
 
-1. **SCAN_ERROR** — technical failure recorded for the app.
-2. **NOT_SCANNED** — no stable release.
-3. **DANGEROUS** — ClamAV detection on sources or any asset, or a YARA rule with `severity = "critical"`.
-4. **INCOMPLETE** — any required engine unavailable/errored; asset skipped (size limit, unsupported format, download error, corrupt archive).
-5. **WARNING** — OSV vulnerabilities, medium/high YARA matches, semgrep findings, gitleaks secrets, suspicious binary structure (nested archives, embedded executables, unsigned APK is recorded as metadata).
-6. **SAFE** — every required engine completed with no findings. This is *not* an absolute guarantee and the report says so explicitly.
+- `ASSESSED`: all expected checks completed.
+- `INCOMPLETE`: one or more engines or release assets were not fully checked.
+- `NOT_SCANNED`: no stable release was available.
+- `SCAN_ERROR`: a technical error affected the run.
 
-Rules are unit-tested in `tests/test_risk_engine.py` and can be tuned in
-`scanner/risk_engine.py`.
+These are process states, not install verdicts. The application-level report does not emit `SAFE` or `DANGEROUS`, and the scanner never blocks installation. Detections remain visible in `trust_findings` and `detections`, and reduce the score.
 
-## Resource optimization
+## Accuracy fixes
 
-- **Hash-keyed cache** (`security-cache/`, committed by CI): results reused only when SHA-256 + policy key + scanner version all match; `SCAN_ERROR` results are never reused.
-- **Bounded parallelism**: 3 apps, 2 assets concurrently (`config.py`).
-- **Hard limits**: 700 MB asset, 300 MB source, 20k files, per-tool timeouts, GitHub API budget per app.
-- **Zip bomb guards**: metadata-only expansion estimate (ratio > 200x or total > 2 GiB rejected before extraction); per-entry streaming caps; archive handling inside ClamAV with `--max-recursion=8`.
-- **Signature DB caching**: `actions/cache` on `/var/lib/clamav`, `freshclam` only if older than 12 h.
-- No file is ever sent to an external analysis service.
+- Skipped release assets are recorded and reduce coverage.
+- An integrity mismatch invalidates the coverage credit for that asset.
+- YARA scans only the requested file for single-file scans; it no longer scans sibling files by accident.
+- Tool failures, timeouts, missing binaries and malformed Semgrep output cannot be reported as successful clean scans.
+- ZIP/APK inspection reads bounded metadata and small entry headers rather than loading the full archive into memory.
+- A META-INF certificate file alone does not prove APK signature validity. apksigner performs cryptographic verification; without it, signature state is unverified.
+- Incomplete/error results are never reused from cache.
+- Scanner version and scoring policy changes invalidate prior cached entries.
 
-## Scanner hardening
+## Output
 
-- SSRF: HTTPS-only, host allowlist (github.com/api.github.com/codeload/objects.githubusercontent.com), redirects re-validated and capped.
-- Path traversal & symlink entries rejected during extraction.
-- Repository references validated against the `owner/repo` grammar — user-controlled strings never reach a shell (tools are invoked with argument lists, no shell).
-- Downloads size-capped before disk write; hashes computed on the byte stream and re-verified after scanning.
-- Reports cannot be manipulated by scanned projects: the scanner writes the only copy; a scanned repo has no write access to this repository.
-- `GITHUB_TOKEN` is injected via env, used only in headers, never serialized into reports.
-- Workflow `permissions: contents: write` only.
+The report is published at:
+`https://raw.githubusercontent.com/Alvandcode/idol-store-catalog/main/security-results.json`
 
-## Tool versions (pinned in the workflow)
+Run manually from GitHub Actions → Idol Security Scan v2 → Run workflow.
 
-ClamAV (distro), YARA (distro), Semgrep `>=1.78,<2`, OSV-Scanner `v2.0.3`,
-Gitleaks `v8.28.0`, Python 3.12. Versions are also captured per run into
-`policy.engines`.
+## Limitations
 
-## Tests
-
-`python3 -m unittest discover -s tests -v`
-
-- Risk engine rules (safe/dangerous/warning/incomplete/error paths)
-- Safe extraction: traversal, absolute paths, symlinks, zip bomb ratio, corrupt archives
-- URL validation / SSRF / repo-reference grammar
-- Cache: hit, miss on hash change, never reuse SCAN_ERROR, corrupt files
-- Binary inspection: signed/unsigned APK, embedded PE/ELF, nested archives, extensionless files, hash stability
-- EICAR detection and clean-file negative test via ClamAV (CI)
-- YARA rule matching via bundled rules (CI)
-- Full pipeline integration with a fake GitHub client (no network)
-- False-positive registry
-
-No real malware is used anywhere; the only malware-like fixture is the EICAR
-test string, which is industry-standard for antivirus verification.
-
-## Known limitations
-
-- No behavioral/sandbox analysis (not possible on free CI runners); static analysis only.
-- CodeQL requires GitHub Advanced Security permissions not available to this free catalog setup; Semgrep + OSV-Scanner cover the source-analysis role.
-- Files above the configured size limits are recorded as `INCOMPLETE`, never silently skipped.
-- ClamAV detects only signatures it knows; the report never claims a file is malware-free.
+This is static and signature-based analysis, not behavioral sandboxing. ClamAV only detects signatures it knows. No finding does not prove an application harmless. The score is a heuristic until calibrated with a representative labeled dataset.
