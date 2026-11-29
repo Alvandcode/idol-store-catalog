@@ -105,9 +105,9 @@ class AttestationTests(unittest.TestCase):
             },
         }])
         completed = subprocess.CompletedProcess(args=[], returncode=0, stdout=output, stderr="")
-        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), \\
-             patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh"), \\
-             patch("scanner.attestation.subprocess.run", return_value=completed) as run:
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), patch(
+            "scanner.attestation.shutil.which", return_value="/usr/bin/gh"
+        ), patch("scanner.attestation.subprocess.run", return_value=completed) as run:
             result = verify_attestation(
                 self.path, repo="owner/repo", source_ref="refs/tags/v1"
             )
@@ -133,9 +133,9 @@ class AttestationTests(unittest.TestCase):
                 }]
             },
         }), encoding="utf-8")
-        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), \\
-             patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh"), \\
-             patch("scanner.attestation.subprocess.run") as run:
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), patch(
+            "scanner.attestation.shutil.which", return_value="/usr/bin/gh"
+        ), patch("scanner.attestation.subprocess.run") as run:
             result = verify_attestation(
                 self.path, repo="owner/repo", source_ref="refs/tags/v1"
             )
