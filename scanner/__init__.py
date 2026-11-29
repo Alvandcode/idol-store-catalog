@@ -1,4 +1,4 @@
-"""Idol Security Scanner v2.3 — evidence-based trust scoring.
+"""Idol Security Scanner v2.6.3 — evidence-based trust scoring and package identity extraction.
 
 Scans source archives and release assets without executing downloaded files.
 The trust percentage is a heuristic assessment, not a probability or guarantee.
