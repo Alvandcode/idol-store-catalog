@@ -51,7 +51,12 @@ def _valid_source_ref(value: str) -> bool:
     ):
         return False
     parts = value.split("/")
-    return all(part not in ("", ".", "..") and not part.startswith(".") for part in parts)
+    return all(
+        part not in ("", ".", "..")
+        and not part.startswith(".")
+        and not part.endswith((".", ".lock"))
+        for part in parts
+    )
 
 
 def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
@@ -130,11 +135,13 @@ def verify_attestation(
     saw_subject_mismatch = False
     saw_malformed_output = False
     last_diagnostic = ""
+    last_expected_source_ref = source_ref
 
     for signer in signer_options:
         signer_repo = signer["repository"]
         workflow = signer.get("workflow", "")
         expected_source_ref = signer.get("source_ref", source_ref)
+        last_expected_source_ref = expected_source_ref
         command = [
             gh, "attestation", "verify", str(artifact_path),
             "--repo", repo,
@@ -225,7 +232,7 @@ def verify_attestation(
             "available": True,
             "reason": "Verified attestation records did not bind to the downloaded file SHA-256",
             "expected_sha256": expected_digest,
-            "expected_source_ref": source_ref,
+            "expected_source_ref": last_expected_source_ref,
         }
     if saw_malformed_output:
         return {
@@ -237,7 +244,7 @@ def verify_attestation(
         "status": "unverified",
         "available": True,
         "reason": "No attestation passed the configured signer and source-ref policy",
-        "expected_source_ref": source_ref,
+        "expected_source_ref": last_expected_source_ref,
         "diagnostic": last_diagnostic,
     }
 
