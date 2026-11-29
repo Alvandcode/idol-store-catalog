@@ -33,6 +33,8 @@ class ResultCache:
             entry = json.loads(self._path(app_id, key).read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError, OSError):
             return None
+        if not isinstance(entry, dict):
+            return None
         if entry.get("scanner_version") != SCANNER_VERSION:
             return None
         if entry.get("policy_key") != CACHE_POLICY_KEY:
