@@ -109,14 +109,16 @@ class GitHubClient:
     def request(self, url: str, *, binary: bool = False, max_bytes: int | None = None) -> bytes:
         validate_url(url)
         host = (urllib.parse.urlsplit(url).hostname or "").lower()
-        if host == "api.github.com":
-            if self.calls >= self.api_call_budget:
-                raise RateLimitError(
-                    f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
-                )
-            self.calls += 1
         last_error: Exception | None = None
         for attempt in range(HTTP_RETRIES + 1):
+            # Count each outbound REST attempt, including retries. Otherwise a
+            # transient 5xx could multiply the configured per-app API budget.
+            if host == "api.github.com":
+                if self.calls >= self.api_call_budget:
+                    raise RateLimitError(
+                        f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
+                    )
+                self.calls += 1
             try:
                 with self._open(url, binary) as response:
                     data = bytearray()
