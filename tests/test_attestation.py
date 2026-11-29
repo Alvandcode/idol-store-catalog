@@ -1,0 +1,90 @@
+import hashlib
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scanner.attestation import verify_attestation
+
+
+class AttestationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / "app.apk"
+        self.path.write_bytes(b"sample apk bytes")
+        self.digest = hashlib.sha256(b"sample apk bytes").hexdigest()
+
+    @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
+    @patch("scanner.attestation.subprocess.run")
+    def test_verified_attestation_must_bind_exact_downloaded_digest(self, run, _which):
+        run.return_value = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout=json.dumps([{
+                "verificationResult": {
+                    "statement": {
+                        "predicateType": "https://slsa.dev/provenance/v1",
+                        "subject": [{"digest": {"sha256": self.digest}}],
+                    },
+                    "signature": {"certificate": {
+                        "sourceRepositoryIdentifier": "123",
+                        "sourceRepository": "owner/repo",
+                        "sourceRepositoryRef": "refs/tags/v1.0.0",
+                        "workflow": "owner/repo/.github/workflows/release.yml",
+                    }},
+                },
+            }]), stderr="",
+        )
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1.0.0")
+        self.assertEqual(result["status"], "verified")
+        self.assertEqual(result["sha256"], self.digest)
+        command = run.call_args.args[0]
+        self.assertIn("--signer-repo", command)
+        self.assertIn("owner/repo", command)
+        self.assertIn("--source-ref", command)
+        self.assertIn("refs/tags/v1.0.0", command)
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
+    @patch("scanner.attestation.subprocess.run")
+    def test_verified_record_for_different_digest_is_not_accepted(self, run, _which):
+        run.return_value = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout=json.dumps([{
+                "verificationResult": {"statement": {
+                    "subject": [{"digest": {"sha256": "0" * 64}}],
+                }},
+            }]), stderr="",
+        )
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
+        self.assertEqual(result["status"], "subject_mismatch")
+
+    @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
+    @patch("scanner.attestation.subprocess.run")
+    def test_nonzero_cli_exit_is_unverified_not_verified(self, run, _which):
+        run.return_value = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="no bundle")
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
+        self.assertEqual(result["status"], "unverified")
+
+    @patch("scanner.attestation.shutil.which", return_value=None)
+    def test_missing_cli_is_unavailable(self, _which):
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
+        self.assertEqual(result["status"], "unavailable")
+        self.assertFalse(result["available"])
+
+    @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
+    @patch("scanner.attestation.subprocess.run")
+    def test_malformed_cli_json_is_not_accepted(self, run, _which):
+        run.return_value = subprocess.CompletedProcess(args=[], returncode=0, stdout="not json", stderr="")
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
+        self.assertEqual(result["status"], "malformed_output")
+
+    @patch("scanner.attestation.shutil.which", return_value="/usr/bin/gh")
+    @patch("scanner.attestation.subprocess.run", side_effect=subprocess.TimeoutExpired("gh", 90))
+    def test_timeout_is_incomplete(self, _run, _which):
+        result = verify_attestation(self.path, repo="owner/repo", source_ref="refs/tags/v1")
+        self.assertEqual(result["status"], "timeout")
+
+
+if __name__ == "__main__":
+    unittest.main()
