@@ -1,8 +1,7 @@
-"""End-to-end pipeline integration test with a fake GitHub client (no network).
+"""End-to-end pipeline tests using a fake GitHub client and real scan wrappers.
 
-Confirms the full flow: collector -> source extraction -> engines -> assets ->
-risk engine -> cache. The fixture includes an intentionally unsupported release asset, so
-coverage is incomplete regardless of which local scanner binaries are installed.
+An unsupported release asset deliberately keeps the coverage below 100%, so
+these tests are independent of which optional scanner binaries are installed.
 """
 import io
 import tempfile
@@ -26,24 +25,30 @@ class FakeClient:
         if "releases" not in path:
             return {"description": "fake"}
         return [{
-            "tag_name": "v1.2.3", "draft": False, "prerelease": False,
+            "id": 77,
+            "tag_name": "v1.2.3",
+            "draft": False,
+            "prerelease": False,
             "published_at": "2026-01-01T00:00:00Z",
             "assets": [
-                {"name": "app.apk", "size": 10, "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/app.apk"},
-                {"name": "notes.txt", "size": 5, "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/notes.txt"},
+                {"id": 1, "name": "app.apk", "size": 10,
+                 "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/app.apk"},
+                {"id": 2, "name": "notes.txt", "size": 5,
+                 "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/notes.txt"},
             ],
         }]
 
     def download(self, url, max_bytes):
         self.calls += 1
         buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w") as z:
+        with zipfile.ZipFile(buf, "w") as archive:
             if "/legacy.zip/refs/tags/" in url or "/zipball/" in url:
-                z.writestr("repo-v1.2.3/main.py", "print('hello')\n")
+                archive.writestr("repo-v1.2.3/main.py", "print('hello')\n")
             elif url.endswith("app.apk"):
-                z.writestr("AndroidManifest.xml", b"\x03\x00")
+                archive.writestr("AndroidManifest.xml", b"\x03\x00")
+                archive.writestr("classes.dex", b"dex\n")
             else:
-                z.writestr("notes.txt", b"hi")
+                archive.writestr("notes.txt", b"hi")
         return buf.getvalue()
 
 
@@ -57,41 +62,49 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.cache = ResultCache(self.root / "cache")
         self.fp = FalsePositiveRegistry(self.root / "fp.json")
-        self.config = AppConfig(max_asset_bytes=700 * 1024 * 1024, max_source_bytes=300 * 1024 * 1024)
+        self.config = AppConfig(
+            max_asset_bytes=700 * 1024 * 1024,
+            max_source_bytes=300 * 1024 * 1024,
+        )
 
-    def test_full_flow_marks_incomplete_when_tools_missing(self):
+    def test_unsupported_asset_reduces_trust_coverage(self):
         entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
         self.assertEqual(entry["status"], "incomplete")
         self.assertEqual(entry["release_version"], "v1.2.3")
         self.assertEqual(len(entry["source_scan"]["sha256_source_archive"]), 64)
         self.assertTrue(entry["scanned_assets"][0]["integrity_verified"])
-        self.assertTrue(any(s["name"] == "notes.txt" for s in entry["skipped_files"]))
-        self.assertTrue(entry["coverage_gaps"])\n        self.assertGreaterEqual(entry["trust_percent"], 1)\n        self.assertLess(entry["trust_percent"], 100)
+        self.assertTrue(any(item["name"] == "notes.txt" for item in entry["skipped_files"]))
+        self.assertTrue(entry["coverage_gaps"])
+        self.assertGreaterEqual(entry["trust_percent"], 1)
+        self.assertLess(entry["trust_percent"], 100)
+        self.assertLess(entry["assessment_coverage_percent"], 100)
 
     def test_incomplete_result_is_not_reused_from_cache(self):
         scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
-        entry2 = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
-        self.assertFalse(entry2["from_cache"])
-        self.assertEqual(entry2["overall_status"], models.INCOMPLETE)
+        second = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
+        self.assertFalse(second["from_cache"])
+        self.assertEqual(second["overall_status"], models.INCOMPLETE)
 
-    def test_no_stable_release_is_not_scanned(self):
+    def test_no_stable_release_returns_minimum_score(self):
         class NoReleaseClient(FakeClient):
             def api_json(self, path):
                 return [] if "releases" in path else {"description": "fake"}
+
         entry = scan_app(APP, NoReleaseClient(), self.config, self.root, self.cache, self.fp)
         self.assertEqual(entry["overall_status"], models.NOT_SCANNED)
         self.assertEqual(entry["status"], "not_scanned")
         self.assertEqual(entry["trust_percent"], 1)
         self.assertEqual(entry["assessment_coverage_percent"], 0)
 
-    def test_download_error_is_recorded_not_clean(self):
+    def test_download_error_is_recorded_and_reduces_coverage(self):
         class FailingAssetClient(FakeClient):
             def download(self, url, max_bytes):
                 if url.endswith(".apk"):
                     from scanner.github_client import GitHubError
                     raise GitHubError("HTTP 500")
                 return super().download(url, max_bytes)
+
         entry = scan_app(APP, FailingAssetClient(), self.config, self.root, self.cache, self.fp)
         asset = entry["scanned_assets"][0]
         self.assertEqual(asset["status"], "download_or_scan_error")
@@ -99,23 +112,25 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
         self.assertGreaterEqual(entry["trust_percent"], 1)
 
-    def test_size_limited_asset_is_not_scanned_not_safe(self):
+    def test_size_limited_asset_reduces_coverage(self):
         class HugeAssetClient(FakeClient):
             def api_json(self, path):
                 data = super().api_json(path)
                 if "releases" in path:
                     data[0]["assets"][0]["size"] = 2 * 1024 * 1024 * 1024
                 return data
+
         entry = scan_app(APP, HugeAssetClient(), self.config, self.root, self.cache, self.fp)
-        asset = entry["scanned_assets"][0]
-        self.assertEqual(asset["status"], "not_scanned_size_limit")
+        self.assertEqual(entry["scanned_assets"][0]["status"], "not_scanned_size_limit")
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
 
-    def test_report_payload_is_json_serializable_and_versioned(self):
+    def test_result_is_json_serializable_and_contains_score(self):
         import json
         entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
-        payload = json.dumps(entry, ensure_ascii=False)
-        self.assertIn('"release_version": "v1.2.3"', payload)
+        serialized = json.dumps(entry, ensure_ascii=False)
+        self.assertIn('"release_version": "v1.2.3"', serialized)
+        self.assertIn('"trust_percent"', serialized)
+        self.assertIn('"assessment_coverage_percent"', serialized)
 
 
 if __name__ == "__main__":
