@@ -52,10 +52,7 @@ def _manifest_data(apk: Any) -> dict[str, Any]:
     root = apk.get_android_manifest_xml()
     if root is None:
         raise ValueError("AndroidManifest.xml could not be decoded")
-    permissions = sorted({
-        str(p).rsplit(".", 1)[-1]
-        for p in (apk.get_permissions() or [])
-    })
+    permissions = sorted({str(p) for p in (apk.get_permissions() or [])})
     sensitive = []
     for permission in permissions:
         short = permission.rsplit(".", 1)[-1]
