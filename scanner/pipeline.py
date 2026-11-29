@@ -11,7 +11,7 @@ from typing import Any
 from . import SCANNER_VERSION, models
 from .attestation import verify_attestation
 from .cache import ResultCache, cache_key
-from .config import AppConfig
+from .config import AppConfig, MAX_ATTESTATION_CHECKS_PER_APP, MAX_PARALLEL_ASSETS
 from .engines import binary_inspect, clamav, gitleaks, osv, semgrep, yara
 from .extractor import UnsafeArchive, extract_zip_source, find_source_root
 from .false_positives import FalsePositiveRegistry
@@ -358,7 +358,8 @@ def _scan_assets(
     relevant_assets = [a for a in release_assets if not _is_auxiliary_asset(a)]
     assets = [a for a in relevant_assets if not _skip(a, config)]
 
-    def scan_one(asset: dict[str, Any]) -> dict[str, Any]:
+    def scan_one(indexed_asset: tuple[int, dict[str, Any]]) -> dict[str, Any]:
+        index, asset = indexed_asset
         name = str(asset.get("name") or "asset")
         size = int(asset.get("size") or 0)
         item: dict[str, Any] = {
@@ -394,9 +395,19 @@ def _scan_assets(
             path = root / "assets" / f"{asset_id}-{safe_filename(name)}"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-            item["attestation"] = verify_attestation(
-                path, repo=repo, source_ref=f"refs/tags/{tag}"
-            )
+            if index < MAX_ATTESTATION_CHECKS_PER_APP:
+                item["attestation"] = verify_attestation(
+                    path, repo=repo, source_ref=f"refs/tags/{tag}"
+                )
+            else:
+                item["attestation"] = {
+                    "status": "budget_exhausted",
+                    "available": False,
+                    "reason": (
+                        f"Per-app attestation verification limit reached "
+                        f"({MAX_ATTESTATION_CHECKS_PER_APP})"
+                    ),
+                }
 
             # Run independent scanners even if binary inspection reports a
             # malformed archive; one failed engine must not suppress evidence
@@ -459,8 +470,8 @@ def _scan_assets(
             })
             return item
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        entry["scanned_assets"].extend(pool.map(scan_one, assets))
+    with ThreadPoolExecutor(max_workers=MAX_PARALLEL_ASSETS) as pool:
+        entry["scanned_assets"].extend(pool.map(scan_one, enumerate(assets)))
 
     for asset in relevant_assets:
         if _skip(asset, config):
