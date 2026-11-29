@@ -44,6 +44,16 @@ class SyncPackageNamesTests(unittest.TestCase):
         self.assertEqual(result["updated"], [])
         self.assertEqual(len(result["skipped"]), 2)
 
+    def test_unambiguous_source_identity_is_accepted(self):
+        catalog = {"apps": [{"id": "source-only"}]}
+        payload = report([{
+            "id": "source-only",
+            "package_identity": {"status": "verified_source", "package_name": "org.example.source"},
+        }])
+        result = sync_catalog(catalog, payload)
+        self.assertEqual(len(result["updated"]), 1)
+        self.assertEqual(catalog["apps"][0]["packageName"], "org.example.source")
+
     def test_old_schema_is_rejected(self):
         with self.assertRaises(ValueError):
             sync_catalog({"apps": []}, {"schemaVersion": 2, "scannerVersion": SCANNER_VERSION, "results": []})
