@@ -33,7 +33,9 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q clamav clamav-freshclam file apksigner
           sudo systemctl stop clamav-freshclam.service 2>/dev/null || true
-          sudo freshclam --quiet || sudo freshclam
+          # This runner has no clamd daemon; avoid a stale NotifyClamd target.
+          sudo sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
+          sudo freshclam --quiet
 
       - name: Set up Python
         uses: actions/setup-python@v5
