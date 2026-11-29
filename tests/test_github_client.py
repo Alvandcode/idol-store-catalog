@@ -1,5 +1,8 @@
 import io
 import unittest
+import urllib.error
+from unittest.mock import patch
+
 from scanner.github_client import (
     GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError, RateLimitError,
 )
@@ -41,8 +44,6 @@ class GitHubClientTest(unittest.TestCase):
         self.assertNotIn("Authorization", client._headers(True, "release-assets.githubusercontent.com"))
 
     def test_per_app_api_budget_is_enforced_before_extra_request(self):
-        from unittest.mock import patch
-
         client = GitHubClient(api_call_budget=1)
         with patch.object(client, "_open", return_value=io.BytesIO(b"{}")) as request:
             self.assertEqual(client.api_json("/repos/a/b"), {})
@@ -50,6 +51,18 @@ class GitHubClientTest(unittest.TestCase):
                 client.api_json("/repos/a/b/releases")
             self.assertEqual(request.call_count, 1)
             self.assertEqual(client.calls, 1)
+
+    def test_api_retries_consume_the_same_request_budget(self):
+        client = GitHubClient(api_call_budget=1)
+        transient = urllib.error.HTTPError(
+            "https://api.github.com/repos/a/b", 503, "unavailable", {}, None
+        )
+        with patch.object(client, "_open", side_effect=[transient, io.BytesIO(b"{}")]) as request, \
+             patch("scanner.github_client.time.sleep"):
+            with self.assertRaises(RateLimitError):
+                client.api_json("/repos/a/b")
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(client.calls, 1)
 
     def test_repo_ref_accepts_owner_slash_repo(self):
         self.assertEqual(repo_ref("2dust/v2rayNG"), "2dust/v2rayNG")
