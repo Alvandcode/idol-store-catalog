@@ -11,7 +11,7 @@ on:
       - "security-cache/**"
   schedule:
     - cron: "17 3 * * 1"
-  workflow_dispatch:
+  workflow_dispatch: # Supports an explicit post-merge schema-v3 scan
 
 permissions:
   contents: write
