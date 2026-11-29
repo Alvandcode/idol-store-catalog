@@ -60,3 +60,38 @@ Run manually from GitHub Actions → Idol Security Scan v2 → Run workflow.
 APK files are parsed as data only; no application code is executed. The scanner extracts the APK signer certificate SHA-256 fingerprint and, when a previous stable release has a same-named APK, compares the signer sets. A verified signer change is flagged for review; legitimate key rotation is possible, so this alone is not proof of malware. Androguard inspects the binary manifest and bounded DEX strings for sensitive permissions, exported components, debuggable/cleartext flags, dynamic code loading, process execution, SMS/device-identifier/accessibility APIs, and embedded URLs, domains, and IP addresses. DEX analysis is bounded to 32 files, 64 MiB expanded DEX data, and 250,000 strings. These are indicators, not proof of malicious behavior.
 
 This is static and signature-based analysis, not behavioral sandboxing. ClamAV only detects signatures it knows. No finding does not prove an application harmless. The score is a heuristic until calibrated with a representative labeled dataset.
+
+## API Budgets and Trusted Signer Policy
+
+- Direct GitHub REST requests are capped at 60 per application scan and enforced by the scanner client.
+- Artifact-attestation verification is capped at 20 assets per application.
+- Each `gh attestation verify` invocation fetches at most 5 attestation records.
+- Release assets are scanned with a maximum concurrency of 2 per application.
+- When the attestation budget is exhausted, the asset is still scanned; its attestation status becomes `budget_exhausted` and the corresponding coverage remains incomplete.
+- The 60-request counter covers direct scanner-client REST calls. GitHub CLI's internal API requests are separately bounded by the 20 verification invocations and 5 records per invocation; they are not included in the client counter.
+
+To trust a reusable workflow hosted in another repository, edit `scanner-config/trusted-attestation-signers.json` in the scanner repository after review. Example:
+
+```json
+{
+  "schema_version": 1,
+  "repositories": {
+    "vendor/application": [
+      {
+        "repository": "security/build-workflows",
+        "workflow": ".github/workflows/release-provenance.yml"
+      }
+    ]
+  }
+}
+```
+
+Every external signer must pin both the exact repository and exact workflow path. Up to 5 signer identities are accepted per source repository. Workflow paths must be exact YAML files under `.github/workflows/`. If no external signer policy is configured for a source repository, same-repository signing remains the default. An invalid policy fails closed.
+
+## Real Attestation Smoke Test
+
+A manual `Artifact Attestation Real-World Smoke Test` workflow has been added. It checks a GitHub CLI release artifact with known SLSA provenance and a v2rayNG APK from a repository whose Attestations page reports no attestations. It downloads the files and verifies their hashes only; it does not extract or execute either artifact. Run it from Actions using **Run workflow**.
+
+## Dynamic Analysis
+
+Dynamic execution is not implemented. The isolation model, resource limits, network restrictions, VM lifecycle, and deployment acceptance checklist are documented in [the sandbox architecture specification](dynamic-sandbox-architecture.md). Unknown files must not be executed on an ordinary GitHub-hosted runner; dynamic analysis remains unavailable until a dedicated isolated VM service passes the security checklist.
