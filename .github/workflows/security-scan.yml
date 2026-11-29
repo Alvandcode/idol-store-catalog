@@ -67,7 +67,7 @@ jobs:
           cache: false
 
       - name: Cache Go build artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/go/pkg/mod
           key: go-mod-${{ runner.os }}-${{ hashFiles('.github/workflows/security-scan.yml') }}
@@ -82,7 +82,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: Restore result cache
-        uses: actions/cache@v4
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: security-cache
           key: idol-security-cache-${{ github.sha }}
