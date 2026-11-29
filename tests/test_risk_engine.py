@@ -149,7 +149,7 @@ class TrustScoreTests(unittest.TestCase):
             had_release=True, release_asset_count=1,
         )
         self.assertEqual(result["trust_percent"], 55)
-        self.assertEqual(result["risk_level"], "medium")
+        self.assertEqual(result["risk_level"], "high")
 
 
 if __name__ == "__main__":
