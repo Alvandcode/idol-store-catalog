@@ -78,6 +78,26 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(result["trust_percent"], 50)
         self.assertEqual(result["assessment_status"], "INCOMPLETE")
 
+    def test_missing_artifact_attestation_reduces_coverage(self):
+        asset = clean_asset()
+        asset.pop("attestation")
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["coverage_percent"], 95)
+        self.assertTrue(any("artifact_attestation" in gap for gap in result["coverage_gaps"]))
+
+    def test_unverified_artifact_attestation_is_scored_as_evidence(self):
+        asset = clean_asset(attestation={"status": "unverified", "available": True,
+                                         "reason": "no verified record"})
+        result = evaluate(
+            source_scan=clean_source(), scanned_assets=[asset],
+            had_release=True, release_asset_count=1,
+        )
+        self.assertEqual(result["trust_percent"], 87)
+        self.assertTrue(any(f["engine"] == "artifact-attestation" for f in result["findings"]))
+
     def test_clamav_detection_is_evidence_not_install_block(self):
         source = clean_source(clamav={
             "status": "detection", "available": True,
@@ -158,7 +178,7 @@ class TrustScoreTests(unittest.TestCase):
         asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified"})
         result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
                           had_release=True, release_asset_count=1)
-        self.assertEqual(result["coverage_percent"], 92)
+        self.assertEqual(result["coverage_percent"], 94)
         self.assertTrue(any("android_static_analysis" in gap for gap in result["coverage_gaps"]))
 
     def test_android_static_finding_reduces_trust_score(self):
