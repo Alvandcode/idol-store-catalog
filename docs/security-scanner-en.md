@@ -44,7 +44,7 @@ These are process states, not install verdicts. The application-level report doe
 - A META-INF certificate file alone does not prove APK signature validity. apksigner performs cryptographic verification; without it, signature state is unverified.
 - Release provenance (`release_provenance`) records the release ID, tag, publication metadata, URL, and resolved immutable tag commit SHA; unresolved tags are explicitly marked.
 - Before comparing APK signer certificates with the previous stable release, the scanner verifies the previous APK's publisher-provided digest when present. A mismatch becomes a scored supply-chain finding; malformed/unverifiable digests are also surfaced. A missing historical digest is not treated as proof of authenticity.
-- Artifact provenance is checked using GitHub CLI's cryptographic verifier. The expected source repository, same-repository signer workflow, and `refs/tags/<tag>` are enforced, and the verified statement must bind to the exact SHA-256 of the downloaded bytes. Projects using a reusable signer workflow in another repository require an explicit trusted signer-repository policy and are not accepted by this strict default. Missing CLI, absent/unverifiable attestations, malformed output, or subject mismatch never count as verified and reduce coverage. Lack of an attestation is not proof of malware; it means build provenance could not be established.
+- Artifact provenance is checked using GitHub CLI's cryptographic verifier. The expected source repository and signer identity are enforced, and the verified statement must bind to the exact SHA-256 of the downloaded bytes. The release tag ref (`refs/tags/<tag>`) is the default source-ref constraint. If a build workflow runs from a branch or uses a reusable workflow in another repository, an explicit signer entry can pin the exact `source_ref` (for example `refs/heads/main`) together with the exact signer repository and workflow path. The source-ref override is optional; wildcard refs and invalid path segments are rejected. Missing CLI, absent/unverifiable attestations, malformed output, or subject mismatch never count as verified and reduce coverage. Lack of an attestation is not proof of malware; it means build provenance could not be established.
 - Incomplete/error results are never reused from cache.
 - Cache keys include the immutable commit SHA resolved from the release tag and release-asset metadata. If the tag cannot be resolved, cache use is bypassed. Scanner version and scoring-policy changes also invalidate prior entries.
 
@@ -79,14 +79,15 @@ To trust a reusable workflow hosted in another repository, edit `scanner-config/
     "vendor/application": [
       {
         "repository": "security/build-workflows",
-        "workflow": ".github/workflows/release-provenance.yml"
+        "workflow": ".github/workflows/release-provenance.yml",
+        "source_ref": "refs/heads/main"
       }
     ]
   }
 }
 ```
 
-Every external signer must pin both the exact repository and exact workflow path. Up to 5 signer identities are accepted per source repository. Workflow paths must be exact YAML files under `.github/workflows/`. If no external signer policy is configured for a source repository, same-repository signing remains the default. An invalid policy fails closed.
+Every external signer must pin the exact repository and workflow path. An optional exact `source_ref` can be pinned when provenance is generated from a branch rather than the release tag. If omitted, the release tag ref remains the default. Wildcards and invalid ref path segments are rejected. Up to 5 signer identities are accepted per source repository. Workflow paths must be exact YAML files under `.github/workflows/`. If no external signer policy is configured for a source repository, same-repository signing remains the default. An invalid policy fails closed.
 
 ## Real Attestation Smoke Test
 
