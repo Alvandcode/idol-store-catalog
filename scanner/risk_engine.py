@@ -195,6 +195,10 @@ def evaluate(
     # Diminishing returns prevent dozens of duplicate findings from driving
     # the score below the useful floor; a single credible malware match is severe.
     raw_penalty = sum(int(item["penalty"]) for item in findings)
+    # A pipeline-level exception is evidence that the assessment itself may
+    # be unreliable, even when some individual engines returned clean output.
+    if technical_error:
+        raw_penalty += 30
     penalty = min(99, raw_penalty)
     trust = max(1, min(100, round(coverage * (100 - penalty) / 100)))
 
