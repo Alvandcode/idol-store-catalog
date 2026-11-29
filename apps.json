@@ -692,9 +692,10 @@
       "github": "https://github.com/Alvandcode/Alvand-Player",
       "developer": "Alvandcode",
       "category": "رسانه",
-      "description": "Lightweight Android music player built with Kotlin",
+      "description": "پخش کننده موسیقی اندروید سبک وزن ساخته شده با Kotlin",
       "iconUrl": "https://avatars.githubusercontent.com/u/298651164?v=4",
-      "website": "https://alvandcode.github.io"
+      "website": "https://alvandcode.github.io",
+      "descriptionEn": "Lightweight Android music player built with Kotlin"
     }
   ]
 }
