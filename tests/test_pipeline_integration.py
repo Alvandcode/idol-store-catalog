@@ -95,6 +95,7 @@ class PipelineIntegrationTest(unittest.TestCase):
             patch("scanner.pipeline.binary_inspect.inspect", return_value={
                 "engine": "binary-inspection", "available": True,
                 "status": "inspected", "flags": [], "apk_signature": "verified",
+                "android_analysis": {"status": "inspected", "available": True, "findings": []},
             }),
         ]
         for engine_patch in self._engine_patches:
