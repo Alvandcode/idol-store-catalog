@@ -164,6 +164,55 @@ class AttestationTests(unittest.TestCase):
         self.assertEqual(result["status"], "policy_error")
         run.assert_not_called()
 
+    def test_attestation_record_limit_is_shared_across_trusted_signers(self):
+        policy = Path(self.tmp.name) / "trusted-signers-multiple.json"
+        policy.write_text(json.dumps({
+            "schema_version": 1,
+            "repositories": {
+                "owner/repo": [
+                    {
+                        "repository": "security/first",
+                        "workflow": ".github/workflows/first.yml",
+                    },
+                    {
+                        "repository": "security/second",
+                        "workflow": ".github/workflows/second.yml",
+                    },
+                ]
+            },
+        }), encoding="utf-8")
+        verified_output = json.dumps([{
+            "verificationResult": {
+                "statement": {
+                    "subject": [{"digest": {"sha256": self.digest}}],
+                },
+                "signature": {"certificate": {
+                    "sourceRepositoryIdentifier": "123",
+                    "sourceRepository": "owner/repo",
+                    "sourceRepositoryRef": "refs/tags/v1",
+                    "workflow": "security/second/.github/workflows/second.yml",
+                }},
+            },
+        }])
+        results = [
+            subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="no bundle"),
+            subprocess.CompletedProcess(args=[], returncode=0, stdout=verified_output, stderr=""),
+        ]
+        with patch("scanner.attestation.TRUSTED_SIGNERS_FILE", policy), patch(
+            "scanner.attestation.shutil.which", return_value="/usr/bin/gh"
+        ), patch("scanner.attestation.subprocess.run", side_effect=results) as run:
+            result = verify_attestation(
+                self.path, repo="owner/repo", source_ref="refs/tags/v1"
+            )
+
+        self.assertEqual(result["status"], "verified")
+        limits = [
+            call.args[0][call.args[0].index("--limit") + 1]
+            for call in run.call_args_list
+        ]
+        self.assertEqual(limits, ["4", "1"])
+        self.assertEqual(sum(int(limit) for limit in limits), 5)
+
     def test_invalid_configured_source_ref_fails_closed(self):
         for invalid_ref in (
             "refs/heads/../other", "refs/heads/release*", "refs/heads/release.lock/subpath", "refs/tags/",
