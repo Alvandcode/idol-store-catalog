@@ -1,4 +1,4 @@
-# Idol Security Scanner v2.3 — Trust Percentage Model
+# Idol Security Scanner v2.4 — Trust Percentage Model
 
 The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
