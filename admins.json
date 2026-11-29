@@ -5,7 +5,8 @@
             "login": "Idolvpn",
             "permissions": [
                 "manage_apps",
-                "manage_admins"
+                "manage_admins",
+                "update_store"
             ],
             "added_at": "2026-11-29"
         }
