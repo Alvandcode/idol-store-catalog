@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import SCANNER_VERSION, models
+from .attestation import verify_attestation
 from .cache import ResultCache, cache_key
 from .config import AppConfig
 from .engines import binary_inspect, clamav, gitleaks, osv, semgrep, yara
@@ -393,6 +394,9 @@ def _scan_assets(
             path = root / "assets" / f"{asset_id}-{safe_filename(name)}"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+            item["attestation"] = verify_attestation(
+                path, repo=repo, source_ref=f"refs/tags/{tag}"
+            )
 
             # Run independent scanners even if binary inspection reports a
             # malformed archive; one failed engine must not suppress evidence
