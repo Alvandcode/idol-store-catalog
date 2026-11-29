@@ -1,12 +1,13 @@
 {
-  "owner": "Alvandcode",
-  "admins": [
-    {
-      "login": "Idolvpn",
-      "permissions": [
-        "manage_apps"
-      ],
-      "added_at": "2026-11-29"
-    }
-  ]
+    "owner": "Alvandcode",
+    "admins": [
+        {
+            "login": "Idolvpn",
+            "permissions": [
+                "manage_apps",
+                "manage_admins"
+            ],
+            "added_at": "2026-11-29"
+        }
+    ]
 }
