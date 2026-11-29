@@ -1,13 +1,23 @@
 {
   "schemaVersion": 3,
   "scanner": "Idol Security Scanner",
-  "scannerVersion": "2.6.0",
+  "scannerVersion": "2.6.1",
   "generatedAt": "2026-11-29T00:00:00Z",
   "policy": {
     "trust_model": "evidence-weighted-heuristic-v1",
     "trust_score_is_probability": false,
     "installDecision": "user_choice",
-    "downloadsAreExecuted": false
+    "downloadsAreExecuted": false,
+    "release_asset_check_weights": {
+      "binary_inspection": 23,
+      "android_static_analysis": 12,
+      "clamav": 37,
+      "yara": 18,
+      "artifact_attestation": 10
+    },
+    "apiCallBudgetPerApp": 60,
+    "maxAttestationChecksPerApp": 20,
+    "maxAttestationsPerCheck": 5
   },
   "summary": {
     "total": 1,
