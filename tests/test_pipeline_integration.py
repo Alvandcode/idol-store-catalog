@@ -160,6 +160,43 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(entry["scanned_assets"][0]["status"], "not_scanned_size_limit")
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
 
+    def test_verified_signer_change_from_previous_release_is_flagged(self):
+        class HistoryClient(FakeClient):
+            def api_json(self, path):
+                data = super().api_json(path)
+                if "releases" in path:
+                    data.append({
+                        "id": 76, "tag_name": "v1.2.2", "draft": False,
+                        "prerelease": False, "assets": [{
+                            "id": 4, "name": "app.apk", "size": 10,
+                            "browser_download_url": "https://github.com/a/b/releases/download/v1.2.2/app.apk",
+                        }],
+                    })
+                return data
+
+        current_digest = "a" * 64
+        previous_digest = "b" * 64
+        binary_result = {
+            "engine": "binary-inspection", "available": True,
+            "status": "inspected", "flags": [], "apk_signature": "verified",
+            "apk_signers": [{"certificate_sha256": current_digest}],
+            "android_analysis": {"status": "inspected", "available": True, "findings": []},
+        }
+        previous_signing = {
+            "status": "verified",
+            "signers": [{"certificate_sha256": previous_digest}],
+        }
+        with patch("scanner.pipeline.binary_inspect.inspect", return_value=binary_result), \
+             patch("scanner.pipeline.binary_inspect.inspect_signers", return_value=previous_signing):
+            entry = scan_app(APP, HistoryClient(), self.config, self.root, self.cache, self.fp)
+
+        comparison = entry["release_history"]["comparisons"][0]
+        self.assertEqual(comparison["status"], "signer_changed")
+        self.assertTrue(comparison["signer_changed"])
+        self.assertIn("apk_signer_changed", entry["scanned_assets"][0]["binary"]["flags"])
+        self.assertTrue(any(f["engine"] == "binary-inspection" for f in entry["trust_findings"]))
+        self.assertEqual(entry["risk_level"], "high")
+
     def test_android_static_finding_is_visible_on_asset(self):
         binary_result = {
             "engine": "binary-inspection", "available": True,
