@@ -70,34 +70,50 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                 description="ClamAV reported a malware detection in repository source")
 
     yara = source.get("yara") or {}
-    for hit in yara.get("detections") or []:
+    yara_hits = yara.get("detections") or []
+    for hit in yara_hits:
         sev = str(hit.get("severity", "medium")).lower()
         penalty = {"critical": 80, "high": 55, "medium": 25, "informational": 10, "low": 10}.get(sev, 20)
         _append(findings, engine="yara", severity=sev, penalty=penalty,
                 description=f"YARA rule matched: {hit.get('rule', 'unknown rule')}",
                 evidence=hit, location=str(hit.get("file", "source")))
+    if _status(yara) == "detection" and not yara_hits:
+        _append(findings, engine="yara", severity="medium", penalty=25,
+                description="YARA reported a match but supplied no finding details")
 
     dep = source.get("dependency") or {}
-    for vuln in dep.get("vulnerabilities") or []:
+    vulnerabilities = dep.get("vulnerabilities") or []
+    for vuln in vulnerabilities:
         sev = str(vuln.get("severity", "medium")).lower()
         penalty = {"critical": 30, "high": 25, "medium": 12, "low": 6}.get(sev, 8)
         _append(findings, engine="osv-scanner", severity=sev, penalty=penalty,
                 description=f"Known dependency vulnerability: {vuln.get('id', 'unknown')}",
                 evidence=vuln, location=str(vuln.get("source", "dependency")))
+    if _status(dep) == "vulnerabilities_found" and not vulnerabilities:
+        _append(findings, engine="osv-scanner", severity="medium", penalty=12,
+                description="OSV reported vulnerabilities but supplied no finding details")
 
     sem = source.get("semgrep") or {}
-    for hit in sem.get("findings") or []:
+    semgrep_hits = sem.get("findings") or []
+    for hit in semgrep_hits:
         sev = str(hit.get("severity", "info")).lower()
         penalty = {"error": 18, "critical": 18, "high": 15, "warning": 8, "medium": 8, "low": 3, "info": 2}.get(sev, 4)
         _append(findings, engine="semgrep", severity=sev, penalty=penalty,
                 description=str(hit.get("message") or hit.get("rule") or "Static-analysis finding"),
                 evidence=hit, location=str(hit.get("file", "source")))
+    if _status(sem) == "findings" and not semgrep_hits:
+        _append(findings, engine="semgrep", severity="low", penalty=3,
+                description="Semgrep reported findings but supplied no finding details")
 
     leaks = source.get("gitleaks") or {}
-    for hit in leaks.get("findings") or []:
+    leak_hits = leaks.get("findings") or []
+    for hit in leak_hits:
         _append(findings, engine="gitleaks", severity="high", penalty=20,
                 description=f"Possible exposed secret: {hit.get('rule', 'secret pattern')}",
                 evidence=hit, location=str(hit.get("file", "source")))
+    if _status(leaks) == "secrets_found" and not leak_hits:
+        _append(findings, engine="gitleaks", severity="high", penalty=20,
+                description="Gitleaks reported a possible secret but supplied no finding details")
 
     for asset in assets:
         name = str(asset.get("name", "unnamed"))
@@ -113,12 +129,17 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                     location=location)
 
         ay = asset.get("yara") or {}
-        for hit in ay.get("detections") or []:
+        asset_yara_hits = ay.get("detections") or []
+        for hit in asset_yara_hits:
             sev = str(hit.get("severity", "medium")).lower()
             penalty = {"critical": 80, "high": 55, "medium": 25, "informational": 10, "low": 10}.get(sev, 20)
             _append(findings, engine="yara", severity=sev, penalty=penalty,
                     description=f"YARA rule matched: {hit.get('rule', 'unknown rule')}",
                     evidence=hit, location=location)
+        if _status(ay) == "detection" and not asset_yara_hits:
+            _append(findings, engine="yara", severity="medium", penalty=25,
+                    description="YARA reported a match but supplied no finding details",
+                    location=location)
 
         binary = asset.get("binary") or {}
         flags = binary.get("flags") or []
