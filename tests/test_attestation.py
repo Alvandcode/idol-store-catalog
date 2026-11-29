@@ -166,7 +166,7 @@ class AttestationTests(unittest.TestCase):
 
     def test_invalid_configured_source_ref_fails_closed(self):
         for invalid_ref in (
-            "refs/heads/../other", "refs/heads/release*", "refs/tags/",
+            "refs/heads/../other", "refs/heads/release*", "refs/heads/release.lock/subpath", "refs/tags/",
             "main", "refs/heads/release\\branch",
         ):
             policy = Path(self.tmp.name) / "trusted-signers-invalid-ref.json"
