@@ -1,4 +1,4 @@
-# Idol Security Scanner v2.5 — Trust Percentage Model
+# Idol Security Scanner v2.6 — Trust Percentage Model
 
 The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
@@ -6,7 +6,7 @@ The scanner assesses the latest stable release source archive and its downloadab
 
 ## Engines
 
-ClamAV scans source and release assets; OSV-Scanner checks known dependency vulnerabilities; YARA scans source and individual assets; Semgrep performs static source analysis; Gitleaks detects exposed secrets; Binary Inspection checks file structure, archive metadata, embedded executables and integrity; apksigner verifies APK signatures when installed.
+ClamAV scans source and release assets; OSV-Scanner checks known dependency vulnerabilities; YARA scans source and individual assets; Semgrep performs static source analysis; Gitleaks detects exposed secrets; Binary Inspection checks file structure, archive metadata, embedded executables and integrity; apksigner verifies APK signatures when installed; GitHub Artifact Attestations are checked with `gh attestation verify` for cryptographic provenance, source repository/tag identity, and an exact subject SHA-256 match.
 
 ## Scoring
 
@@ -14,7 +14,7 @@ Each result exposes:
 - `trust_percent`: heuristic trust score from 1 to 100.
 - `assessment_coverage_percent`: proportion of expected checks that actually completed.
 
-Source analysis contributes 50 points of coverage (ClamAV 14, OSV 11, YARA 10, Semgrep 9, Gitleaks 6). Release assets contribute the other 50 points, divided per asset among binary inspection (25%), Android static analysis (15%), ClamAV (40%) and YARA (20%). Android analysis is marked `not_applicable` for non-APK assets.
+Source analysis contributes 50 points of coverage (ClamAV 14, OSV 11, YARA 10, Semgrep 9, Gitleaks 6). Release assets contribute the other 50 points, divided per asset among binary inspection (23%), Android static analysis (12%), ClamAV (37%), YARA (18%) and artifact attestation (10%). Android analysis is marked `not_applicable` for non-APK assets.
 
 Formula:
 `trust_percent = max(1, round(coverage × (100 - capped_penalty) / 100))`
@@ -44,6 +44,7 @@ These are process states, not install verdicts. The application-level report doe
 - A META-INF certificate file alone does not prove APK signature validity. apksigner performs cryptographic verification; without it, signature state is unverified.
 - Release provenance (`release_provenance`) records the release ID, tag, publication metadata, URL, and resolved immutable tag commit SHA; unresolved tags are explicitly marked.
 - Before comparing APK signer certificates with the previous stable release, the scanner verifies the previous APK's publisher-provided digest when present. A mismatch becomes a scored supply-chain finding; malformed/unverifiable digests are also surfaced. A missing historical digest is not treated as proof of authenticity.
+- Artifact provenance is checked using GitHub CLI's cryptographic verifier. The expected source repository and `refs/tags/<tag>` are enforced, and the verified statement must bind to the exact SHA-256 of the downloaded bytes. Missing CLI, absent/unverifiable attestations, malformed output, or subject mismatch never count as verified and reduce coverage. Lack of an attestation is not proof of malware; it means build provenance could not be established.
 - Incomplete/error results are never reused from cache.
 - Cache keys include the immutable commit SHA resolved from the release tag and release-asset metadata. If the tag cannot be resolved, cache use is bypassed. Scanner version and scoring-policy changes also invalidate prior entries.
 
