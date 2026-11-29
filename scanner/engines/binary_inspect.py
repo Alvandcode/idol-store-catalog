@@ -8,6 +8,7 @@ from typing import Any
 from ..config import MAX_ARCHIVE_RATIO, MAX_ARCHIVE_TOTAL_BYTES
 from ..util import now_iso, sha256_file
 from .base import base_result, run_tool
+from .android_static import analyze_apk
 
 MAX_ZIP_ENTRIES = 5000
 EXECUTABLE_MAGICS = (b"MZ", b"\x7fELF")
@@ -95,6 +96,7 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
         result["is_zip_container"] = magic[:2] == b"PK"
         result["zip_inventory"] = None
         result["apk_signature"] = None
+        result["android_analysis"] = {"status": "not_applicable", "available": True, "findings": []}
         result["flags"] = []
 
         if result["is_zip_container"]:
@@ -113,6 +115,7 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
                 )
                 signature, error = _verify_apk_signature(path, has_v1)
                 result["apk_signature"] = signature
+                result["android_analysis"] = analyze_apk(path)
                 if error:
                     result["apk_signature_error"] = error
                 if signature == "invalid":
