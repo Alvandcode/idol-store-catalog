@@ -1,4 +1,4 @@
-# Idol Security Scanner v2.2 — Trust Percentage Model
+# Idol Security Scanner v2.3 — Trust Percentage Model
 
 The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
@@ -52,6 +52,6 @@ Run manually from GitHub Actions → Idol Security Scan v2 → Run workflow.
 
 ## Limitations
 
-APK files are parsed as data only; no application code is executed. Androguard inspects the binary manifest and bounded DEX strings for sensitive permissions, exported components, debuggable/cleartext flags, dynamic code loading, process execution, SMS/device-identifier/accessibility APIs, and embedded URLs, domains, and IP addresses. DEX analysis is bounded to 32 files, 64 MiB expanded DEX data, and 250,000 strings. These are indicators, not proof of malicious behavior.
+APK files are parsed as data only; no application code is executed. The scanner extracts the APK signer certificate SHA-256 fingerprint and, when a previous stable release has a same-named APK, compares the signer sets. A verified signer change is flagged for review; legitimate key rotation is possible, so this alone is not proof of malware. Androguard inspects the binary manifest and bounded DEX strings for sensitive permissions, exported components, debuggable/cleartext flags, dynamic code loading, process execution, SMS/device-identifier/accessibility APIs, and embedded URLs, domains, and IP addresses. DEX analysis is bounded to 32 files, 64 MiB expanded DEX data, and 250,000 strings. These are indicators, not proof of malicious behavior.
 
 This is static and signature-based analysis, not behavioral sandboxing. ClamAV only detects signatures it knows. No finding does not prove an application harmless. The score is a heuristic until calibrated with a representative labeled dataset.
