@@ -124,7 +124,14 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
         flags = binary.get("flags") or []
         for flag in flags:
             normalized = str(flag).lower()
-            penalty = 15 if "embedded_executable" in normalized else 5
+            if "apk_signature_invalid" in normalized:
+                penalty = 45
+            elif "embedded_executable" in normalized:
+                penalty = 15
+            elif "apk_signature_unverified" in normalized:
+                penalty = 4
+            else:
+                penalty = 5
             _append(findings, engine="binary-inspection", severity="medium", penalty=penalty,
                     description=f"Binary structure requires review: {flag}", location=location)
         if binary.get("apk_signature") == "unsigned":
