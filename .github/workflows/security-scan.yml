@@ -10,7 +10,7 @@ on:
       - ".github/workflows/security-scan.yml"
       - "security-cache/**"
   schedule:
-    - cron: "17 3 * * 1"
+    - cron: "0 */6 * * *"
   workflow_dispatch: # Supports an explicit post-merge schema-v3 scan
 
 permissions:
