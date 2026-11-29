@@ -3,11 +3,15 @@
 Uses GitHub CLI's verifier (Sigstore/TUF/transparency-log validation), not
 hand-rolled signature parsing. Missing CLI or missing/invalid attestations
 never count as a successful check.
+
+External reusable workflows are accepted only when an exact signer repository
+and workflow path are explicitly allow-listed in scanner-config.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,6 +19,56 @@ from typing import Any
 
 VERIFY_TIMEOUT_SECONDS = 90
 MAX_OUTPUT_CHARS = 200_000
+MAX_ATTESTATIONS_PER_CHECK = 5
+MAX_TRUSTED_SIGNERS_PER_REPO = 5
+TRUSTED_SIGNERS_FILE = (
+    Path(__file__).resolve().parent.parent
+    / "scanner-config"
+    / "trusted-attestation-signers.json"
+)
+_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
+    """Load exact trusted reusable-workflow identities for one source repo."""
+    try:
+        payload = json.loads(TRUSTED_SIGNERS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return [], None
+    except (OSError, json.JSONDecodeError) as exc:
+        return [], f"trusted signer policy cannot be read: {type(exc).__name__}"
+
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        return [], "trusted signer policy has an unsupported schema"
+    repositories = payload.get("repositories")
+    if not isinstance(repositories, dict):
+        return [], "trusted signer policy repositories must be an object"
+
+    entries = repositories.get(repo, [])
+    if not isinstance(entries, list):
+        return [], "trusted signer entries must be a list"
+    if len(entries) > MAX_TRUSTED_SIGNERS_PER_REPO:
+        return [], f"trusted signer count exceeds limit ({MAX_TRUSTED_SIGNERS_PER_REPO})"
+
+    result: list[dict[str, str]] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return [], "trusted signer entry must be an object"
+        signer_repo = str(entry.get("repository") or "").strip()
+        workflow = str(entry.get("workflow") or "").strip()
+        if not _REPO_PATTERN.fullmatch(signer_repo):
+            return [], "trusted signer repository is invalid"
+        parts = workflow.split("/")
+        if (
+            not workflow.startswith(".github/workflows/")
+            or not workflow.endswith((".yml", ".yaml"))
+            or any(part in ("", ".", "..") for part in parts)
+            or "\\" in workflow
+            or any(ord(char) < 32 for char in workflow)
+        ):
+            return [], "trusted signer workflow must be an exact .github/workflows YAML path"
+        result.append({"repository": signer_repo, "workflow": workflow})
+    return result, None
 
 
 def verify_attestation(
@@ -23,7 +77,7 @@ def verify_attestation(
     repo: str,
     source_ref: str,
 ) -> dict[str, Any]:
-    """Verify provenance for one downloaded artifact against its source repo/ref."""
+    """Verify provenance and exact artifact digest against a trusted signer."""
     gh = shutil.which("gh")
     if not gh:
         return {
@@ -32,85 +86,108 @@ def verify_attestation(
             "reason": "GitHub CLI (gh) is not installed",
         }
 
+    trusted, policy_error = _trusted_signers(repo)
+    if policy_error:
+        return {
+            "status": "policy_error",
+            "available": False,
+            "reason": policy_error,
+        }
+    # Same-repository signing remains the default. Cross-repository reusable
+    # workflows require an explicit exact repository + workflow allow-list.
+    signer_options = trusted or [{"repository": repo, "workflow": ""}]
     expected_digest = _sha256(artifact_path)
-    command = [
-        gh, "attestation", "verify", str(artifact_path),
-        "--repo", repo,
-        "--signer-repo", repo,
-        "--source-ref", source_ref,
-        "--format", "json",
-        "--jq", "map({verificationResult: {statement: {predicateType: .verificationResult.statement.predicateType, subject: .verificationResult.statement.subject}, signature: {certificate: {sourceRepositoryIdentifier: .verificationResult.signature.certificate.sourceRepositoryIdentifier, sourceRepository: .verificationResult.signature.certificate.sourceRepository, sourceRepositoryRef: .verificationResult.signature.certificate.sourceRepositoryRef, workflow: .verificationResult.signature.certificate.workflow}}}})",
-        "--limit", "5",
-    ]
-    try:
-        completed = subprocess.run(
-            command,
-            check=False,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=VERIFY_TIMEOUT_SECONDS,
-            shell=False,
-        )
-    except subprocess.TimeoutExpired:
-        return {"status": "timeout", "available": True, "reason": "attestation verification timed out"}
-    except OSError as exc:
-        return {"status": "error", "available": True, "reason": f"{type(exc).__name__}: {exc}"[:300]}
+    saw_subject_mismatch = False
+    saw_malformed_output = False
+    last_diagnostic = ""
 
-    stdout = (completed.stdout or "")[:MAX_OUTPUT_CHARS]
-    stderr = (completed.stderr or "")[:MAX_OUTPUT_CHARS]
-    if completed.returncode != 0:
-        # gh uses non-zero for both absent and invalid attestations. Do not
-        # pretend those cases can be distinguished from human-readable text.
-        return {
-            "status": "unverified",
-            "available": True,
-            "reason": "GitHub CLI did not return a successful cryptographic verification",
-            "exit_code": completed.returncode,
-            "diagnostic": (stderr or stdout)[-1200:],
-            "expected_source_ref": source_ref,
-        }
+    for signer in signer_options:
+        signer_repo = signer["repository"]
+        workflow = signer.get("workflow", "")
+        command = [
+            gh, "attestation", "verify", str(artifact_path),
+            "--repo", repo,
+            "--signer-repo", signer_repo,
+            "--source-ref", source_ref,
+            "--format", "json",
+            "--jq", "map({verificationResult: {statement: {predicateType: .verificationResult.statement.predicateType, subject: .verificationResult.statement.subject}, signature: {certificate: {sourceRepositoryIdentifier: .verificationResult.signature.certificate.sourceRepositoryIdentifier, sourceRepository: .verificationResult.signature.certificate.sourceRepository, sourceRepositoryRef: .verificationResult.signature.certificate.sourceRepositoryRef, workflow: .verificationResult.signature.certificate.workflow}}}})",
+            "--limit", str(MAX_ATTESTATIONS_PER_CHECK),
+        ]
+        if workflow:
+            command.extend(["--signer-workflow", f"{signer_repo}/{workflow}"])
 
-    try:
-        payload = json.loads(stdout)
-    except (json.JSONDecodeError, TypeError):
-        return {
-            "status": "malformed_output",
-            "available": True,
-            "reason": "GitHub CLI returned non-JSON verification output",
-        }
-    if not isinstance(payload, list) or not payload:
-        return {
-            "status": "unverified",
-            "available": True,
-            "reason": "No verified attestation records were returned",
-            "expected_source_ref": source_ref,
-        }
+        try:
+            completed = subprocess.run(
+                command,
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=VERIFY_TIMEOUT_SECONDS,
+                shell=False,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "status": "timeout",
+                "available": True,
+                "reason": "attestation verification timed out",
+            }
+        except OSError as exc:
+            return {
+                "status": "error",
+                "available": True,
+                "reason": f"{type(exc).__name__}: {exc}"[:300],
+            }
 
-    matched = []
-    for record in payload[:5]:
-        if not isinstance(record, dict):
+        stdout = (completed.stdout or "")[:MAX_OUTPUT_CHARS]
+        stderr = (completed.stderr or "")[:MAX_OUTPUT_CHARS]
+        if completed.returncode != 0:
+            last_diagnostic = (stderr or stdout)[-1200:]
             continue
-        verification = record.get("verificationResult") or {}
-        statement = verification.get("statement") or {}
-        subjects = statement.get("subject") or []
-        digest_matches = any(
-            str(((subject or {}).get("digest") or {}).get("sha256", "")).lower()
-            == expected_digest
-            for subject in subjects if isinstance(subject, dict)
-        )
-        if digest_matches:
-            certificate = ((verification.get("signature") or {}).get("certificate") or {})
-            matched.append({
-                "predicate_type": statement.get("predicateType"),
-                "source_repository_identifier": certificate.get("sourceRepositoryIdentifier"),
-                "source_repository": certificate.get("sourceRepository"),
-                "source_repository_ref": certificate.get("sourceRepositoryRef"),
-                "signer_workflow": certificate.get("workflow"),
-            })
 
-    if not matched:
+        try:
+            payload = json.loads(stdout)
+        except (json.JSONDecodeError, TypeError):
+            saw_malformed_output = True
+            continue
+        if not isinstance(payload, list) or not payload:
+            continue
+
+        for record in payload[:MAX_ATTESTATIONS_PER_CHECK]:
+            if not isinstance(record, dict):
+                continue
+            verification = record.get("verificationResult") or {}
+            statement = verification.get("statement") or {}
+            subjects = statement.get("subject") or []
+            digest_matches = any(
+                str(((subject or {}).get("digest") or {}).get("sha256", "")).lower()
+                == expected_digest
+                for subject in subjects if isinstance(subject, dict)
+            )
+            if not digest_matches:
+                saw_subject_mismatch = True
+                continue
+
+            certificate = ((verification.get("signature") or {}).get("certificate") or {})
+            return {
+                "status": "verified",
+                "available": True,
+                "verification_method": "gh-attestation-verify",
+                "sha256": expected_digest,
+                "expected_source_ref": source_ref,
+                "signer_repository": signer_repo,
+                "signer_workflow_policy": workflow or "any workflow in same repository",
+                "verified_records": [{
+                    "predicate_type": statement.get("predicateType"),
+                    "source_repository_identifier": certificate.get("sourceRepositoryIdentifier"),
+                    "source_repository": certificate.get("sourceRepository"),
+                    "source_repository_ref": certificate.get("sourceRepositoryRef"),
+                    "signer_workflow": certificate.get("workflow"),
+                }],
+            }
+
+    if saw_subject_mismatch:
         return {
             "status": "subject_mismatch",
             "available": True,
@@ -118,14 +195,18 @@ def verify_attestation(
             "expected_sha256": expected_digest,
             "expected_source_ref": source_ref,
         }
-
+    if saw_malformed_output:
+        return {
+            "status": "malformed_output",
+            "available": True,
+            "reason": "GitHub CLI returned non-JSON verification output",
+        }
     return {
-        "status": "verified",
+        "status": "unverified",
         "available": True,
-        "verification_method": "gh-attestation-verify",
-        "sha256": expected_digest,
+        "reason": "No attestation passed the configured signer and source-ref policy",
         "expected_source_ref": source_ref,
-        "verified_records": matched,
+        "diagnostic": last_diagnostic,
     }
 
 
