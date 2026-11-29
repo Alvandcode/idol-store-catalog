@@ -100,6 +100,16 @@ class YaraEngineWrapperTest(unittest.TestCase):
         self.assertEqual(result["status"], "no_detection")
         self.assertEqual(result["detections"], [])
 
+    def test_scanning_one_asset_does_not_scan_sibling_files(self):
+        from scanner.engines import yara as yara_engine
+        clean = self.root / "clean.txt"
+        clean.write_text("plain safe text\\n")
+        sibling = self.root / "suspicious.txt"
+        sibling.write_text(base64.b64encode(b"MZ\\x90\\x00\\x03\\x00\\x00\\x00").decode())
+        result = yara_engine.scan(clean, RULES)
+        self.assertEqual(result["status"], "no_detection")
+        self.assertEqual(result["detections"], [])
+
     def test_wrapper_unavailable_without_rules(self):
         from scanner.engines import yara as yara_engine
         target = self.root / "clean.txt"
