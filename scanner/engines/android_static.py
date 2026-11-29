@@ -171,7 +171,7 @@ def analyze_apk(path: Path) -> dict[str, Any]:
             if manifest_size > 2 * 1024 * 1024:
                 raise ValueError("Android manifest exceeds 2 MiB limit")
             dex_infos = [info for info in archive.infolist()
-                         if re.fullmatch(r"classes(?:[2-9][0-9]*)?\.dex", Path(info.filename).name)]
+                         if re.fullmatch(r"classes(?:[0-9]+)?\.dex", Path(info.filename).name)]
             if len(dex_infos) > MAX_DEX_FILES:
                 raise ValueError(f"DEX file count exceeds limit ({MAX_DEX_FILES})")
             if sum(info.file_size for info in dex_infos) > MAX_DEX_BYTES:
