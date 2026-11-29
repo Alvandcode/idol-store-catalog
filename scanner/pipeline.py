@@ -20,6 +20,12 @@ from .util import now_iso, safe_filename, sha256_bytes, sha256_file
 _ASSET_SCAN_EXTS = (
     ".apk", ".aab", ".exe", ".zip", ".msi", ".jar", ".dex", ".so",
     ".aar", ".7z", ".tar", ".gz", ".tgz", ".bin", ".ipa", ".whl",
+    ".dmg", ".pkg", ".deb", ".rpm", ".appimage", ".xz", ".bz2", ".zst", ".iso",
+)
+_AUXILIARY_ASSET_EXTS = (
+    ".txt", ".md", ".markdown", ".sha256", ".sha512", ".sha256sum",
+    ".md5", ".sha1", ".sig", ".asc", ".json", ".xml", ".yaml", ".yml",
+    ".pdf", ".csv", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif",
 )
 
 
@@ -112,7 +118,7 @@ def scan_app(
         entry["scan_errors"].append(f"unexpected: {type(exc).__name__}: {exc}"[:500])
 
     entry["execution_statistics"]["api_calls"] = client.calls
-    release_asset_count = len(release_assets)
+    release_asset_count = sum(1 for asset in release_assets if not _is_auxiliary_asset(asset))
     assessment = evaluate(
         source_scan=entry["source_scan"] or {},
         scanned_assets=entry["scanned_assets"],
@@ -181,7 +187,10 @@ def _scan_assets(
     fp_registry: FalsePositiveRegistry,
 ) -> None:
     release_assets = stable.get("assets", []) or []
-    assets = [a for a in release_assets if not _skip(a, config)]
+    # Documentation, checksums and artwork are not installable artifacts and
+    # should not dilute the assessment coverage of the actual packages.
+    relevant_assets = [a for a in release_assets if not _is_auxiliary_asset(a)]
+    assets = [a for a in relevant_assets if not _skip(a, config)]
 
     def scan_one(asset: dict[str, Any]) -> dict[str, Any]:
         name = str(asset.get("name") or "asset")
@@ -257,12 +266,17 @@ def _scan_assets(
     with ThreadPoolExecutor(max_workers=2) as pool:
         entry["scanned_assets"].extend(pool.map(scan_one, assets))
 
-    for asset in release_assets:
+    for asset in relevant_assets:
         if _skip(asset, config):
             name = str(asset.get("name") or "unnamed")
             supported = name.lower().endswith(_ASSET_SCAN_EXTS)
             reason = "configured_skip_glob" if supported else "unsupported_file_type"
             entry["skipped_files"].append({"name": name, "reason": reason})
+
+
+def _is_auxiliary_asset(asset: dict[str, Any]) -> bool:
+    name = str(asset.get("name") or "").lower()
+    return name.endswith(_AUXILIARY_ASSET_EXTS)
 
 
 def _skip(asset: dict[str, Any], config: AppConfig) -> bool:
