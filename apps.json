@@ -327,7 +327,8 @@
       "descriptionEn": "a V2RayNG with Fragment , DoH , Rotating Configs , & free VPN servers",
       "iconUrl": "https://avatars.githubusercontent.com/u/123458121?v=4",
       "github": "GFW-knocker/MahsaNG",
-      "website": "https://t.me/mahsa_net"
+      "website": "https://t.me/mahsa_net",
+      "packageName": "com.MahsaNG.EMS"
     },
     {
       "id": "nikang",
