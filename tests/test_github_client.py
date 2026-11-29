@@ -1,6 +1,6 @@
 import unittest
 from scanner.github_client import (
-    GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError,
+    GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError, RateLimitError,
 )
 
 
@@ -38,6 +38,17 @@ class GitHubClientTest(unittest.TestCase):
         self.assertIn("Authorization", client._headers(False, "api.github.com"))
         self.assertNotIn("Authorization", client._headers(True, "github.com"))
         self.assertNotIn("Authorization", client._headers(True, "release-assets.githubusercontent.com"))
+
+    def test_per_app_api_budget_is_enforced_before_extra_request(self):
+        from unittest.mock import patch
+
+        client = GitHubClient(api_call_budget=1)
+        with patch.object(client, "request", return_value=b"{}") as request:
+            self.assertEqual(client.api_json("/repos/a/b") , {})
+            with self.assertRaises(RateLimitError):
+                client.api_json("/repos/a/b/releases")
+            self.assertEqual(request.call_count, 1)
+            self.assertEqual(client.calls, 1)
 
     def test_repo_ref_accepts_owner_slash_repo(self):
         self.assertEqual(repo_ref("2dust/v2rayNG"), "2dust/v2rayNG")
