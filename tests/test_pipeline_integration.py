@@ -117,6 +117,29 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertLess(entry["trust_percent"], 100)
         self.assertLess(entry["assessment_coverage_percent"], 100)
 
+    def test_rejected_source_archive_does_not_skip_release_asset_scans(self):
+        from scanner.extractor import UnsafeArchive
+
+        class SymlinkSourceClient(FakeClient):
+            def download(self, url, max_bytes):
+                if "/legacy.zip/refs/tags/" in url or "/zipball/" in url:
+                    raise UnsafeArchive("Symlink entry rejected in source archive")
+                return super().download(url, max_bytes)
+
+        entry = scan_app(
+            APP, SymlinkSourceClient(), self.config, self.root, self.cache, self.fp
+        )
+
+        self.assertEqual(entry["overall_status"], models.INCOMPLETE)
+        self.assertEqual(entry["source_scan"]["status"], "scan_error")
+        self.assertEqual(entry["source_scan"]["clamav"]["status"], "scan_error")
+        self.assertEqual(len(entry["scanned_assets"]), 1)
+        self.assertEqual(entry["scanned_assets"][0]["name"], "app.apk")
+        self.assertTrue(entry["scanned_assets"][0]["integrity_verified"])
+        self.assertFalse(entry["scan_errors"])
+        self.assertTrue(any("release assets will still be scanned" in warning
+                            for warning in entry["warnings"]))
+
     def test_incomplete_result_is_not_reused_from_cache(self):
         scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
         second = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
