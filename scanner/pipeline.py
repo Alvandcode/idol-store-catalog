@@ -142,8 +142,11 @@ def scan_app(
         for engine_name in ("clamav", "yara"):
             entry["detections"].extend((asset.get(engine_name) or {}).get("detections", []))
 
-    store = {k: entry[k] for k in entry if k != "from_cache"}
-    cache.store(app_id, key, store)
+    # Only complete assessments are cacheable. Partial results are recomputed
+    # on the next run so transient failures cannot persist indefinitely.
+    if entry["overall_status"] == models.ASSESSED:
+        store = {k: entry[k] for k in entry if k != "from_cache"}
+        cache.store(app_id, key, store)
     return _finalize(entry)
 
 
