@@ -1,4 +1,4 @@
-# Idol Security Scanner v2.4 — Trust Percentage Model
+# Idol Security Scanner v2.5 — Trust Percentage Model
 
 The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
@@ -42,6 +42,8 @@ These are process states, not install verdicts. The application-level report doe
 - Tool failures, timeouts, missing binaries and malformed Semgrep output cannot be reported as successful clean scans.
 - ZIP/APK inspection reads bounded metadata and small entry headers rather than loading the full archive into memory.
 - A META-INF certificate file alone does not prove APK signature validity. apksigner performs cryptographic verification; without it, signature state is unverified.
+- Release provenance (`release_provenance`) records the release ID, tag, publication metadata, URL, and resolved immutable tag commit SHA; unresolved tags are explicitly marked.
+- Before comparing APK signer certificates with the previous stable release, the scanner verifies the previous APK's publisher-provided digest when present. A mismatch becomes a scored supply-chain finding; malformed/unverifiable digests are also surfaced. A missing historical digest is not treated as proof of authenticity.
 - Incomplete/error results are never reused from cache.
 - Cache keys include the immutable commit SHA resolved from the release tag and release-asset metadata. If the tag cannot be resolved, cache use is bypassed. Scanner version and scoring-policy changes also invalidate prior entries.
 
