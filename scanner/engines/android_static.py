@@ -68,8 +68,9 @@ def _manifest_data(apk: Any) -> dict[str, Any]:
         ("activity", apk.get_activities), ("service", apk.get_services),
         ("receiver", apk.get_receivers), ("provider", apk.get_providers),
     ):
+        nodes = list(root.iter(kind))
         for name in (getter() or []):
-            node = root.find(f".//{kind}[@{ANDROID_NS}name='{name}']")
+            node = next((item for item in nodes if item.get(f"{ANDROID_NS}name") == name), None)
             exported = None if node is None else node.get(f"{ANDROID_NS}exported")
             permission = None if node is None else node.get(f"{ANDROID_NS}permission")
             components.append({
@@ -112,11 +113,15 @@ def _dex_indicators(apk: Any) -> dict[str, Any]:
         raise ValueError(f"DEX expanded bytes exceed limit ({MAX_DEX_BYTES})")
 
     strings: list[str] = []
+    truncated = False
     for blob in dex_blobs:
         dex = DEX(blob)
-        strings.extend(str(value)[:2000] for value in dex.get_strings())
-        if len(strings) > MAX_STRINGS:
-            strings = strings[:MAX_STRINGS]
+        for value in dex.get_strings():
+            if len(strings) >= MAX_STRINGS:
+                truncated = True
+                break
+            strings.append(str(value)[:2000])
+        if truncated:
             break
 
     joined = "\n".join(strings)
@@ -143,7 +148,7 @@ def _dex_indicators(apk: Any) -> dict[str, Any]:
         "urls": urls,
         "domains": domains,
         "ip_addresses": ips,
-        "truncated": len(strings) >= MAX_STRINGS,
+        "truncated": truncated,
     }
 
 
@@ -168,6 +173,12 @@ def analyze_apk(path: Path) -> dict[str, Any]:
             manifest_size = archive.getinfo("AndroidManifest.xml").file_size
             if manifest_size > 2 * 1024 * 1024:
                 raise ValueError("Android manifest exceeds 2 MiB limit")
+            dex_infos = [info for info in archive.infolist()
+                         if re.fullmatch(r"classes(?:[2-9][0-9]*)?\.dex", Path(info.filename).name)]
+            if len(dex_infos) > MAX_DEX_FILES:
+                raise ValueError(f"DEX file count exceeds limit ({MAX_DEX_FILES})")
+            if sum(info.file_size for info in dex_infos) > MAX_DEX_BYTES:
+                raise ValueError(f"DEX expanded bytes exceed limit ({MAX_DEX_BYTES})")
 
         try:
             from androguard.core.apk import APK
@@ -227,6 +238,6 @@ def analyze_apk(path: Path) -> dict[str, Any]:
         if dex["truncated"]:
             result["limitations"].append("DEX string extraction reached configured limit")
         return result
-    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
+    except Exception as exc:
         result["error"] = f"{type(exc).__name__}: {exc}"[:500]
         return result
