@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: idol-security-scan
-  cancel-in-progress: false
+  # A newer scan must supersede a stale or long-running scan from an older commit.
+  cancel-in-progress: true
 
 jobs:
   scan:
