@@ -408,7 +408,6 @@ def _scan_assets(
             else:
                 item["attestation"] = {
                     "status": "budget_exhausted",
-                    "available": False,
                     "reason": (
                         f"Per-app attestation verification limit reached "
                         f"({MAX_ATTESTATION_CHECKS_PER_APP})"
