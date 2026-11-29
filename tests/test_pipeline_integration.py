@@ -1,8 +1,8 @@
 """End-to-end pipeline integration test with a fake GitHub client (no network).
 
 Confirms the full flow: collector -> source extraction -> engines -> assets ->
-risk engine -> cache. Engines are unavailable in test environments, so the
-expected status is INCOMPLETE — never a clean result.
+risk engine -> cache. The fixture includes an intentionally unsupported release asset, so
+coverage is incomplete regardless of which local scanner binaries are installed.
 """
 import io
 import tempfile
@@ -67,12 +67,13 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(len(entry["source_scan"]["sha256_source_archive"]), 64)
         self.assertTrue(entry["scanned_assets"][0]["integrity_verified"])
         self.assertTrue(any(s["name"] == "notes.txt" for s in entry["skipped_files"]))
-        self.assertTrue(entry["scan_errors"])
+        self.assertTrue(entry["coverage_gaps"])\n        self.assertGreaterEqual(entry["trust_percent"], 1)\n        self.assertLess(entry["trust_percent"], 100)
 
-    def test_second_run_uses_cache(self):
+    def test_incomplete_result_is_not_reused_from_cache(self):
         scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
         entry2 = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
-        self.assertTrue(entry2["from_cache"])
+        self.assertFalse(entry2["from_cache"])
+        self.assertEqual(entry2["overall_status"], models.INCOMPLETE)
 
     def test_no_stable_release_is_not_scanned(self):
         class NoReleaseClient(FakeClient):
@@ -81,6 +82,8 @@ class PipelineIntegrationTest(unittest.TestCase):
         entry = scan_app(APP, NoReleaseClient(), self.config, self.root, self.cache, self.fp)
         self.assertEqual(entry["overall_status"], models.NOT_SCANNED)
         self.assertEqual(entry["status"], "not_scanned")
+        self.assertEqual(entry["trust_percent"], 1)
+        self.assertEqual(entry["assessment_coverage_percent"], 0)
 
     def test_download_error_is_recorded_not_clean(self):
         class FailingAssetClient(FakeClient):
@@ -94,6 +97,7 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(asset["status"], "download_or_scan_error")
         self.assertIsNone(asset["sha256"])
         self.assertEqual(entry["overall_status"], models.INCOMPLETE)
+        self.assertGreaterEqual(entry["trust_percent"], 1)
 
     def test_size_limited_asset_is_not_scanned_not_safe(self):
         class HugeAssetClient(FakeClient):
