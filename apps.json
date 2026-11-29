@@ -635,9 +635,10 @@
       "github": "rhythmcache/Dioxamine",
       "developer": "rhythmcache",
       "category": "ابزارها",
-      "description": "Dioxamine lets you use ADB, Fastboot, and scrcpy directly on Android.",
+      "description": "Dioxamine به شما امکان می دهد از ADB، Fastboot و scrcpy به طور مستقیم در اندروید استفاده کنید.",
       "iconUrl": "https://avatars.githubusercontent.com/u/153998419?v=4",
-      "website": "https://rhythmcache.github.io/Dioxamine/"
+      "website": "https://rhythmcache.github.io/Dioxamine/",
+      "descriptionEn": "Dioxamine lets you use ADB, Fastboot, and scrcpy directly on Android."
     },
     {
       "id": "eye_guard",
@@ -661,9 +662,10 @@
       "github": "viahamed/unbar",
       "developer": "viahamed",
       "category": "امنیت و حریم خصوصی",
-      "description": "Unbar — a DNS-tunnel VPN client based on Soar, by Break The Barriers",
+      "description": "Unbar - یک سرویس گیرنده VPN تونل DNS مبتنی بر Soar، توسط Break The Barriers",
       "iconUrl": "https://avatars.githubusercontent.com/u/328799463?v=4",
-      "website": "https://unbar.cc"
+      "website": "https://unbar.cc",
+      "descriptionEn": "Unbar — a DNS-tunnel VPN client based on Soar, by Break The Barriers"
     },
     {
       "id": "sound_center",
@@ -671,8 +673,9 @@
       "github": "Azare77/sound_center",
       "developer": "Azare77",
       "category": "رسانه",
-      "description": "A modern, customizable, open-source music player for Android and Linux.",
-      "iconUrl": "https://avatars.githubusercontent.com/u/68433686?v=4"
+      "description": "یک پخش کننده موسیقی مدرن، قابل تنظیم و منبع باز برای اندروید و لینوکس.",
+      "iconUrl": "https://avatars.githubusercontent.com/u/68433686?v=4",
+      "descriptionEn": "A modern, customizable, open-source music player for Android and Linux."
     }
   ]
 }
