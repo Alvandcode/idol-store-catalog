@@ -4,8 +4,8 @@ Uses GitHub CLI's verifier (Sigstore/TUF/transparency-log validation), not
 hand-rolled signature parsing. Missing CLI or missing/invalid attestations
 never count as a successful check.
 
-External reusable workflows are accepted only when an exact signer repository
-and workflow path are explicitly allow-listed in scanner-config.
+External reusable workflows are accepted only when an exact signer repository,
+workflow path, and optional source ref are explicitly allow-listed.
 """
 from __future__ import annotations
 
@@ -34,6 +34,24 @@ def _valid_repository(value: str) -> bool:
         return False
     owner, name = value.split("/", 1)
     return owner not in (".", "..") and name not in (".", "..")
+
+
+def _valid_source_ref(value: str) -> bool:
+    """Accept one exact branch/tag ref; reject wildcards and Git ref traversal."""
+    if not isinstance(value, str) or not (
+        value.startswith("refs/heads/") or value.startswith("refs/tags/")
+    ):
+        return False
+    if (
+        any(ord(char) < 32 or char.isspace() or char in "~^:?*[\\" for char in value)
+        or value.endswith(("/", ".", ".lock"))
+        or "//" in value
+        or ".." in value
+        or "@{" in value
+    ):
+        return False
+    parts = value.split("/")
+    return all(part not in ("", ".", "..") and not part.startswith(".") for part in parts)
 
 
 def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
@@ -74,7 +92,14 @@ def _trusted_signers(repo: str) -> tuple[list[dict[str, str]], str | None]:
             or any(ord(char) < 32 for char in workflow)
         ):
             return [], "trusted signer workflow must be an exact .github/workflows YAML path"
-        result.append({"repository": signer_repo, "workflow": workflow})
+
+        signer = {"repository": signer_repo, "workflow": workflow}
+        if "source_ref" in entry:
+            configured_ref = str(entry.get("source_ref") or "").strip()
+            if not _valid_source_ref(configured_ref):
+                return [], "trusted signer source_ref must be one exact refs/heads/* or refs/tags/* value"
+            signer["source_ref"] = configured_ref
+        result.append(signer)
     return result, None
 
 
@@ -100,7 +125,7 @@ def verify_attestation(
             "available": False,
             "reason": policy_error,
         }
-    signer_options = trusted or [{"repository": repo, "workflow": ""}]
+    signer_options = trusted or [{"repository": repo, "workflow": "", "source_ref": source_ref}]
     expected_digest = _sha256(artifact_path)
     saw_subject_mismatch = False
     saw_malformed_output = False
@@ -109,10 +134,11 @@ def verify_attestation(
     for signer in signer_options:
         signer_repo = signer["repository"]
         workflow = signer.get("workflow", "")
+        expected_source_ref = signer.get("source_ref", source_ref)
         command = [
             gh, "attestation", "verify", str(artifact_path),
             "--repo", repo,
-            "--source-ref", source_ref,
+            "--source-ref", expected_source_ref,
             "--format", "json",
             "--jq", "map({verificationResult: {statement: {predicateType: .verificationResult.statement.predicateType, subject: .verificationResult.statement.subject}, signature: {certificate: {sourceRepositoryIdentifier: .verificationResult.signature.certificate.sourceRepositoryIdentifier, sourceRepository: .verificationResult.signature.certificate.sourceRepository, sourceRepositoryRef: .verificationResult.signature.certificate.sourceRepositoryRef, workflow: .verificationResult.signature.certificate.workflow}}}})",
             "--limit", str(MAX_ATTESTATIONS_PER_CHECK),
@@ -181,7 +207,7 @@ def verify_attestation(
                 "available": True,
                 "verification_method": "gh-attestation-verify",
                 "sha256": expected_digest,
-                "expected_source_ref": source_ref,
+                "expected_source_ref": expected_source_ref,
                 "signer_repository": signer_repo,
                 "signer_workflow_policy": workflow or "any workflow in same repository",
                 "verified_records": [{
