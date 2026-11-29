@@ -248,7 +248,8 @@ def _scan_assets(
             ):
                 item["status"] = "malware_detected"
             elif (
-                item["yara"].get("detections")
+                item["yara"].get("status") == "detection"
+                or item["yara"].get("detections")
                 or (item["binary"].get("flags") or [])
                 or item["binary"].get("apk_signature") == "unsigned"
             ):
