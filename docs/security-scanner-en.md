@@ -1,4 +1,4 @@
-# Idol Security Scanner v2.1 — Trust Percentage Model
+# Idol Security Scanner v2.2 — Trust Percentage Model
 
 The scanner assesses the latest stable release source archive and its downloadable assets. Downloaded files are never executed. Each application receives a **trust percentage (1–100)**, an independent coverage percentage, and traceable evidence.
 
@@ -14,7 +14,7 @@ Each result exposes:
 - `trust_percent`: heuristic trust score from 1 to 100.
 - `assessment_coverage_percent`: proportion of expected checks that actually completed.
 
-Source analysis contributes 50 points of coverage (ClamAV 14, OSV 11, YARA 10, Semgrep 9, Gitleaks 6). Release assets contribute the other 50 points, divided per asset among binary inspection (40%), ClamAV (40%) and YARA (20%).
+Source analysis contributes 50 points of coverage (ClamAV 14, OSV 11, YARA 10, Semgrep 9, Gitleaks 6). Release assets contribute the other 50 points, divided per asset among binary inspection (25%), Android static analysis (15%), ClamAV (40%) and YARA (20%). Android analysis is marked `not_applicable` for non-APK assets.
 
 Formula:
 `trust_percent = max(1, round(coverage × (100 - capped_penalty) / 100))`
