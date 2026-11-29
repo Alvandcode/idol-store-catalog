@@ -20,7 +20,8 @@ def clean_asset(**overrides):
         "name": "app.apk",
         "status": "no_detection",
         "integrity_verified": True,
-        "binary": {"status": "inspected", "flags": [], "apk_signature": "verified"},
+        "binary": {"status": "inspected", "flags": [], "apk_signature": "verified",
+                   "android_analysis": {"status": "inspected", "available": True, "findings": []}},
         "clamav": {"status": "no_detection", "available": True, "detections": []},
         "yara": {"status": "no_detection", "available": True, "detections": []},
     }
@@ -150,6 +151,23 @@ class TrustScoreTests(unittest.TestCase):
         )
         self.assertEqual(result["trust_percent"], 55)
         self.assertEqual(result["risk_level"], "high")
+
+    def test_missing_android_static_analysis_reduces_coverage(self):
+        asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified"})
+        result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
+                          had_release=True, release_asset_count=1)
+        self.assertEqual(result["coverage_percent"], 93)
+        self.assertTrue(any("android_static_analysis" in gap for gap in result["coverage_gaps"]))
+
+    def test_android_static_finding_reduces_trust_score(self):
+        asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified",
+            "android_analysis": {"status": "inspected", "available": True, "findings": [
+                {"category": "dynamic_code_loading", "severity": "high", "penalty": 12,
+                 "evidence": ["DexClassLoader"]}]}})
+        result = evaluate(source_scan=clean_source(), scanned_assets=[asset],
+                          had_release=True, release_asset_count=1)
+        self.assertEqual(result["trust_percent"], 88)
+        self.assertTrue(any(f["engine"] == "android-static-analysis" for f in result["findings"]))
 
 
 if __name__ == "__main__":
