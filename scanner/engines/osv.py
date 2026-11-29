@@ -26,8 +26,12 @@ def scan(path: Path) -> dict[str, Any]:
         except json.JSONDecodeError:
             parsed = None
     if parsed is None:
-        if "No package sources found" in output and run["exit_code"] == 0:
+        # OSV-Scanner v2 may return exit code 128 when a source tree
+        # contains no supported dependency manifests. This is a valid
+        # "no manifests" outcome, not a scanner failure.
+        if "No package sources found" in output:
             result["status"] = "no_manifests"
+            result["no_manifests_reason"] = "OSV-Scanner found no supported dependency manifests"
             return result
         result["status"] = "scan_error"
         result["error"] = output[-4000:]
