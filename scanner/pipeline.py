@@ -15,7 +15,7 @@ from .config import AppConfig, MAX_ATTESTATION_CHECKS_PER_APP, MAX_PARALLEL_ASSE
 from .engines import binary_inspect, clamav, gitleaks, osv, semgrep, yara
 from .extractor import UnsafeArchive, extract_zip_source, find_source_root
 from .false_positives import FalsePositiveRegistry
-from .github_client import GitHubClient, GitHubError
+from .github_client import GitHubClient, GitHubError, RateLimitError
 from .risk_engine import evaluate
 from .util import now_iso, safe_filename, sha256_bytes, sha256_file
 
@@ -93,6 +93,8 @@ def scan_app(
             "tag_commit_sha": None,
             "tag_commit_status": "pending",
         }
+    except RateLimitError:
+        raise
     except GitHubError as exc:
         entry["overall_status"] = models.SCAN_ERROR
         entry["scan_errors"].append(str(exc)[:500])
@@ -110,6 +112,8 @@ def scan_app(
         entry["release_provenance"]["tag_commit_status"] = (
             "resolved" if tag_commit_sha else "unresolved"
         )
+    except RateLimitError:
+        raise
     except GitHubError as exc:
         entry["release_provenance"]["tag_commit_status"] = "unresolved"
         entry["warnings"].append(
@@ -158,6 +162,8 @@ def scan_app(
             _scan_sources(entry, repo, tag, root, client, config, rules_dir)
             _scan_assets(entry, stable, repo, tag, root, client, config, rules_dir, fp_registry)
             _compare_previous_signers(entry, previous_stable, root, client, config)
+    except RateLimitError:
+        raise
     except (UnsafeArchive, GitHubError) as exc:
         entry["scan_errors"].append(str(exc)[:500])
     except Exception as exc:
