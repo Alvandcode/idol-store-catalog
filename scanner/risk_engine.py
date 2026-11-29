@@ -22,7 +22,7 @@ SOURCE_STATES = {
     "gitleaks": {"no_findings", "secrets_found"},
 }
 ASSET_WEIGHT = 50
-ASSET_CHECK_WEIGHTS = {"binary": 0.40, "clamav": 0.40, "yara": 0.20}
+ASSET_CHECK_WEIGHTS = {"binary": 0.25, "android": 0.15, "clamav": 0.40, "yara": 0.20}
 
 
 def _status(result: dict[str, Any] | None) -> str:
@@ -160,6 +160,16 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                     description="APK has no recognized signing-certificate entry",
                     location=location)
 
+        android = binary.get("android_analysis") or {}
+        for hit in android.get("findings") or []:
+            _append(
+                findings, engine="android-static-analysis",
+                severity=str(hit.get("severity", "medium")),
+                penalty=int(hit.get("penalty", 4)),
+                description=f"Android static-analysis indicator: {hit.get('category', 'unknown')}",
+                evidence=hit.get("evidence"), location=location,
+            )
+
     return findings
 
 
@@ -202,10 +212,14 @@ def evaluate(
             if asset.get("integrity_verified") is False:
                 continue
             binary_ok = _status(asset.get("binary")) == "inspected"
+            android_result = (asset.get("binary") or {}).get("android_analysis") or {}
+            android_ok = _status(android_result) in {"inspected", "not_applicable"}
             clam_ok = _complete(asset.get("clamav"), {"no_detection", "detection"})
             yara_ok = _complete(asset.get("yara"), {"no_detection", "detection"})
             if binary_ok:
                 asset_covered += per_asset * ASSET_CHECK_WEIGHTS["binary"]
+            if android_ok:
+                asset_covered += per_asset * ASSET_CHECK_WEIGHTS["android"]
             if clam_ok:
                 asset_covered += per_asset * ASSET_CHECK_WEIGHTS["clamav"]
             if yara_ok:
@@ -233,6 +247,9 @@ def evaluate(
             gaps.append(f"asset:{name}:integrity_not_verified")
         if not _complete(asset.get("binary"), {"inspected"}):
             gaps.append(f"asset:{name}:binary_inspection")
+        android_result = (asset.get("binary") or {}).get("android_analysis") or {}
+        if not _complete(android_result, {"inspected", "not_applicable"}):
+            gaps.append(f"asset:{name}:android_static_analysis:{_status(android_result)}")
         if not _complete(asset.get("clamav"), {"no_detection", "detection"}):
             gaps.append(f"asset:{name}:clamav")
         if not _complete(asset.get("yara"), {"no_detection", "detection"}):
