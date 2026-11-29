@@ -22,7 +22,7 @@ SOURCE_STATES = {
     "gitleaks": {"no_findings", "secrets_found"},
 }
 ASSET_WEIGHT = 50
-ASSET_CHECK_WEIGHTS = {"binary": 0.25, "android": 0.15, "clamav": 0.40, "yara": 0.20}
+ASSET_CHECK_WEIGHTS = {"binary": 0.23, "android": 0.12, "clamav": 0.37, "yara": 0.18, "attestation": 0.10}
 
 
 def _status(result: dict[str, Any] | None) -> str:
@@ -166,6 +166,13 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                     description="APK has no recognized signing-certificate entry",
                     location=location)
 
+        attestation = asset.get("attestation") or {}
+        if _status(attestation) in {"unverified", "subject_mismatch", "malformed_output"}:
+            _append(findings, engine="artifact-attestation", severity="low", penalty=8,
+                    description="Artifact provenance could not be cryptographically verified",
+                    evidence={"status": _status(attestation), "reason": attestation.get("reason")},
+                    location=location)
+
         android = binary.get("android_analysis") or {}
         for hit in android.get("findings") or []:
             _append(
@@ -222,6 +229,7 @@ def evaluate(
             android_ok = _status(android_result) in {"inspected", "not_applicable"}
             clam_ok = _complete(asset.get("clamav"), {"no_detection", "detection"})
             yara_ok = _complete(asset.get("yara"), {"no_detection", "detection"})
+            attestation_ok = _status(asset.get("attestation")) == "verified"
             if binary_ok:
                 asset_covered += per_asset * ASSET_CHECK_WEIGHTS["binary"]
             if android_ok:
@@ -230,6 +238,8 @@ def evaluate(
                 asset_covered += per_asset * ASSET_CHECK_WEIGHTS["clamav"]
             if yara_ok:
                 asset_covered += per_asset * ASSET_CHECK_WEIGHTS["yara"]
+            if attestation_ok:
+                asset_covered += per_asset * ASSET_CHECK_WEIGHTS["attestation"]
 
     coverage = max(0.0, min(100.0, source_covered + asset_covered))
     findings = _collect_findings(source, scanned_assets)
@@ -260,6 +270,8 @@ def evaluate(
             gaps.append(f"asset:{name}:clamav")
         if not _complete(asset.get("yara"), {"no_detection", "detection"}):
             gaps.append(f"asset:{name}:yara")
+        if _status(asset.get("attestation")) != "verified":
+            gaps.append(f"asset:{name}:artifact_attestation:{_status(asset.get('attestation'))}")
     for item in skipped:
         gaps.append(f"asset:{item.get('name', 'unnamed')}:{item.get('reason', 'skipped')}")
     if release_asset_count == 0:
