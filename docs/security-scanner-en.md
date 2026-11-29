@@ -95,3 +95,5 @@ A manual `Artifact Attestation Real-World Smoke Test` workflow has been added. I
 ## Dynamic Analysis
 
 Dynamic execution is not implemented. The isolation model, resource limits, network restrictions, VM lifecycle, and deployment acceptance checklist are documented in [the sandbox architecture specification](dynamic-sandbox-architecture.md). Unknown files must not be executed on an ordinary GitHub-hosted runner; dynamic analysis remains unavailable until a dedicated isolated VM service passes the security checklist.
+
+Any real coverage gap marks the assessment `INCOMPLETE`, even when rounding makes the displayed coverage look like 100%.
