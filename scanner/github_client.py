@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -95,6 +96,16 @@ class GitHubClient:
         self.token = token or ""
         self.calls = 0
         self.api_call_budget = max(1, int(api_call_budget))
+        self._api_budget_lock = threading.Lock()
+
+    def _consume_api_call(self) -> None:
+        """Atomically account for one outbound GitHub REST request attempt."""
+        with self._api_budget_lock:
+            if self.calls >= self.api_call_budget:
+                raise RateLimitError(
+                    f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
+                )
+            self.calls += 1
 
     def _headers(self, binary: bool, host: str | None = None) -> dict:
         headers = {
@@ -110,7 +121,7 @@ class GitHubClient:
         validate_url(url)
         host = urllib.parse.urlsplit(url).hostname
         req = urllib.request.Request(url, headers=self._headers(binary, host))
-        opener = urllib.request.build_opener(_SafeRedirectHandler())
+        opener = urllib.request.build_opener(_SafeRedirectHandler(self))
         return opener.open(req, timeout=DOWNLOAD_TIMEOUT_SECONDS)
 
     def request(self, url: str, *, binary: bool = False, max_bytes: int | None = None) -> bytes:
@@ -120,11 +131,7 @@ class GitHubClient:
         for attempt in range(HTTP_RETRIES + 1):
             # Count every outbound REST attempt, including retries.
             if host == "api.github.com":
-                if self.calls >= self.api_call_budget:
-                    raise RateLimitError(
-                        f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
-                    )
-                self.calls += 1
+                self._consume_api_call()
             try:
                 with self._open(url, binary) as response:
                     data = bytearray()
@@ -167,11 +174,18 @@ class GitHubClient:
 
 
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Cap redirects and never forward API credentials across hosts."""
+    """Cap redirects and account for API redirects without leaking credentials."""
     max_redirections = MAX_REDIRECTS
+
+    def __init__(self, client: GitHubClient):
+        super().__init__()
+        self.client = client
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         validate_url(newurl)
+        new_host = (urllib.parse.urlsplit(newurl).hostname or "").lower()
+        if new_host == "api.github.com":
+            self.client._consume_api_call()
         count = getattr(req, "_idol_redirect_count", 0)
         if count >= self.max_redirections:
             raise GitHubError("Too many redirects")
@@ -180,7 +194,6 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         )
         if redirected is not None:
             old_host = (urllib.parse.urlsplit(req.full_url).hostname or "").lower()
-            new_host = (urllib.parse.urlsplit(newurl).hostname or "").lower()
             if old_host != new_host:
                 redirected.remove_header("Authorization")
             redirected._idol_redirect_count = count + 1
