@@ -63,7 +63,7 @@ This is static and signature-based analysis, not behavioral sandboxing. ClamAV o
 
 ## API Budgets and Trusted Signer Policy
 
-- Direct GitHub REST requests are capped at 60 per application scan and enforced by the scanner client.
+- Outbound GitHub REST attempts are capped at 60 per application scan and enforced by the scanner client; retry attempts consume the same budget.
 - Artifact-attestation verification is capped at 20 assets per application.
 - Each `gh attestation verify` invocation fetches at most 5 attestation records.
 - Release assets are scanned with a maximum concurrency of 2 per application.
