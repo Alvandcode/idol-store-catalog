@@ -315,6 +315,45 @@ class PipelineIntegrationTest(unittest.TestCase):
             for finding in entry["trust_findings"]
         ))
 
+    def test_attestation_budget_caps_verification_and_marks_remaining_assets(self):
+        from scanner.config import MAX_ATTESTATION_CHECKS_PER_APP
+
+        class ManyAssetsClient(FakeClient):
+            def api_json(self, path):
+                data = super().api_json(path)
+                if "releases" in path:
+                    data[0]["assets"] = [
+                        {
+                            "id": index + 1,
+                            "name": f"app-{index:02d}.apk",
+                            "size": 10,
+                            "browser_download_url": (
+                                f"https://github.com/a/b/releases/download/v1.2.3/app-{index:02d}.apk"
+                            ),
+                        }
+                        for index in range(MAX_ATTESTATION_CHECKS_PER_APP + 1)
+                    ]
+                return data
+
+        with patch(
+            "scanner.pipeline.verify_attestation",
+            return_value={"status": "verified", "available": True},
+        ) as verify:
+            entry = scan_app(
+                APP, ManyAssetsClient(), self.config, self.root, self.cache, self.fp
+            )
+
+        self.assertEqual(verify.call_count, MAX_ATTESTATION_CHECKS_PER_APP)
+        self.assertEqual(len(entry["scanned_assets"]), MAX_ATTESTATION_CHECKS_PER_APP + 1)
+        self.assertEqual(
+            entry["scanned_assets"][-1]["attestation"]["status"], "budget_exhausted"
+        )
+        self.assertTrue(any(
+            "artifact_attestation:budget_exhausted" in gap
+            for gap in entry["coverage_gaps"]
+        ))
+        self.assertEqual(entry["overall_status"], models.INCOMPLETE)
+
     def test_result_is_json_serializable_and_contains_score(self):
         import json
         entry = scan_app(APP, FakeClient(), self.config, self.root, self.cache, self.fp)
