@@ -281,7 +281,9 @@ def evaluate(
 
     if technical_error:
         assessment_status = "SCAN_ERROR"
-    elif coverage < 99.5:
+    elif gaps or coverage < 99.999:
+        # Even a small missing check is still an incomplete assessment.
+        # Rounded coverage can display as 100 while a real gap exists.
         assessment_status = "INCOMPLETE"
     else:
         assessment_status = "ASSESSED"
