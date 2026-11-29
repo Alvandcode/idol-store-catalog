@@ -31,7 +31,7 @@ jobs:
       - name: Install system scanners
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q clamav clamav-freshclam file apksigner
+          sudo apt-get install -y -q clamav clamav-freshclam file apksigner gh
           sudo systemctl stop clamav-freshclam.service 2>/dev/null || true
           # This runner has no clamd daemon; avoid a stale NotifyClamd target.
           sudo sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
