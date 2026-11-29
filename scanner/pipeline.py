@@ -82,6 +82,16 @@ def scan_app(
         tag = str(stable.get("tag_name", ""))
         entry["release_version"] = tag
         entry["release_date"] = stable.get("published_at")
+        entry["release_provenance"] = {
+            "release_id": stable.get("id"),
+            "tag_name": tag,
+            "target_commitish": stable.get("target_commitish"),
+            "created_at": stable.get("created_at"),
+            "published_at": stable.get("published_at"),
+            "html_url": stable.get("html_url"),
+            "tag_commit_sha": None,
+            "tag_commit_status": "pending",
+        }
     except GitHubError as exc:
         entry["overall_status"] = models.SCAN_ERROR
         entry["scan_errors"].append(str(exc)[:500])
@@ -95,7 +105,12 @@ def scan_app(
             f"/repos/{repo}/commits/{urllib.parse.quote(tag, safe='')}"
         )
         tag_commit_sha = tag_commit.get("sha") if isinstance(tag_commit, dict) else None
+        entry["release_provenance"]["tag_commit_sha"] = tag_commit_sha
+        entry["release_provenance"]["tag_commit_status"] = (
+            "resolved" if tag_commit_sha else "unresolved"
+        )
     except GitHubError as exc:
+        entry["release_provenance"]["tag_commit_status"] = "unresolved"
         entry["warnings"].append(
             f"Could not resolve release tag to a commit SHA; cache bypassed: {str(exc)[:180]}"
         )
@@ -230,6 +245,29 @@ def _compare_previous_signers(
                 str(previous_asset.get("browser_download_url") or ""),
                 config.max_asset_bytes,
             )
+            previous_digest = sha256_bytes(data)
+            declared_digest = str(previous_asset.get("digest") or "").strip().lower()
+            if declared_digest:
+                expected = declared_digest.split(":", 1)[1] if declared_digest.startswith("sha256:") else ""
+                valid = len(expected) == 64 and all(ch in "0123456789abcdef" for ch in expected)
+                if not valid or expected != previous_digest:
+                    comparison["status"] = (
+                        "previous_digest_mismatch" if valid else "previous_digest_unverifiable"
+                    )
+                    comparison["previous_asset_sha256"] = previous_digest
+                    comparison["declared_previous_digest"] = declared_digest[:100]
+                    binary.setdefault("flags", []).append(
+                        "apk_previous_release_digest_mismatch"
+                        if valid else "apk_previous_release_digest_unverifiable"
+                    )
+                    if current.get("status") not in ("malware_detected", "download_or_scan_error"):
+                        current["status"] = "suspicious_content"
+                    comparisons.append(comparison)
+                    continue
+                comparison["previous_digest_status"] = "verified"
+            else:
+                comparison["previous_digest_status"] = "not_provided"
+            comparison["previous_asset_sha256"] = previous_digest
             previous_path = root / "previous-release" / safe_filename(name)
             previous_path.parent.mkdir(parents=True, exist_ok=True)
             previous_path.write_bytes(data)
@@ -370,7 +408,7 @@ def _scan_assets(
             item["sha256_after_scan"] = post_hash
             item["integrity_verified"] = (
                 post_hash == item["sha256"]
-                and item["release_digest_status"] != "mismatch"
+                and item["release_digest_status"] in ("verified", "not_provided")
             )
             review = fp_registry.lookup(item["sha256"])
             if review:
