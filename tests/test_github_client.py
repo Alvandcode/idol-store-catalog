@@ -1,3 +1,4 @@
+import io
 import unittest
 from scanner.github_client import (
     GitHubClient, validate_url, repo_ref, SSRFBlocked, GitHubError, RateLimitError,
@@ -43,8 +44,8 @@ class GitHubClientTest(unittest.TestCase):
         from unittest.mock import patch
 
         client = GitHubClient(api_call_budget=1)
-        with patch.object(client, "request", return_value=b"{}") as request:
-            self.assertEqual(client.api_json("/repos/a/b") , {})
+        with patch.object(client, "_open", return_value=io.BytesIO(b"{}")) as request:
+            self.assertEqual(client.api_json("/repos/a/b"), {})
             with self.assertRaises(RateLimitError):
                 client.api_json("/repos/a/b/releases")
             self.assertEqual(request.call_count, 1)
