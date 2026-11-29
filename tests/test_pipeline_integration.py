@@ -219,6 +219,15 @@ class PipelineIntegrationTest(unittest.TestCase):
         import hashlib
 
         class DigestMatchClient(FakeClient):
+            def __init__(self):
+                super().__init__()
+                self.cached_payloads = {}
+
+            def download(self, url, max_bytes):
+                if url not in self.cached_payloads:
+                    self.cached_payloads[url] = super().download(url, max_bytes)
+                return self.cached_payloads[url]
+
             def api_json(self, path):
                 data = super().api_json(path)
                 if "releases" in path:
