@@ -6,6 +6,7 @@ on:
       - "fix/security-scanner-coverage-v2"
     paths:
       - "scanner/attestation.py"
+      - "scanner/github_client.py"
       - "scanner-config/trusted-attestation-signers.json"
       - "scripts/attestation_smoke.py"
       - ".github/workflows/attestation-smoke.yml"
