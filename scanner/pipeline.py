@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import fnmatch
 import tempfile
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -83,6 +84,19 @@ def scan_app(
         entry["scan_errors"].append(str(exc)[:500])
         return _finalize(entry)
 
+    # Resolve the mutable tag to its immutable commit SHA before considering
+    # a cache hit. If resolution fails, scanning still proceeds but cache is bypassed.
+    tag_commit_sha = None
+    try:
+        tag_commit = client.api_json(
+            f"/repos/{repo}/commits/{urllib.parse.quote(tag, safe='')}"
+        )
+        tag_commit_sha = tag_commit.get("sha") if isinstance(tag_commit, dict) else None
+    except GitHubError as exc:
+        entry["warnings"].append(
+            f"Could not resolve release tag to a commit SHA; cache bypassed: {str(exc)[:180]}"
+        )
+
     release_assets = stable.get("assets", []) or []
     asset_fingerprints = []
     for asset in release_assets:
@@ -92,10 +106,10 @@ def scan_app(
             str(asset.get("digest", "")), str(asset.get("browser_download_url", "")),
         ])
     key = cache_key(
-        tag, entry["github_repository"], str(stable.get("id", "")),
+        tag, tag_commit_sha or "", entry["github_repository"], str(stable.get("id", "")),
         str(stable.get("target_commitish", "")), *asset_fingerprints,
     )
-    cached = cache.load(app_id, key)
+    cached = cache.load(app_id, key) if tag_commit_sha else None
     if cached and cached.get("release_version") == tag and "trust_percent" in cached:
         entry.update({
             k: cached[k] for k in cached
@@ -150,7 +164,7 @@ def scan_app(
 
     # Only complete assessments are cacheable. Partial results are recomputed
     # on the next run so transient failures cannot persist indefinitely.
-    if entry["overall_status"] == models.ASSESSED:
+    if entry["overall_status"] == models.ASSESSED and tag_commit_sha:
         store = {k: entry[k] for k in entry if k != "from_cache"}
         cache.store(app_id, key, store)
     return _finalize(entry)
