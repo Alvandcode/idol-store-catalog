@@ -43,6 +43,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q clamav clamav-freshclam file apksigner
           sudo systemctl stop clamav-freshclam.service 2>/dev/null || true
+          # No clamd daemon is started on this runner; suppress its notification hook.
+          sudo sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
           # Update signatures only if the cached DB is older than 12 hours.
           if [ ! -f /var/lib/clamav/daily.cvd ] || [ -z "$(find /var/lib/clamav/daily.c* -mmin -720 2>/dev/null)" ]; then
             sudo freshclam --quiet || sudo freshclam
