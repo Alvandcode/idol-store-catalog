@@ -10,6 +10,7 @@ on:
       - "scanner-config/trusted-attestation-signers.json"
       - "scripts/attestation_smoke.py"
       - ".github/workflows/attestation-smoke.yml"
+      - ".github/workflows/scanner-tests.yml"
   workflow_dispatch:
 
 permissions:
