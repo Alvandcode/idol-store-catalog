@@ -1,13 +1,7 @@
 """Per-application scanning pipeline.
 
-Flow per app (section 4 modules):
-  Collector (GitHub API) -> Source download + safe extraction -> engines
-  -> Asset downloads (hash first, engines) -> Risk Engine -> Report entry.
-
-Guarantees:
-- Downloaded files are NEVER executed.
-- Every asset hash is re-verified after scanning (integrity change check).
-- Scans run with bounded parallelism and hard limits.
+Downloaded files are never executed. Every published release asset is either
+scanned or explicitly recorded as skipped; skipped assets prevent SAFE.
 """
 from __future__ import annotations
 
@@ -59,7 +53,6 @@ def scan_app(
         "skipped_files": [],
         "execution_statistics": {"api_calls": 0, "downloaded_bytes": 0, "duration_note": "single-run"},
     }
-    repo: str
     try:
         from .github_client import repo_ref
 
@@ -79,8 +72,8 @@ def scan_app(
         entry["scan_errors"].append(str(exc)[:500])
         return _finalize(entry)
 
-    # ---- cache lookup keyed on release source archive + asset identifiers ----
-    asset_ids = [a.get("browser_download_url", "") for a in stable.get("assets", [])]
+    release_assets = stable.get("assets", []) or []
+    asset_ids = [a.get("browser_download_url", "") for a in release_assets]
     key = cache_key(tag, entry["github_repository"], *asset_ids)
     cached = cache.load(app_id, key)
     if cached and cached.get("release_version") == tag:
@@ -97,7 +90,7 @@ def scan_app(
             _scan_assets(entry, stable, root, client, config, rules_dir, fp_registry)
     except (UnsafeArchive, GitHubError) as exc:
         entry["scan_errors"].append(str(exc)[:500])
-    except Exception as exc:  # defensive: one app must never break the run
+    except Exception as exc:
         entry["scan_errors"].append(f"unexpected: {type(exc).__name__}: {exc}"[:500])
 
     entry["execution_statistics"]["api_calls"] = client.calls
@@ -106,10 +99,12 @@ def scan_app(
         scanned_assets=entry["scanned_assets"],
         had_release=True,
         technical_error=None,
+        skipped_assets=entry["skipped_files"],
+        release_asset_count=len(release_assets),
     )
     if entry["scan_errors"]:
         status = models.SCAN_ERROR
-    # Unavailable/skipped required components are scan errors, not clean notes.
+        risk = "unknown"
     if status == models.INCOMPLETE:
         entry["scan_errors"].extend(warnings)
         warnings = []
@@ -117,9 +112,8 @@ def scan_app(
     entry["risk_level"] = risk
     entry["blocking_evidence"] = blocking
     entry["warnings"].extend(warnings)
-    entry["status"] = models.v1_status(status)  # v1 compatibility field
+    entry["status"] = models.v1_status(status)
 
-    # Collect top-level detections/vulnerabilities lists for the report.
     src = entry["source_scan"] or {}
     entry["detections"].extend(src.get("detections", []))
     entry["vulnerabilities"].extend((src.get("dependency") or {}).get("vulnerabilities", []))
@@ -158,10 +152,8 @@ def _scan_assets(
     client: GitHubClient, config: AppConfig, rules_dir: Path,
     fp_registry: FalsePositiveRegistry,
 ) -> None:
-    assets = [a for a in stable.get("assets", []) if not _skip(a, config)]
-    if not assets:
-        entry["warnings"].append("release has no supported downloadable assets")
-        return
+    release_assets = stable.get("assets", []) or []
+    assets = [a for a in release_assets if not _skip(a, config)]
 
     def scan_one(asset: dict[str, Any]) -> dict[str, Any]:
         name = str(asset.get("name") or "asset")
@@ -182,10 +174,9 @@ def _scan_assets(
         item["sha256"] = sha256_bytes(data)
         item["size"] = len(data)
         binary = binary_inspect.inspect(path, pre_hash=item["sha256"])
-        # Integrity: re-hash after the whole scan chain below.
-        if binary["status"] == "corrupt_archive":
+        if binary.get("status") != "inspected":
             item["status"] = "download_or_scan_error"
-            item["error"] = "archive corrupt or unreadable"
+            item["error"] = binary.get("error", "binary inspection did not complete")
             item["binary"] = binary
             return item
         cl = clamav.scan(path)
@@ -199,16 +190,15 @@ def _scan_assets(
         review = fp_registry.lookup(item["sha256"])
         if review:
             item["manual_review"] = review
-        # Asset-level v1-compatible status:
-        if cl.get("status") == "detection":
+        if not item["integrity_verified"]:
+            item["status"] = "download_or_scan_error"
+            item["error"] = "file changed during scanning"
+        elif cl.get("status") == "detection":
             item["status"] = "malware_detected"
         elif any(d.get("severity") == "critical" for d in yr.get("detections", [])):
             item["status"] = "malware_detected"
         elif yr.get("detections") or binary.get("flags"):
             item["status"] = "suspicious_content"
-        elif not item["integrity_verified"]:
-            item["status"] = "download_or_scan_error"
-            item["error"] = "file changed during scanning"
         else:
             item["status"] = "no_detection"
         return item
@@ -216,9 +206,13 @@ def _scan_assets(
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(scan_one, assets))
     entry["scanned_assets"].extend(results)
-    for a in stable.get("assets", []):
-        if _skip(a, config):
-            entry["skipped_files"].append({"name": a.get("name"), "reason": "unsupported_file_type"})
+
+    for asset in release_assets:
+        if _skip(asset, config):
+            name = str(asset.get("name") or "unnamed")
+            ext_supported = name.lower().endswith(_ASSET_SCAN_EXTS)
+            reason = "configured_skip_glob" if ext_supported else "unsupported_file_type"
+            entry["skipped_files"].append({"name": name, "reason": reason})
 
 
 def _skip(asset: dict[str, Any], config: AppConfig) -> bool:
