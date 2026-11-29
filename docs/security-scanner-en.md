@@ -36,6 +36,8 @@ These are process states, not install verdicts. The application-level report doe
 
 - Unsupported installable-looking release assets are recorded and reduce coverage. Ancillary release notes, checksums and artwork are excluded from the installable-asset coverage denominator.
 - An integrity mismatch invalidates the coverage credit for that asset.
+- When GitHub publishes a `sha256:...` digest for a release asset, the downloaded bytes are compared with it. A mismatch invalidates that asset's integrity and coverage credit; absent publisher digests are explicitly reported as `release_digest_status=not_provided`.
+- Downloads are restricted to an exact GitHub-host allowlist over HTTPS on the standard port. API tokens are sent only to `api.github.com` and are not forwarded to asset/CDN hosts. The byte limit is enforced while streaming.
 - YARA scans only the requested file for single-file scans; it no longer scans sibling files by accident.
 - Tool failures, timeouts, missing binaries and malformed Semgrep output cannot be reported as successful clean scans.
 - ZIP/APK inspection reads bounded metadata and small entry headers rather than loading the full archive into memory.
