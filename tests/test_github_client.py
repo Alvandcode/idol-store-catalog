@@ -76,6 +76,14 @@ class GitHubClientTest(unittest.TestCase):
         with self.assertRaises(SSRFBlocked):
             repo_ref("https://gitlab.com/a/b")
 
+    def test_repo_ref_rejects_path_traversal_segments(self):
+        for value in (
+            "../evil", "owner/..", "./repo",
+            "https://github.com/owner/../evil",
+        ):
+            with self.assertRaises(GitHubError):
+                repo_ref(value)
+
     def test_repo_ref_rejects_shell_metacharacters(self):
         with self.assertRaises(GitHubError):
             repo_ref("a/b; rm -rf /")
