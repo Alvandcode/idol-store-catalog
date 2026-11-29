@@ -15,7 +15,7 @@ class CacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = self._cache(tmp)
             key = cache_key("sha-1", "sha-2")
-            cache.store("app.id", key, {"release_version": "v1", "overall_status": "SAFE"})
+            cache.store("app.id", key, {"release_version": "v1", "overall_status": "ASSESSED", "trust_percent": 100, "assessment_coverage_percent": 100})
             loaded = cache.load("app.id", key)
             self.assertIsNotNone(loaded)
             self.assertEqual(loaded["release_version"], "v1")
@@ -31,6 +31,16 @@ class CacheTest(unittest.TestCase):
             cache = self._cache(tmp)
             key = cache_key("aaa")
             cache.store("app.id", key, {"release_version": "v1", "overall_status": "SCAN_ERROR"})
+            self.assertIsNone(cache.load("app.id", key))
+
+    def test_incomplete_assessment_is_never_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = self._cache(tmp)
+            key = cache_key("partial")
+            cache.store("app.id", key, {
+                "release_version": "v1", "overall_status": "INCOMPLETE",
+                "trust_percent": 35, "assessment_coverage_percent": 35,
+            })
             self.assertIsNone(cache.load("app.id", key))
 
     def test_corrupt_cache_file_is_a_miss(self):
