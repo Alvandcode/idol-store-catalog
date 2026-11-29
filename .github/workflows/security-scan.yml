@@ -102,8 +102,12 @@ jobs:
           python3 - <<'PY'
           import json, pathlib
           report = json.loads(pathlib.Path("security-results.json").read_text(encoding="utf-8"))
-          assert report["schemaVersion"] >= 2, "schema version"
+          assert report["schemaVersion"] >= 3, "schema version"
           for result in report["results"]:
+              assert 1 <= int(result.get("trust_percent", 0)) <= 100, "trust percentage range"
+              assert 0 <= int(result.get("assessment_coverage_percent", -1)) <= 100, "coverage range"
+              assert result.get("overall_status") not in ("SAFE", "DANGEROUS"), "neutral assessment states only"
+              assert result.get("status") != "dangerous", "scanner must not block installation"
               for asset in result.get("scanned_assets", []):
                   if asset.get("sha256") and asset.get("sha256_after_scan"):
                       assert asset["sha256"] == asset["sha256_after_scan"], f"integrity: {asset['name']}"
