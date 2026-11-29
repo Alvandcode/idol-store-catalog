@@ -1,6 +1,14 @@
 name: Artifact Attestation Real-World Smoke Test
 
 on:
+  push:
+    branches:
+      - "fix/security-scanner-coverage-v2"
+    paths:
+      - "scanner/attestation.py"
+      - "scanner-config/trusted-attestation-signers.json"
+      - "scripts/attestation_smoke.py"
+      - ".github/workflows/attestation-smoke.yml"
   workflow_dispatch:
 
 permissions:
