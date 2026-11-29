@@ -52,4 +52,6 @@ Run manually from GitHub Actions → Idol Security Scan v2 → Run workflow.
 
 ## Limitations
 
-APK files are parsed as data only; no application code is executed. Androguard inspects the binary manifest and bounded DEX strings for sensitive permissions, exported components, debuggable/cleartext flags, dynamic code loading, process execution, SMS/device-identifier/accessibility APIs, and embedded URLs, domains, and IP addresses. DEX analysis is bounded to 32 files, 64 MiB expanded DEX data, and 250,000 strings. These are indicators, not proof of malicious behavior.\n\nThis is static and signature-based analysis, not behavioral sandboxing. ClamAV only detects signatures it knows. No finding does not prove an application harmless. The score is a heuristic until calibrated with a representative labeled dataset.
+APK files are parsed as data only; no application code is executed. Androguard inspects the binary manifest and bounded DEX strings for sensitive permissions, exported components, debuggable/cleartext flags, dynamic code loading, process execution, SMS/device-identifier/accessibility APIs, and embedded URLs, domains, and IP addresses. DEX analysis is bounded to 32 files, 64 MiB expanded DEX data, and 250,000 strings. These are indicators, not proof of malicious behavior.
+
+This is static and signature-based analysis, not behavioral sandboxing. ClamAV only detects signatures it knows. No finding does not prove an application harmless. The score is a heuristic until calibrated with a representative labeled dataset.
