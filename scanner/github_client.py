@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any
 
 from . import USER_AGENT
-from .config import DOWNLOAD_TIMEOUT_SECONDS, HTTP_RETRIES, MAX_REDIRECTS
+from .config import API_CALL_BUDGET_PER_APP, DOWNLOAD_TIMEOUT_SECONDS, HTTP_RETRIES, MAX_REDIRECTS
 
 _ALLOWED_HOSTS = {
     "github.com",
@@ -83,9 +83,10 @@ def repo_ref(value: str) -> str:
 
 
 class GitHubClient:
-    def __init__(self, token: str | None = None):
+    def __init__(self, token: str | None = None, api_call_budget: int = API_CALL_BUDGET_PER_APP):
         self.token = token or ""
         self.calls = 0
+        self.api_call_budget = max(1, int(api_call_budget))
 
     def _headers(self, binary: bool, host: str | None = None) -> dict:
         headers = {
@@ -142,6 +143,10 @@ class GitHubClient:
         raise GitHubError(f"Request failed: {url[:120]}") from last_error
 
     def api_json(self, path: str) -> Any:
+        if self.calls >= self.api_call_budget:
+            raise RateLimitError(
+                f"Per-app GitHub API call budget exhausted ({self.api_call_budget})"
+            )
         self.calls += 1
         url = f"https://api.github.com{path}"
         return json.loads(self.request(url).decode("utf-8"))
