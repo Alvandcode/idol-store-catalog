@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import REPORT_SCHEMA_VERSION, SCANNER_NAME, SCANNER_VERSION
+from .attestation import MAX_ATTESTATIONS_PER_CHECK
 from .cache import ResultCache
 from .config import (
     API_CALL_BUDGET_PER_APP, MAX_ATTESTATION_CHECKS_PER_APP,
@@ -81,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "apiCallBudgetPerApp": API_CALL_BUDGET_PER_APP,
         "maxAttestationChecksPerApp": MAX_ATTESTATION_CHECKS_PER_APP,
-        "maxAttestationsPerCheck": 5,
+        "maxAttestationsPerCheck": MAX_ATTESTATIONS_PER_CHECK,
         "trust_model": "evidence-weighted-heuristic-v1",
         "trust_score_formula": "round(coverage_percent * (100 - capped_finding_penalty) / 100), minimum 1",
         "trust_score_is_probability": False,
