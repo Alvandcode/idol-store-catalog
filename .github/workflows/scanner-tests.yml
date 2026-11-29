@@ -46,17 +46,5 @@ jobs:
         run: |
           python3 -m pip install --quiet --disable-pip-version-check "semgrep>=1.78,<2" "yara-python>=4.3,<5"
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: "stable"
-          cache: false
-
-      - name: Install OSV-Scanner and Gitleaks
-        run: |
-          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.0.3
-          go install github.com/zricethezav/gitleaks/v8@v8.28.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-
       - name: Run regression suite
         run: python3 -m unittest discover -s tests -v
