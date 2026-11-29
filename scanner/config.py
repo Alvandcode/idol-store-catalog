@@ -18,7 +18,7 @@ MAX_REDIRECTS = 3
 API_CALL_BUDGET_PER_APP = 60
 HTTP_RETRIES = 2
 # Bump this whenever scoring, coverage, or scanner requirements change.
-CACHE_POLICY_KEY = "idol-trust-score-policy-3"
+CACHE_POLICY_KEY = "idol-trust-score-policy-4"
 
 
 @dataclass
