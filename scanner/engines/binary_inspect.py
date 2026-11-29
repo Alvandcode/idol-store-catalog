@@ -1,6 +1,7 @@
 """Binary metadata inspection; downloaded artifacts are never executed."""
 from __future__ import annotations
 
+import re
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -70,17 +71,58 @@ def _zip_inventory(path: Path) -> dict[str, Any]:
     return inv
 
 
-def _verify_apk_signature(path: Path, has_v1_signature: bool) -> tuple[str, str | None]:
+def _parse_apksigner_signers(output: str) -> list[dict[str, str]]:
+    signers: dict[str, dict[str, str]] = {}
+    for line in (output or "").splitlines():
+        match = re.search(r"Signer #(\d+) certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", line)
+        if match:
+            digest = match.group(2).replace(":", "").lower()
+            if len(digest) == 64:
+                signers.setdefault(match.group(1), {})["certificate_sha256"] = digest
+        dn_match = re.search(r"Signer #(\d+) certificate DN:\s*(.+)$", line)
+        if dn_match:
+            signers.setdefault(dn_match.group(1), {})["certificate_dn"] = dn_match.group(2).strip()[:300]
+    return [
+        {"signer_index": key, **value}
+        for key, value in sorted(signers.items(), key=lambda item: int(item[0]))
+    ]
+
+
+def _verify_apk_signature(
+    path: Path, has_v1_signature: bool
+) -> tuple[str, str | None, list[dict[str, str]]]:
     run = run_tool(
         ["apksigner", "verify", "--verbose", "--print-certs", str(path)],
         timeout=120,
     )
     if not run["available"]:
-        return ("present_unverified" if has_v1_signature else "unverified",
-                "apksigner is not installed; cryptographic signature was not verified")
+        return (
+            "present_unverified" if has_v1_signature else "unverified",
+            "apksigner is not installed; cryptographic signature was not verified",
+            [],
+        )
+    output = run.get("output") or ""
+    signers = _parse_apksigner_signers(output)
     if run["exit_code"] == 0:
-        return "verified", None
-    return "invalid", (run.get("output") or "APK signature verification failed")[-1500:]
+        return "verified", None, signers
+    return "invalid", (output or "APK signature verification failed")[-1500:], signers
+
+
+def inspect_signers(path: Path) -> dict[str, Any]:
+    """Verify an earlier APK's signing certificates without running other engines."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if "AndroidManifest.xml" not in names:
+                return {"status": "not_apk", "signers": []}
+            has_v1 = any(
+                name.startswith("META-INF/") and name.upper().endswith((".RSA", ".DSA", ".EC"))
+                for name in names
+            )
+        status, error, signers = _verify_apk_signature(path, has_v1)
+        return {"status": status, "signers": signers, "error": error}
+    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError) as exc:
+        return {"status": "scan_error", "signers": [], "error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
 def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
@@ -96,6 +138,7 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
         result["is_zip_container"] = magic[:2] == b"PK"
         result["zip_inventory"] = None
         result["apk_signature"] = None
+        result["apk_signers"] = []
         result["android_analysis"] = {"status": "not_applicable", "available": True, "findings": []}
         result["flags"] = []
 
@@ -113,8 +156,9 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
                     n.startswith("META-INF/") and n.upper().endswith((".RSA", ".DSA", ".EC"))
                     for n in names
                 )
-                signature, error = _verify_apk_signature(path, has_v1)
+                signature, error, signers = _verify_apk_signature(path, has_v1)
                 result["apk_signature"] = signature
+                result["apk_signers"] = signers
                 result["android_analysis"] = analyze_apk(path)
                 if error:
                     result["apk_signature_error"] = error
