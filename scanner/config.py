@@ -16,6 +16,7 @@ DOWNLOAD_TIMEOUT_SECONDS = 120
 TOOL_TIMEOUT_SECONDS = 45 * 60
 MAX_REDIRECTS = 3
 API_CALL_BUDGET_PER_APP = 60
+MAX_ATTESTATION_CHECKS_PER_APP = 20
 HTTP_RETRIES = 2
 # Bump this whenever scoring, coverage, or scanner requirements change.
 CACHE_POLICY_KEY = "idol-trust-score-policy-8"
