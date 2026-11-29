@@ -1,0 +1,60 @@
+name: Scanner Regression Tests
+
+on:
+  push:
+    branches:
+      - "fix/**"
+      - "security/**"
+    paths:
+      - "scanner/**"
+      - "tests/**"
+      - ".github/workflows/scanner-tests.yml"
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scanner-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Scanner unit and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system scanners
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clamav clamav-freshclam file apksigner
+          sudo systemctl stop clamav-freshclam.service 2>/dev/null || true
+          sudo freshclam --quiet || sudo freshclam
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python scanners
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check "semgrep>=1.78,<2" "yara-python>=4.3,<5"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
+      - name: Install OSV-Scanner and Gitleaks
+        run: |
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.0.3
+          go install github.com/zricethezav/gitleaks/v8@v8.28.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Run regression suite
+        run: python3 -m unittest discover -s tests -v
