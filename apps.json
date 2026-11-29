@@ -685,6 +685,16 @@
       "developer": "Alvandcode",
       "category": "امنیت و حریم خصوصی",
       "iconUrl": "https://avatars.githubusercontent.com/u/298651164?v=4"
+    },
+    {
+      "id": "alvand-player",
+      "name": "Alvand-Player",
+      "github": "https://github.com/Alvandcode/Alvand-Player",
+      "developer": "Alvandcode",
+      "category": "رسانه",
+      "description": "Lightweight Android music player built with Kotlin",
+      "iconUrl": "https://avatars.githubusercontent.com/u/298651164?v=4",
+      "website": "https://alvandcode.github.io"
     }
   ]
 }
