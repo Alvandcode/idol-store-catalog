@@ -123,6 +123,18 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertFalse(second["from_cache"])
         self.assertEqual(second["overall_status"], models.INCOMPLETE)
 
+    def test_rate_limit_is_propagated_to_the_cli_layer(self):
+        from scanner.github_client import RateLimitError
+
+        class LimitedClient(FakeClient):
+            def api_json(self, path):
+                raise RateLimitError("per-app API budget exhausted")
+
+        with self.assertRaises(RateLimitError):
+            scan_app(
+                APP, LimitedClient(), self.config, self.root, self.cache, self.fp
+            )
+
     def test_no_stable_release_returns_minimum_score(self):
         class NoReleaseClient(FakeClient):
             def api_json(self, path):
