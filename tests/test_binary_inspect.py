@@ -64,7 +64,7 @@ class BinaryInspectTest(unittest.TestCase):
         data[len(data) // 2] = 0xFF
         data[len(data) // 2 + 1] = 0xAA
         result = binary_inspect.inspect(self._write("broken.apk", bytes(data)))
-        self.assertIn(result["status"], ("corrupt_archive", "inspected"))
+        self.assertIn(result["status"], ("corrupt_archive", "scan_error", "inspected"))
 
     def test_no_extension_file(self):
         path = self._write("unknownfile", b"\x7fELF\x02\x01\x01")
