@@ -147,6 +147,8 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
             normalized = str(flag).lower()
             if "apk_signature_invalid" in normalized:
                 penalty, severity = 45, "high"
+            elif "apk_signer_changed" in normalized:
+                penalty, severity = 30, "high"
             elif "embedded_executable" in normalized:
                 penalty, severity = 15, "medium"
             elif "apk_signature_unverified" in normalized:
