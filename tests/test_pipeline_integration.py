@@ -35,6 +35,8 @@ class FakeClient:
                  "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/app.apk"},
                 {"id": 2, "name": "notes.txt", "size": 5,
                  "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/notes.txt"},
+                {"id": 3, "name": "unknown.pkgx", "size": 5,
+                 "browser_download_url": "https://github.com/a/b/releases/download/v1.2.3/unknown.pkgx"},
             ],
         }]
 
@@ -74,7 +76,8 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertEqual(entry["release_version"], "v1.2.3")
         self.assertEqual(len(entry["source_scan"]["sha256_source_archive"]), 64)
         self.assertTrue(entry["scanned_assets"][0]["integrity_verified"])
-        self.assertTrue(any(item["name"] == "notes.txt" for item in entry["skipped_files"]))
+        self.assertFalse(any(item["name"] == "notes.txt" for item in entry["skipped_files"]))
+        self.assertTrue(any(item["name"] == "unknown.pkgx" for item in entry["skipped_files"]))
         self.assertTrue(entry["coverage_gaps"])
         self.assertGreaterEqual(entry["trust_percent"], 1)
         self.assertLess(entry["trust_percent"], 100)
