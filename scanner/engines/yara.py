@@ -74,10 +74,11 @@ def _match_file(ruleset: Any, path: Path) -> tuple[list[dict[str, str]], str | N
     findings = []
     try:
         matches = ruleset.match(str(path), timeout=120)
-    except TimeoutError:
-        return [], f"YARA timeout: {path.name}"
-    except (_yara.Error, OSError) as exc:
-        return [], f"YARA read/match error for {path.name}: {exc}"
+    except Exception as exc:
+        # yara-python exposes timeout and matching errors through version-
+        # specific exception classes; none may be converted into a clean scan.
+        label = "timeout" if "timeout" in type(exc).__name__.lower() else "match error"
+        return [], f"YARA {label} for {path.name}: {exc}"
     for match in matches:
         meta = match.meta or {}
         severity = str(meta.get("severity", "medium")).lower()
