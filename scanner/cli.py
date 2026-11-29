@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         "gitleaks": base.tool_version(["gitleaks", "version"], "gitleaks"),
         "osv-scanner": base.tool_version(["osv-scanner", "--version"], "osv-scanner"),
         "apksigner": base.tool_version(["apksigner", "version"], "apksigner"),
+        "androguard": base.tool_version(["python3", "-c", "import androguard; print(getattr(androguard, '__version__', 'installed'))"], "androguard"),
     }
 
     policy = {
@@ -71,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             "clamav": 14, "dependency": 11, "yara": 10, "semgrep": 9, "gitleaks": 6
         },
         "release_asset_weight": 50,
+        "release_asset_check_weights": {"binary_inspection": 25, "android_static_analysis": 15, "clamav": 40, "yara": 20},
         "trust_model": "evidence-weighted-heuristic-v1",
         "trust_score_formula": "round(coverage_percent * (100 - capped_finding_penalty) / 100), minimum 1",
         "trust_score_is_probability": False,
