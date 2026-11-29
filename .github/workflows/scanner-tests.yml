@@ -1,4 +1,5 @@
 name: Scanner Regression Tests
+# Manual dispatch runs the complete regression suite against the selected branch head.
 
 on:
   workflow_dispatch:
