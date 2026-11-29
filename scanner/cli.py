@@ -11,7 +11,10 @@ from pathlib import Path
 
 from . import REPORT_SCHEMA_VERSION, SCANNER_NAME, SCANNER_VERSION
 from .cache import ResultCache
-from .config import AppConfig, ScannerPaths, MAX_PARALLEL_APPS
+from .config import (
+    API_CALL_BUDGET_PER_APP, MAX_ATTESTATION_CHECKS_PER_APP,
+    MAX_PARALLEL_APPS, AppConfig, ScannerPaths,
+)
 from .engines import base
 from .false_positives import FalsePositiveRegistry
 from .github_client import GitHubClient, RateLimitError
@@ -72,7 +75,13 @@ def main(argv: list[str] | None = None) -> int:
             "clamav": 14, "dependency": 11, "yara": 10, "semgrep": 9, "gitleaks": 6
         },
         "release_asset_weight": 50,
-        "release_asset_check_weights": {"binary_inspection": 25, "android_static_analysis": 15, "clamav": 40, "yara": 20},
+        "release_asset_check_weights": {
+            "binary_inspection": 23, "android_static_analysis": 12,
+            "clamav": 37, "yara": 18, "artifact_attestation": 10,
+        },
+        "apiCallBudgetPerApp": API_CALL_BUDGET_PER_APP,
+        "maxAttestationChecksPerApp": MAX_ATTESTATION_CHECKS_PER_APP,
+        "maxAttestationsPerCheck": 5,
         "trust_model": "evidence-weighted-heuristic-v1",
         "trust_score_formula": "round(coverage_percent * (100 - capped_finding_penalty) / 100), minimum 1",
         "trust_score_is_probability": False,
