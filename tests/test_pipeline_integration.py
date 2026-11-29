@@ -198,6 +198,57 @@ class PipelineIntegrationTest(unittest.TestCase):
         self.assertTrue(any(f["engine"] == "binary-inspection" for f in entry["trust_findings"]))
         self.assertEqual(entry["risk_level"], "high")
 
+    def test_previous_release_digest_mismatch_is_flagged_and_scored(self):
+        class HistoryDigestClient(FakeClient):
+            def api_json(self, path):
+                data = super().api_json(path)
+                if "releases" in path:
+                    data.append({
+                        "id": 76, "tag_name": "v1.2.2", "draft": False,
+                        "prerelease": False, "assets": [{
+                            "id": 4, "name": "app.apk", "size": 10,
+                            "digest": "sha256:" + ("0" * 64),
+                            "browser_download_url": "https://github.com/a/b/releases/download/v1.2.2/app.apk",
+                        }],
+                    })
+                return data
+
+        with patch("scanner.pipeline.binary_inspect.inspect_signers", return_value={
+            "status": "verified",
+            "signers": [{"certificate_sha256": "b" * 64}],
+        }):
+            entry = scan_app(
+                APP, HistoryDigestClient(), self.config, self.root, self.cache, self.fp
+            )
+
+        comparison = entry["release_history"]["comparisons"][0]
+        self.assertEqual(comparison["status"], "previous_digest_mismatch")
+        self.assertIn(
+            "apk_previous_release_digest_mismatch",
+            entry["scanned_assets"][0]["binary"]["flags"],
+        )
+        self.assertTrue(any(
+            finding["engine"] == "binary-inspection"
+            and finding["severity"] == "high"
+            for finding in entry["trust_findings"]
+        ))
+
+    def test_release_provenance_records_resolved_tag_commit(self):
+        class ProvenanceClient(FakeClient):
+            def api_json(self, path):
+                if "/commits/" in path:
+                    self.calls += 1
+                    return {"sha": "a" * 40}
+                return super().api_json(path)
+
+        entry = scan_app(
+            APP, ProvenanceClient(), self.config, self.root, self.cache, self.fp
+        )
+        provenance = entry["release_provenance"]
+        self.assertEqual(provenance["tag_name"], "v1.2.3")
+        self.assertEqual(provenance["tag_commit_sha"], "a" * 40)
+        self.assertEqual(provenance["tag_commit_status"], "resolved")
+
     def test_publisher_digest_mismatch_invalidates_asset_integrity(self):
         class DigestMismatchClient(FakeClient):
             def api_json(self, path):
