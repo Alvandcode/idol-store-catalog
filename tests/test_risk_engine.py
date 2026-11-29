@@ -31,7 +31,8 @@ def ok_asset(name="app.apk", **overrides):
 class RiskEngineTest(unittest.TestCase):
     def test_safe_requires_all_required_engines(self):
         status, risk, blocking, warnings = evaluate(
-            source_scan=ok_source(), scanned_assets=[ok_asset()], had_release=True)
+            source_scan=ok_source(), scanned_assets=[ok_asset()], had_release=True,
+            release_asset_count=1)
         self.assertEqual(status, models.SAFE)
         self.assertEqual(blocking, [])
 
@@ -39,6 +40,30 @@ class RiskEngineTest(unittest.TestCase):
         source = ok_source()
         source["clamav"]["status"] = "scanner_unavailable"
         status, *_ = evaluate(source_scan=source, scanned_assets=[ok_asset()], had_release=True)
+        self.assertEqual(status, models.INCOMPLETE)
+
+    def test_missing_review_engines_prevent_safe(self):
+        for engine in ("yara", "semgrep", "gitleaks"):
+            source = ok_source()
+            source.pop(engine)
+            status, *_ = evaluate(source_scan=source, scanned_assets=[ok_asset()], had_release=True)
+            self.assertEqual(status, models.INCOMPLETE, engine)
+
+    def test_asset_binary_inspection_is_required(self):
+        asset = ok_asset(binary={"status": "scan_error", "flags": []})
+        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[asset], had_release=True)
+        self.assertEqual(status, models.INCOMPLETE)
+
+    def test_release_without_assets_is_incomplete(self):
+        status, *_ = evaluate(source_scan=ok_source(), scanned_assets=[], had_release=True,
+                              release_asset_count=0)
+        self.assertEqual(status, models.INCOMPLETE)
+
+    def test_skipped_asset_prevents_safe(self):
+        status, *_ = evaluate(
+            source_scan=ok_source(), scanned_assets=[ok_asset()], had_release=True,
+            skipped_assets=[{"name": "readme.txt", "reason": "unsupported_file_type"}],
+            release_asset_count=2)
         self.assertEqual(status, models.INCOMPLETE)
 
     def test_clamav_source_detection_is_dangerous(self):
