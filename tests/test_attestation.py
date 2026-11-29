@@ -114,9 +114,9 @@ class AttestationTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "verified")
         command = run.call_args.args[0]
-        self.assertIn("--signer-repo", command)
-        self.assertIn("security/build-workflows", command)
+        self.assertNotIn("--signer-repo", command)
         self.assertIn("--signer-workflow", command)
+        self.assertIn("security/build-workflows", command)
         self.assertIn(
             "security/build-workflows/.github/workflows/release-provenance.yml",
             command,
