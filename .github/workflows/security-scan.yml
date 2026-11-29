@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  attestations: read
 
 concurrency:
   group: idol-security-scan
