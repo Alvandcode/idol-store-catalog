@@ -18,6 +18,7 @@ from .false_positives import FalsePositiveRegistry
 from .github_client import GitHubClient, GitHubError, RateLimitError
 from .risk_engine import evaluate
 from .util import now_iso, safe_filename, sha256_bytes, sha256_file
+from .package_identity import identify_package, identify_source_package
 
 _ASSET_SCAN_EXTS = (
     ".apk", ".aab", ".exe", ".zip", ".msi", ".jar", ".dex", ".so",
@@ -57,6 +58,7 @@ def scan_app(
         "risk_level": "unknown",
         "source_scan": None,
         "scanned_assets": [],
+        "package_identity": {"status": "not_found", "package_name": None, "source": "release_apk_android_manifest", "release_tag": None, "assets": []},
         "detections": [],
         "vulnerabilities": [],
         "warnings": [],
@@ -156,13 +158,14 @@ def scan_app(
         entry["execution_statistics"]["cache_hit"] = True
         return _finalize(entry)
 
+    source_root: Path | None = None
     try:
         with tempfile.TemporaryDirectory(prefix="idol-scan-v2-") as tmp:
             root = Path(tmp)
             # A rejected or unavailable source archive must not prevent
             # independent release APK/assets from being inspected.
             try:
-                _scan_sources(entry, repo, tag, root, client, config, rules_dir)
+                source_root = _scan_sources(entry, repo, tag, root, client, config, rules_dir)
             except RateLimitError:
                 raise
             except Exception as exc:
@@ -186,6 +189,10 @@ def scan_app(
                     + reason
                 )
             _scan_assets(entry, stable, repo, tag, root, client, config, rules_dir, fp_registry)
+            if entry["package_identity"].get("status") in ("not_found", "incomplete"):
+                source_identity = identify_source_package(source_root, tag)
+                if source_identity.get("status") in ("verified_source", "conflict"):
+                    entry["package_identity"] = source_identity
             _compare_previous_signers(entry, previous_stable, root, client, config)
     except RateLimitError:
         raise
@@ -354,7 +361,7 @@ def _compare_previous_signers(
 def _scan_sources(
     entry: dict[str, Any], repo: str, tag: str, root: Path,
     client: GitHubClient, config: AppConfig, rules_dir: Path,
-) -> None:
+) -> Path:
     archive_url = f"https://codeload.github.com/{repo}/legacy.zip/refs/tags/{tag}"
     try:
         archive = client.download(archive_url, config.max_source_bytes)
@@ -374,6 +381,7 @@ def _scan_sources(
     entry["source_scan"]["yara"] = yara.scan(source_dir, rules_dir)
     entry["source_scan"]["semgrep"] = semgrep.scan(source_dir, rules_dir)
     entry["source_scan"]["gitleaks"] = gitleaks.scan(source_dir)
+    return source_dir
 
 
 def _scan_assets(
@@ -500,6 +508,12 @@ def _scan_assets(
 
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL_ASSETS) as pool:
         entry["scanned_assets"].extend(pool.map(scan_one, enumerate(assets)))
+
+    # The Android package ID is derived only from intact APKs whose binary
+    # manifest analysis completed. All APK variants in a release must agree.
+    entry["package_identity"] = identify_package(
+        release_assets, entry["scanned_assets"], tag
+    )
 
     for asset in relevant_assets:
         if _skip(asset, config):
