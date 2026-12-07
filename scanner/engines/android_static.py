@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+MAX_ANDROID_APK_ENTRIES = 12_000
 MAX_DEX_FILES = 32
 MAX_DEX_BYTES = 64 * 1024 * 1024
 MAX_STRINGS = 250_000
@@ -165,7 +166,7 @@ def analyze_apk(path: Path) -> dict[str, Any]:
             if "AndroidManifest.xml" not in names:
                 return {"status": "not_applicable", "available": True,
                         "manifest": None, "dex": None, "findings": [], "limitations": []}
-            if len(names) > 5000:
+            if len(names) > MAX_ANDROID_APK_ENTRIES:
                 raise ValueError("APK entry count exceeds Android analysis limit")
             manifest_size = archive.getinfo("AndroidManifest.xml").file_size
             if manifest_size > 2 * 1024 * 1024:
@@ -186,7 +187,7 @@ def analyze_apk(path: Path) -> dict[str, Any]:
                 "limitations": ["androguard is not installed; manifest and DEX analysis skipped"],
             }
 
-        apk = APK(str(path), skip_analysis=True)
+        apk = APK(str(path))
         if not apk.is_valid_APK():
             raise ValueError("Androguard rejected APK structure")
         manifest = _manifest_data(apk)
