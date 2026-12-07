@@ -11,8 +11,11 @@ from scanner.engines.android_static import analyze_apk
 
 
 class FakeAPK:
-    def __init__(self, path, skip_analysis=True):
+    last_skip_analysis = None
+
+    def __init__(self, path, skip_analysis=False):
         self.path = path
+        FakeAPK.last_skip_analysis = skip_analysis
 
     def is_valid_APK(self):
         return True
@@ -97,6 +100,7 @@ class AndroidStaticAnalysisTests(unittest.TestCase):
         with patch.dict(sys.modules, fake_androguard_modules()):
             result = analyze_apk(self.apk_path)
         self.assertEqual(result["status"], "inspected")
+        self.assertFalse(FakeAPK.last_skip_analysis, "manifest parsing must not be disabled")
         self.assertEqual(result["manifest"]["package_name"], "example.test")
         self.assertTrue(any("READ_SMS" in p["permission"] for p in result["manifest"]["sensitive_permissions"]))
         self.assertEqual(result["manifest"]["exported_unprotected_components"], ["MainActivity"])
@@ -116,6 +120,18 @@ class AndroidStaticAnalysisTests(unittest.TestCase):
             archive.writestr("readme.txt", "hello")
         result = analyze_apk(path)
         self.assertEqual(result["status"], "not_applicable")
+
+    def test_apk_with_more_than_five_thousand_entries_remains_analyzable(self):
+        path = Path(self.tmp.name) / "many-entries.apk"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("AndroidManifest.xml", b"manifest")
+            archive.writestr("classes.dex", b"dex")
+            for index in range(5_001):
+                archive.writestr(f"assets/item-{index}.dat", b"x")
+        with patch.dict(sys.modules, fake_androguard_modules()):
+            result = analyze_apk(path)
+        self.assertEqual(result["status"], "inspected")
+        self.assertFalse(FakeAPK.last_skip_analysis)
 
     def test_excessive_dex_count_is_reported_as_scan_error(self):
         path = Path(self.tmp.name) / "many-dex.apk"
