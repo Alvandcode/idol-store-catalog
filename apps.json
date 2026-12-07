@@ -12,7 +12,8 @@
       "github": "https://github.com/Alvandcode/idol-store",
       "website": "https://example.com",
       "email": "admin@example.com",
-      "telegram": "https://t.me/idolstore"
+      "telegram": "https://t.me/idolstore",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "V2rayng.Idolteam",
@@ -60,9 +61,10 @@
       "description": "سرویس گیرنده پروکسی خودکار چند پلتفرمی، از Sing-box، X-ray، TUIC، Hysteria، Reality، Trojan، SSH و غیره پشتیبانی می کند. این یک منبع باز، ایمن و بدون آگهی است.",
       "descriptionEn": "Multi-platform auto-proxy client, supporting Sing-box, X-ray, TUIC, Hysteria, Reality, Trojan, SSH etc. It’s an open-source, secure and ad-free.",
       "iconUrl": "https://avatars.githubusercontent.com/u/126981719?v=4",
-      "packageName": "Hiddify.Idolteam",
+      "packageName": "app.hiddify.com",
       "github": "hiddify/hiddify-app",
-      "website": "https://hiddify.com"
+      "website": "https://hiddify.com",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "happ-android",
@@ -93,7 +95,9 @@
       "description": "Baran VPN، فیلترشکن اندروید، Psiphon، V2ray، فیلتر شکن رایگان",
       "descriptionEn": "Baran VPN, Android Unblocker, Psiphon, V2ray, Free Unblocker",
       "iconUrl": "https://avatars.githubusercontent.com/u/248134472?v=4",
-      "github": "AppBaran/BaranVpn"
+      "github": "AppBaran/BaranVpn",
+      "packageName": "ir.baran.vpn",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "bunkervpn",
@@ -112,7 +116,9 @@
       "developer": "ppj30088-hash",
       "category": "اینترنت",
       "iconUrl": "https://avatars.githubusercontent.com/u/317700447?v=4",
-      "github": "ppj30088-hash/firefox-spider-vpn"
+      "github": "ppj30088-hash/firefox-spider-vpn",
+      "packageName": "com.spider.firefoxvpn",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "foxyvpn",
@@ -122,7 +128,9 @@
       "description": "مشتری غیر رسمی فایرفاکس VPN بدون اشتراک برای اندروید.",
       "descriptionEn": "Subscription-free unofficial Firefox VPN client for Android.",
       "iconUrl": "https://avatars.githubusercontent.com/u/122077080?v=4",
-      "github": "Vauth/FoxyVPN"
+      "github": "Vauth/FoxyVPN",
+      "packageName": "com.vauth.foxyvpn",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "arman-vpn-client",
@@ -133,7 +141,9 @@
       "descriptionEn": "Unofficial Firefox VPN client for Android, Windows, macOS, and Linux. Works with your Mozilla account.",
       "iconUrl": "https://avatars.githubusercontent.com/u/33343170?v=4",
       "github": "armanlife/arman-vpn-client",
-      "website": "https://t.me/ArmanVPNClient"
+      "website": "https://t.me/ArmanVPNClient",
+      "packageName": "com.arman.firefoxvpn",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "bpb-vpn",
@@ -153,7 +163,9 @@
       "description": "سرویس گیرنده VPN چند پروتکلی پیشرفته برای اندروید (MASQUE، WireGuard، Gool، Zero Trust) که توسط Aether Core و موتور HEV SOCKS5 طراحی شده است. عملکرد بالا، دور زدن DPI و رابط کاربری مدرن.",
       "descriptionEn": "Advanced Multi-Protocol VPN Client for Android (MASQUE, WireGuard, Gool, Zero Trust) powered by Aether Core and HEV SOCKS5 engine. High performance, DPI circumvention, and modern UI.",
       "iconUrl": "https://avatars.githubusercontent.com/u/134220446?v=4",
-      "github": "immaghzbad/AetherST"
+      "github": "immaghzbad/AetherST",
+      "packageName": "io.github.immaghzbad.aetherst",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "ccloud",
@@ -164,7 +176,9 @@
       "descriptionEn": "Android movie streaming application — completely free and ad-free.",
       "iconUrl": "https://avatars.githubusercontent.com/u/158034265?v=4",
       "github": "code3-dev/CCloud",
-      "website": "https://github.com/code3-dev/CCloud/releases/latest"
+      "website": "https://github.com/code3-dev/CCloud/releases/latest",
+      "packageName": "com.pira.ccloud",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "aether",
@@ -172,7 +186,9 @@
       "developer": "QW-AI-Code",
       "category": "اینترنت",
       "iconUrl": "https://avatars.githubusercontent.com/u/300384918?v=4",
-      "github": "QW-AI-Code/Aether"
+      "github": "QW-AI-Code/Aether",
+      "packageName": "studio.cluvex.aether",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "arcveepn",
@@ -213,7 +229,9 @@
       "description": "کلاینت اندروید برای موتور فایرفاکس VPN: TUN یا پروکسی محلی، ورود به حساب فایرفاکس، رابط کاربری پنج زبانه. APK های انتشار توسط GitHub Actions ساخته شده اند.",
       "descriptionEn": "Android client for the Firefox VPN engine: TUN or local proxy, Firefox Account sign-in, five-language UI. Release APKs are built by GitHub Actions.",
       "iconUrl": "https://raw.githubusercontent.com/FossilizedProgrammer/niloofar_vpn/main/Sandstone%20Rosette%20Relief%20Icon.png",
-      "github": "FossilizedProgrammer/niloofar_vpn"
+      "github": "FossilizedProgrammer/niloofar_vpn",
+      "packageName": "com.ffvpn.client",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "uac-sni-spoofer-android",
@@ -223,7 +241,9 @@
       "description": "ابزار VPN جعل SNI Android با اجرای پیکربندی VLESS/Trojan، اسکنر SNI، انتخاب پیکربندی بهترین پینگ خودکار، Xray، tun2socks و لاگ زنده.",
       "descriptionEn": "Android SNI spoofing VPN tool with VLESS/Trojan config runner, SNI scanner, auto best-ping config selection, Xray, tun2socks, and live logs.",
       "iconUrl": "https://raw.githubusercontent.com/Floxu1/UAC-SNI-Spoofer-Android/main/icon.png",
-      "github": "Floxu1/UAC-SNI-Spoofer-Android"
+      "github": "Floxu1/UAC-SNI-Spoofer-Android",
+      "packageName": "com.uacspoofer.mobile",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "android",
@@ -276,7 +296,9 @@
       "descriptionEn": "The open-source CapCut alternative.",
       "iconUrl": "https://avatars.githubusercontent.com/u/57962439?v=4",
       "github": "jub0t/Concat",
-      "website": "https://concatapp.com"
+      "website": "https://concatapp.com",
+      "packageName": "app.concat.editor",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "protasovvpn",
@@ -349,7 +371,9 @@
       "description": "مشتری پروکسی",
       "descriptionEn": "Proxy client",
       "iconUrl": "https://avatars.githubusercontent.com/u/287472751?v=4",
-      "github": "dyhkwong/Exclave"
+      "github": "dyhkwong/Exclave",
+      "packageName": "io.nekohasekai.sagernet.plugin.naive",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "begzarapp",
@@ -403,7 +427,9 @@
       "descriptionEn": "Freedom Guard Mobile – VPN for free internet access, including Freedom Browser, Freedom Link, and Freedom Vibe.",
       "iconUrl": "https://avatars.githubusercontent.com/u/185515670?v=4",
       "github": "Freedom-Guard/FG_MOBILE",
-      "website": "https://freedom-guard.github.io"
+      "website": "https://freedom-guard.github.io",
+      "packageName": "com.freedom.guard",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "husi",
@@ -447,7 +473,9 @@
       "descriptionEn": "Proxy Cloud is an open-source VPN that’s fast, unlimited, secure, and completely free.",
       "iconUrl": "https://avatars.githubusercontent.com/u/158034265?v=4",
       "github": "code3-dev/ProxyCloud",
-      "website": "https://t.me/irdevs_dns"
+      "website": "https://t.me/irdevs_dns",
+      "packageName": "com.cloud.pira",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "amnezia-client",
@@ -479,7 +507,9 @@
       "descriptionEn": "Simple & Powerful proxy utility, Support routing rules for clash/sing-box",
       "iconUrl": "https://raw.githubusercontent.com/KaringX/karing/main/logo.png",
       "github": "KaringX/karing",
-      "website": "https://karing.app"
+      "website": "https://karing.app",
+      "packageName": "com.nebula.karing",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "clashmi",
@@ -490,7 +520,9 @@
       "descriptionEn": "Clash Mihomo for iOS/MacOS/Android/Windows/Linux",
       "iconUrl": "https://raw.githubusercontent.com/KaringX/clashmi/main/logo.png",
       "github": "KaringX/clashmi",
-      "website": "https://clashmi.app/"
+      "website": "https://clashmi.app/",
+      "packageName": "com.nebula.clashmi",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "oblivion",
@@ -500,7 +532,9 @@
       "description": "کلاینت غیر رسمی Warp برای اندروید",
       "descriptionEn": "Unofficial warp client for android",
       "iconUrl": "https://avatars.githubusercontent.com/u/146542574?v=4",
-      "github": "bepass-org/oblivion"
+      "github": "bepass-org/oblivion",
+      "packageName": "org.bepass.oblivion",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "purvpn",
@@ -508,7 +542,9 @@
       "developer": "davudsedft",
       "category": "اینترنت",
       "iconUrl": "https://avatars.githubusercontent.com/u/21103049?v=4",
-      "github": "davudsedft/purvpn"
+      "github": "davudsedft/purvpn",
+      "packageName": "com.dabut.purcow",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "nekoray",
@@ -530,7 +566,9 @@
       "descriptionEn": "Android application for online privacy and security",
       "iconUrl": "https://avatars.githubusercontent.com/u/48843569?v=4",
       "github": "Gedsh/InviZible",
-      "website": "https://invizible.net"
+      "website": "https://invizible.net",
+      "packageName": "pan.alexander.tordnscrypt.stable",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "neko-ray",
@@ -595,7 +633,9 @@
       "descriptionEn": "A modern, secure VPN application built with Flutter that provides internet freedom and privacy protection.",
       "iconUrl": "https://avatars.githubusercontent.com/u/205142505?v=4",
       "github": "UnboundTechCo/defyxVPN",
-      "website": "https://defyxvpn.com/privacy-policy.html"
+      "website": "https://defyxvpn.com/privacy-policy.html",
+      "packageName": "de.unboundtech.defyxvpn",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "omidvpn",
@@ -606,7 +646,9 @@
       "descriptionEn": "A simple openVPN client for public VPN servers that allows users to connect to VPN services easily.",
       "iconUrl": "https://avatars.githubusercontent.com/u/158034265?v=4",
       "github": "code3-dev/OmidVPN",
-      "website": "https://ircf.space"
+      "website": "https://ircf.space",
+      "packageName": "com.pira.omid",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "sing-box-plus",
@@ -628,7 +670,9 @@
       "descriptionEn": "Dioxamine lets you use ADB, Fastboot, and scrcpy directly on Android.",
       "iconUrl": "https://avatars.githubusercontent.com/u/153998419?v=4",
       "github": "rhythmcache/Dioxamine",
-      "website": "https://rhythmcache.github.io/Dioxamine/"
+      "website": "https://rhythmcache.github.io/Dioxamine/",
+      "packageName": "io.github.rhythmcache.dioxamine",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "eye_guard",
@@ -636,7 +680,9 @@
       "developer": "sajjadele",
       "category": "ابزارها",
       "iconUrl": "https://avatars.githubusercontent.com/u/173628493?v=4",
-      "github": "sajjadele/eye_guard"
+      "github": "sajjadele/eye_guard",
+      "packageName": "io.github.sajjadele.eyeguard",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "anvex",
@@ -665,7 +711,9 @@
       "description": "یک پخش کننده موسیقی مدرن، قابل تنظیم و منبع باز برای اندروید و لینوکس.",
       "descriptionEn": "A modern, customizable, open-source music player for Android and Linux.",
       "iconUrl": "https://avatars.githubusercontent.com/u/68433686?v=4",
-      "github": "Azare77/sound_center"
+      "github": "Azare77/sound_center",
+      "packageName": "app.soundcenter.player",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "androidsecurityscanner",
@@ -707,5 +755,5 @@
     "امنیت و حریم خصوصی",
     "اینترنت"
   ],
-  "updatedAt": "2026-11-30"
+  "updatedAt": "2026-12-07"
 }
