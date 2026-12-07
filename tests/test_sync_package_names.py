@@ -19,13 +19,14 @@ class SyncPackageNamesTests(unittest.TestCase):
             {"id": "stale", "name": "Stale", "packageName": "org.wrong.id"},
         ]}
         payload = report([
-            {"id": "missing", "package_identity": {"status": "verified", "package_name": "org.example.missing"}},
-            {"id": "stale", "package_identity": {"status": "verified", "package_name": "org.example.correct"}},
+            {"id": "missing", "package_identity": {"status": "verified", "package_name": "org.example.missing", "source": "release_apk_android_manifest"}},
+            {"id": "stale", "package_identity": {"status": "verified", "package_name": "org.example.correct", "source": "release_apk_android_manifest"}},
         ])
         result = sync_catalog(catalog, payload)
         self.assertEqual(len(result["updated"]), 2)
         self.assertEqual(catalog["apps"][0]["packageName"], "org.example.missing")
         self.assertEqual(catalog["apps"][1]["packageName"], "org.example.correct")
+        self.assertEqual(catalog["apps"][0]["packageNameSource"], "release_apk_android_manifest")
 
     def test_never_guesses_or_overwrites_without_verified_evidence(self):
         catalog = {"apps": [{"id": "x", "packageName": "org.old.value"}]}
