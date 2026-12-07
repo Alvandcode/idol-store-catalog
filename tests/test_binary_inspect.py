@@ -59,6 +59,24 @@ class BinaryInspectTest(unittest.TestCase):
         self.assertIn("embedded_executables", result.get("flags") or [])
         self.assertTrue(any("stage2" in e for e in result["zip_inventory"]["embedded_executables"]))
 
+    def test_android_native_libraries_are_not_flagged_as_embedded_executables(self):
+        data = _make_zip([
+            ("AndroidManifest.xml", b"x"),
+            ("lib/arm64-v8a/libexample.so", b"\\x7fELF\\x02\\x01\\x01"),
+        ])
+        result = binary_inspect.inspect(self._write("native-lib.apk", data))
+        self.assertNotIn("embedded_executables", result.get("flags") or [])
+        self.assertEqual(result["zip_inventory"]["embedded_executables"], [])
+
+    def test_gzip_data_resource_inside_apk_is_not_flagged_as_nested_payload(self):
+        data = _make_zip([
+            ("AndroidManifest.xml", b"x"),
+            ("okhttp3/internal/publicsuffix/publicsuffixes.gz", b"compressed-data"),
+        ])
+        result = binary_inspect.inspect(self._write("gzip-resource.apk", data))
+        self.assertIn("okhttp3/internal/publicsuffix/publicsuffixes.gz", result["zip_inventory"]["nested_archives"])
+        self.assertNotIn("nested_archive_present", result.get("flags") or [])
+
     def test_corrupt_archive_detected(self):
         data = bytearray(_make_zip([("AndroidManifest.xml", b"x")]))
         data[len(data) // 2] = 0xFF
