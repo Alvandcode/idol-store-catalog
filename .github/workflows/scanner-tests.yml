@@ -51,3 +51,6 @@ jobs:
 
       - name: Run regression suite
         run: python3 -m unittest discover -s tests -v
+
+      - name: Test package sync script CLI
+        run: python3 scripts/sync_package_names.py --help

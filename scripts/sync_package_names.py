@@ -7,6 +7,11 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+import sys
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from scanner import REPORT_SCHEMA_VERSION, SCANNER_VERSION
 
@@ -62,9 +67,25 @@ def sync_catalog(catalog: dict[str, Any], report: dict[str, Any]) -> dict[str, A
             skipped.append({"id": app_id, "reason": "package_name_already_assigned_to_another_catalog_app"})
             continue
         previous = str(app.get("packageName") or "").strip()
-        if previous != package_name:
+        identity = next(
+            (result.get("package_identity") or {})
+            for result in report.get("results", [])
+            if isinstance(result, dict) and str(result.get("id") or "") == app_id
+        )
+        source = str(identity.get("source") or "").strip()
+        changed = previous != package_name or (
+            source and str(app.get("packageNameSource") or "") != source
+        )
+        if changed:
             app["packageName"] = package_name
-            updated.append({"id": app_id, "from": previous, "to": package_name})
+            if source:
+                app["packageNameSource"] = source
+            updated.append({
+                "id": app_id,
+                "from": previous,
+                "to": package_name,
+                "source": source,
+            })
 
     return {"updated": updated, "skipped": skipped, "verified_candidates": len(candidates)}
 
