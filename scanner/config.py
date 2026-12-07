@@ -19,7 +19,7 @@ API_CALL_BUDGET_PER_APP = 60
 MAX_ATTESTATION_CHECKS_PER_APP = 20
 HTTP_RETRIES = 2
 # Bump this whenever scoring, coverage, or scanner requirements change.
-CACHE_POLICY_KEY = "idol-trust-score-policy-10"
+CACHE_POLICY_KEY = "idol-trust-score-policy-11"
 
 
 @dataclass
