@@ -88,6 +88,17 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(result["coverage_percent"], 95)
         self.assertTrue(any("artifact_attestation" in gap for gap in result["coverage_gaps"]))
 
+    def test_zero_penalty_android_capabilities_are_not_trust_findings(self):
+        asset = clean_asset()
+        asset["binary"]["android_analysis"]["findings"] = [{
+            "category": "native_code_loading",
+            "severity": "informational",
+            "penalty": 0,
+            "evidence": ["System.loadLibrary"],
+        }]
+        findings = _collect_findings(clean_source(), [asset])
+        self.assertEqual(findings, [])
+
     def test_nested_archive_metadata_does_not_reduce_trust(self):
         asset = clean_asset()
         asset["binary"]["flags"] = ["nested_archive_present", "future_metadata_flag"]
