@@ -1,6 +1,6 @@
 import unittest
 
-from scanner.risk_engine import evaluate
+from scanner.risk_engine import _collect_findings, evaluate
 
 
 def clean_source(**overrides):
@@ -88,15 +88,33 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(result["coverage_percent"], 95)
         self.assertTrue(any("artifact_attestation" in gap for gap in result["coverage_gaps"]))
 
-    def test_unverified_artifact_attestation_is_scored_as_evidence(self):
+    def test_zero_penalty_android_capabilities_are_not_trust_findings(self):
+        asset = clean_asset()
+        asset["binary"]["android_analysis"]["findings"] = [{
+            "category": "native_code_loading",
+            "severity": "informational",
+            "penalty": 0,
+            "evidence": ["System.loadLibrary"],
+        }]
+        findings = _collect_findings(clean_source(), [asset])
+        self.assertEqual(findings, [])
+
+    def test_nested_archive_metadata_does_not_reduce_trust(self):
+        asset = clean_asset()
+        asset["binary"]["flags"] = ["nested_archive_present", "future_metadata_flag"]
+        findings = _collect_findings(clean_source(), [asset])
+        self.assertEqual(findings, [])
+
+    def test_unverified_artifact_attestation_reduces_coverage_not_trust_as_threat_evidence(self):
         asset = clean_asset(attestation={"status": "unverified", "available": True,
                                          "reason": "no verified record"})
         result = evaluate(
             source_scan=clean_source(), scanned_assets=[asset],
             had_release=True, release_asset_count=1,
         )
-        self.assertEqual(result["trust_percent"], 87)
-        self.assertTrue(any(f["engine"] == "artifact-attestation" for f in result["findings"]))
+        self.assertEqual(result["trust_percent"], 95)
+        self.assertFalse(any(f["engine"] == "artifact-attestation" for f in result["findings"]))
+        self.assertTrue(any("artifact_attestation" in gap for gap in result["coverage_gaps"]))
 
     def test_clamav_detection_is_evidence_not_install_block(self):
         source = clean_source(clamav={

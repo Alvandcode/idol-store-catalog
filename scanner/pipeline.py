@@ -478,7 +478,10 @@ def _scan_assets(
                 or item["yara"].get("detections")
                 or (item["binary"].get("flags") or [])
                 or item["binary"].get("apk_signature") == "unsigned"
-                or (item["binary"].get("android_analysis") or {}).get("findings")
+                or any(
+                    int(hit.get("penalty", 0)) > 0
+                    for hit in (item["binary"].get("android_analysis") or {}).get("findings", [])
+                )
             ):
                 item["status"] = "suspicious_content"
             elif (

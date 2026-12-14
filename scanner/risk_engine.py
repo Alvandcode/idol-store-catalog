@@ -143,31 +143,37 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
 
         binary = asset.get("binary") or {}
         flags = binary.get("flags") or []
+        # Only explicitly security-relevant binary findings affect trust.
+        # Unknown/future flags and structural metadata must not silently incur penalties.
+        flag_penalties = {
+            "apk_signature_invalid": (45, "high"),
+            "apk_signer_changed": (30, "high"),
+            "embedded_executables": (15, "medium"),
+            "apk_signature_unverified": (4, "low"),
+            "apk_previous_release_digest_mismatch": (25, "high"),
+            "apk_previous_release_digest_unverifiable": (4, "low"),
+            "suspicious_compression_ratio": (8, "low"),
+        }
         for flag in flags:
             normalized = str(flag).lower()
-            if "apk_signature_invalid" in normalized:
-                penalty, severity = 45, "high"
-            elif "apk_signer_changed" in normalized:
-                penalty, severity = 30, "high"
-            elif "embedded_executable" in normalized:
-                penalty, severity = 15, "medium"
-            elif "apk_signature_unverified" in normalized:
-                penalty, severity = 4, "low"
-            elif "apk_previous_release_digest_mismatch" in normalized:
-                penalty, severity = 25, "high"
-            elif "apk_previous_release_digest_unverifiable" in normalized:
-                penalty, severity = 8, "low"
-            else:
-                penalty, severity = 5, "low"
-            _append(findings, engine="binary-inspection", severity=severity, penalty=penalty,
-                    description=f"Binary structure requires review: {flag}", location=location)
+            matched = next(
+                ((key, value) for key, value in flag_penalties.items() if key in normalized),
+                None,
+            )
+            if matched is None:
+                continue
+            key, (penalty, severity) = matched
+            _append(
+                findings, engine="binary-inspection", severity=severity, penalty=penalty,
+                description=f"Binary structure requires review: {key}", location=location,
+            )
         if binary.get("apk_signature") == "unsigned":
             _append(findings, engine="binary-inspection", severity="low", penalty=8,
                     description="APK has no recognized signing-certificate entry",
                     location=location)
 
         attestation = asset.get("attestation") or {}
-        if _status(attestation) in {"unverified", "subject_mismatch", "malformed_output"}:
+        if _status(attestation) in {"subject_mismatch", "malformed_output"}:
             _append(findings, engine="artifact-attestation", severity="low", penalty=8,
                     description="Artifact provenance could not be cryptographically verified",
                     evidence={"status": _status(attestation), "reason": attestation.get("reason")},
@@ -175,10 +181,15 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
 
         android = binary.get("android_analysis") or {}
         for hit in android.get("findings") or []:
+            penalty = int(hit.get("penalty", 4))
+            # Informational capabilities (e.g. loading a native .so library)
+            # remain visible in raw analysis but are not trust-score findings.
+            if penalty <= 0:
+                continue
             _append(
                 findings, engine="android-static-analysis",
                 severity=str(hit.get("severity", "medium")),
-                penalty=int(hit.get("penalty", 4)),
+                penalty=penalty,
                 description=f"Android static-analysis indicator: {hit.get('category', 'unknown')}",
                 evidence=hit.get("evidence"), location=location,
             )
