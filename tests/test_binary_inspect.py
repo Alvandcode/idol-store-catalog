@@ -57,7 +57,7 @@ class BinaryInspectTest(unittest.TestCase):
     def test_android_native_library_is_not_an_embedded_executable_finding(self):
         data = _make_zip([
             ("AndroidManifest.xml", b"x"),
-            ("lib/arm64-v8a/libnetwork.so", b"\\x7fELF\\x02\\x01\\x01"),
+            ("lib/arm64-v8a/libnetwork.so", b"\x7fELF\x02\x01\x01"),
         ])
         result = binary_inspect.inspect(self._write("native.apk", data))
         self.assertIn("lib/arm64-v8a/libnetwork.so", result["zip_inventory"]["native_libraries"])
