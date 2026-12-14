@@ -69,9 +69,9 @@ def _zip_inventory(path: Path) -> dict[str, Any]:
                     # Android APKs routinely bundle ELF shared libraries under
                     # lib/<abi>/*.so. These are normal app dependencies, not payloads.
                     if (
-                        head.startswith(b"\\x7fELF")
+                        head.startswith(b"\x7fELF")
                         and re.fullmatch(
-                            r"lib/(?:arm64-v8a|armeabi-v7a|armeabi|x86|x86_64|mips|mips64|riscv64)/[^/]+\\.so",
+                            r"lib/(?:arm64-v8a|armeabi-v7a|armeabi|x86|x86_64|mips|mips64|riscv64)/[^/]+\.so",
                             name,
                             re.IGNORECASE,
                         )
