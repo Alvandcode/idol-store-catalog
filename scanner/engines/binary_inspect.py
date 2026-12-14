@@ -25,7 +25,7 @@ def _file_type(path: Path) -> str:
 def _zip_inventory(path: Path) -> dict[str, Any]:
     inv: dict[str, Any] = {
         "is_zip": False, "entry_count": 0, "nested_archives": [],
-        "embedded_executables": [], "declared_total_bytes": 0,
+        "embedded_executables": [], "native_libraries": [], "declared_total_bytes": 0,
     }
     try:
         # ZipFile reads the central directory; it does not extract the archive.
@@ -65,7 +65,20 @@ def _zip_inventory(path: Path) -> dict[str, Any]:
                     inv.setdefault("entry_read_errors", []).append(info.filename[:200])
                     continue
                 if head.startswith(EXECUTABLE_MAGICS):
-                    inv["embedded_executables"].append(info.filename[:200])
+                    name = info.filename.replace("\\", "/")
+                    # Android APKs routinely bundle ELF shared libraries under
+                    # lib/<abi>/*.so. These are normal app dependencies, not payloads.
+                    if (
+                        head.startswith(b"\\x7fELF")
+                        and re.fullmatch(
+                            r"lib/(?:arm64-v8a|armeabi-v7a|armeabi|x86|x86_64|mips|mips64|riscv64)/[^/]+\\.so",
+                            name,
+                            re.IGNORECASE,
+                        )
+                    ):
+                        inv["native_libraries"].append(name[:200])
+                    else:
+                        inv["embedded_executables"].append(name[:200])
     except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, RuntimeError):
         inv["corrupt"] = True
     return inv
@@ -167,8 +180,6 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
                 elif signature in ("unverified", "present_unverified"):
                     result["flags"].append("apk_signature_unverified")
 
-            if inv.get("nested_archives"):
-                result["flags"].append("nested_archive_present")
             if inv.get("embedded_executables"):
                 result["flags"].append("embedded_executables")
             if inv.get("entry_limit_exceeded") or inv.get("expanded_size_limit_exceeded"):
