@@ -181,10 +181,15 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
 
         android = binary.get("android_analysis") or {}
         for hit in android.get("findings") or []:
+            penalty = int(hit.get("penalty", 4))
+            # Informational capabilities (e.g. loading a native .so library)
+            # remain visible in raw analysis but are not trust-score findings.
+            if penalty <= 0:
+                continue
             _append(
                 findings, engine="android-static-analysis",
                 severity=str(hit.get("severity", "medium")),
-                penalty=int(hit.get("penalty", 4)),
+                penalty=penalty,
                 description=f"Android static-analysis indicator: {hit.get('category', 'unknown')}",
                 evidence=hit.get("evidence"), location=location,
             )
