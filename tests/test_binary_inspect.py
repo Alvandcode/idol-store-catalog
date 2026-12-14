@@ -47,11 +47,21 @@ class BinaryInspectTest(unittest.TestCase):
         result = binary_inspect.inspect(self._write("signed.apk", data))
         self.assertIn(result["apk_signature"], ("present_unverified", "verified", "invalid"))
 
-    def test_nested_archive_flagged(self):
+    def test_nested_archive_is_reported_as_metadata_not_a_threat(self):
         inner = _make_zip([("payload.txt", b"x")])
         data = _make_zip([("AndroidManifest.xml", b"x"), ("assets/update.zip", inner)])
         result = binary_inspect.inspect(self._write("nested.apk", data))
-        self.assertIn("nested_archive_present", result.get("flags") or [])
+        self.assertIn("assets/update.zip", result["zip_inventory"]["nested_archives"])
+        self.assertNotIn("nested_archive_present", result.get("flags") or [])
+
+    def test_android_native_library_is_not_an_embedded_executable_finding(self):
+        data = _make_zip([
+            ("AndroidManifest.xml", b"x"),
+            ("lib/arm64-v8a/libnetwork.so", b"\\x7fELF\\x02\\x01\\x01"),
+        ])
+        result = binary_inspect.inspect(self._write("native.apk", data))
+        self.assertIn("lib/arm64-v8a/libnetwork.so", result["zip_inventory"]["native_libraries"])
+        self.assertNotIn("embedded_executables", result.get("flags") or [])
 
     def test_embedded_executable_flagged(self):
         data = _make_zip([("AndroidManifest.xml", b"x"), ("assets/stage2.bin", b"MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff\x00\x00PE\x00\x00")])
