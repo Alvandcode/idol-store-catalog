@@ -193,13 +193,30 @@ def analyze_apk(path: Path) -> dict[str, Any]:
         dex = _dex_indicators(apk)
         findings = []
 
-        for item in manifest["sensitive_permissions"]:
-            findings.append({
-                "category": "sensitive_permission",
-                "severity": item["severity"],
-                "penalty": item["penalty"],
-                "evidence": item["permission"],
-            })
+        # A sensitive Android permission is a capability declaration, not
+        # proof of abuse. Keep individual permissions in the manifest report,
+        # but score only combinations that create a materially stronger signal.
+        permission_names = {
+            item["permission"].rsplit(".", 1)[-1].upper()
+            for item in manifest["sensitive_permissions"]
+        }
+        permission_combos = (
+            ({"READ_SMS", "SEND_SMS"}, 18, "SMS read + send capability"),
+            ({"SEND_SMS", "READ_CONTACTS"}, 16, "SMS sending with contact access"),
+            ({"RECORD_AUDIO", "ACCESS_FINE_LOCATION"}, 12, "audio capture with precise location"),
+            ({"READ_CONTACTS", "READ_CALL_LOG"}, 10, "contacts and call-history access"),
+        )
+        for required, penalty, description in permission_combos:
+            if required <= permission_names:
+                findings.append({
+                    "category": "sensitive_permission_combination",
+                    "severity": "medium" if penalty < 15 else "high",
+                    "penalty": penalty,
+                    "evidence": {
+                        "permissions": sorted(required),
+                        "reason": description,
+                    },
+                })
         flags = manifest["application_flags"]
         if flags.get("debuggable") is True:
             findings.append({"category": "debuggable_application", "severity": "medium", "penalty": 8, "evidence": "android:debuggable=true"})
@@ -221,7 +238,8 @@ def analyze_apk(path: Path) -> dict[str, Any]:
                 "device_identifier_access": ("medium", 5),
                 "clipboard_access": ("low", 3),
                 "webview_javascript": ("low", 2),
-                "native_code_loading": ("low", 3),
+                # Native libraries are routine in VPN, media, crypto and game apps.
+                "native_code_loading": ("informational", 0),
             }.get(category, ("low", 2))
             findings.append({
                 "category": category, "severity": severity,
