@@ -106,7 +106,8 @@ class AndroidStaticAnalysisTests(unittest.TestCase):
         self.assertIn("evil.example.com", result["dex"]["domains"])
         self.assertIn("198.51.100.10", result["dex"]["ip_addresses"])
         finding_categories = {item["category"] for item in result["findings"]}
-        self.assertIn("sensitive_permission", finding_categories)
+        self.assertNotIn("sensitive_permission", finding_categories)
+        self.assertNotIn("sensitive_permission_combination", finding_categories)
         self.assertIn("debuggable_application", finding_categories)
         self.assertIn("cleartext_traffic_allowed", finding_categories)
 
