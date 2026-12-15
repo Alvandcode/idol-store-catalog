@@ -111,3 +111,39 @@ Do not copy this candidate inventory directly into the trusted signer baseline. 
 ## Cross-repository fingerprint collision requiring review
 
 The same verified certificate fingerprint was observed for two separate catalog repositories: `wgtunnel/android` and `wgtunnel/wgtunnel` (`5204d82e766e8aa14dcbb06dc70aebae2bdd812d4d6203cd521a8a685d7d3d80`). The package identity is incomplete for both entries in the current snapshot. This may reflect a shared publisher/signing key, but repository ownership and package IDs must be independently confirmed before either entry is considered for enrollment. Do not treat the shared fingerprint as proof that both repositories are official or related.
+
+
+## Independent publisher evidence review — 2026-12-15
+
+### Result
+
+**No candidate met the enrollment requirement in this review.** The public sources checked establish project/release identity for several apps, but none of the reviewed publisher-controlled sources exposed a signing-certificate SHA-256 fingerprint that could be independently compared with the APK signer fingerprint in the catalog. Therefore, zero fingerprints are approved for the trusted baseline.
+
+Important distinction: a GitHub Release asset digest such as `sha256:...` is the SHA-256 of the complete APK file, not the SHA-256 fingerprint of the X.509 signing certificate. These values are not interchangeable. Google documents certificate fingerprint extraction from the signed APK or original keystore; the publisher must separately provide an authenticated expected value to establish that the signer belongs to them.
+
+### Per-project evidence matrix
+
+| Candidate | Publisher-controlled evidence checked | Finding | Enrollment decision |
+|---|---|---|---|
+| Hiddify | [Official repository README](https://github.com/hiddify/hiddify-app), [official website](https://hiddify.com/), [official v5.9.15 release](https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15) | Official app identity and package `app.hiddify.com` are supported by the project README/Google Play link. No Android signing-certificate fingerprint was found in the reviewed public material. | Not verified |
+| Firefox Spider VPN | [Official repository README](https://github.com/ppj30088-hash/firefox-spider-vpn), [v1.2.0 release](https://github.com/ppj30088-hash/firefox-spider-vpn/releases/tag/v1.2.0) | Project explicitly states it is unofficial and not affiliated with Mozilla. A third-party app catalog reports a matching-looking signer fingerprint, but that is not publisher-controlled proof. | Not verified |
+| FoxyVPN | [Official repository README](https://github.com/Vauth/FoxyVPN), [v2.0.5 release](https://github.com/Vauth/FoxyVPN/releases/tag/v2.0.5) | README describes it as an unofficial Firefox VPN client. No publisher-published Android signer fingerprint found. | Not verified |
+| Arman VPN Client | [Official repository README](https://github.com/armanlife/arman-vpn-client), [v1.0.24 release](https://github.com/armanlife/arman-vpn-client/releases/tag/v1.0.24) | README explicitly identifies it as an independent/unofficial project. Release lists APK file SHA-256 checksums; these are whole-file hashes, not signing-certificate fingerprints. | Not verified |
+| CCloud | [Repository](https://github.com/code3-dev/CCloud), [v2.0.0 release](https://github.com/code3-dev/CCloud/releases/tag/v2.0.0) | Release asset and digest are visible, but a publisher README or certificate fingerprint statement was not located in the reviewed default-branch material. | Not verified |
+| FG Mobile | [Official repository README](https://github.com/Freedom-Guard/FG_MOBILE), [v12.0.3 release](https://github.com/Freedom-Guard/FG_MOBILE/releases/tag/v12.0.3) | Project identity and release assets are visible. README points users to a GitLab Releases URL while the candidate source is GitHub; this distribution-channel discrepancy should be clarified. No certificate fingerprint found. | Not verified |
+| ProxyCloud | [Repository](https://github.com/code3-dev/ProxyCloud), [v3.9.0 release](https://github.com/code3-dev/ProxyCloud/releases/tag/v3.9.0) | Release assets and whole-file digests are visible; no publisher-controlled signing-certificate fingerprint located. | Not verified |
+| purvpn | [Official repository README](https://github.com/davudsedft/purvpn), [17.0.5 release](https://github.com/davudsedft/purvpn/releases/tag/17.0.5) | Project description and release are visible; no independently published expected certificate fingerprint found. | Not verified |
+| Defyx VPN | [Official repository README](https://github.com/UnboundTechCo/defyxVPN), [official download page](https://unboundtech.de/defyx/download), [Google Play listing](https://play.google.com/store/apps/details?id=de.unboundtech.defyxvpn), [v5.17.4 release](https://github.com/UnboundTechCo/defyxVPN/releases/tag/v5.17.4) | Repository, download page, and Play package identity align. No publisher-published certificate fingerprint found in reviewed sources. | Not verified |
+| OmidVPN | [Repository](https://github.com/code3-dev/OmidVPN), [v1.0.5 release](https://github.com/code3-dev/OmidVPN/releases/tag/v1.0.5) | Release assets and whole-file digests are visible; no publisher-controlled certificate fingerprint located. Release is older than the other reviewed releases. | Not verified |
+| Sound Center | [Repository](https://github.com/Azare77/sound_center), [v1.3.0 release](https://github.com/Azare77/sound_center/releases/tag/v1.3.0) | Release assets and whole-file digests are visible; no publisher-controlled signing-certificate fingerprint located. | Not verified |
+
+### Evidence standard and next action
+
+Google's Android documentation explains that the signing-certificate SHA-256 can be extracted with `apksigner verify --print-certs <app.apk>`, and that the expected app-signing certificate can be obtained from Play Console. For a trustworthy enrollment, the publisher should publish the expected certificate fingerprint in an official repository/website, provide it through a separately authenticated channel, or provide a verifiable Play App Signing certificate record. A checksum of the APK file alone does not satisfy this requirement.
+
+Sources:
+- Android Developers — [Sign your app](https://developer.android.com/studio/publish/app-signing)
+- Google Play Console Help — [Obtaining your app's SHA-256 certificate fingerprint](https://support.google.com/googleplay/android-developer/answer/16641489)
+- Mozilla's official VPN installation guide demonstrates the appropriate pattern of publishing an expected APK signing-certificate fingerprint and asking users to compare it with `apksigner` output: [mozilla-mobile/mozilla-vpn-client INSTALLING.md](https://github.com/mozilla-mobile/mozilla-vpn-client/blob/main/INSTALLING.md).
+
+**Policy outcome:** leave `scanner-config/trusted-apk-signers.json` empty. Do not infer publisher ownership from an APK's self-contained signature, GitHub account ownership alone, a third-party app catalog, or an APK file checksum.
