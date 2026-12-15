@@ -86,11 +86,8 @@ jobs:
 
               // Keep all legacy e/d/t entries intact. New entries are
               // namespaced and keyed by immutable GitHub numeric user ID.
-              const existing = users.find(u =>
-                u && (u.githubId === actor.id ||
-                  (typeof u.githubLogin === 'string' &&
-                   u.githubLogin.toLowerCase() === actor.login.toLowerCase()))
-              );
+              // GitHub numeric ID is immutable; login names can change or be reused.
+              const existing = users.find(u => u && u.provider === 'github' && u.githubId === actor.id);
 
               if (existing) {
                 await finish('ℹ️ این حساب GitHub قبلاً ثبت شده است؛ اطلاعات حساب موجود حفظ شد.');
