@@ -151,6 +151,10 @@ def evaluate_repository(repository: str, client: GitHubClient) -> dict[str, Any]
                 _issue(checks, f"field_missing_{field}", f"اطلاعات «{label}» ناقص است",
                        f"فیلد {field} خالی یا نامعتبر است.",
                        f"فیلد {field} را در {MANIFEST_NAME} با مقدار واقعی تکمیل کنید.")
+            elif len(value.strip()) > (4000 if field == "description" else 300):
+                _issue(checks, f"field_too_long_{field}", f"اطلاعات «{label}» بیش از حد طولانی است",
+                       f"فیلد {field} از محدودیت طول مجاز عبور کرده است.",
+                       f"مقدار {field} را کوتاه‌تر کنید.")
         for field in ("icon_url", "website", "privacy_policy_url"):
             if manifest.get(field) and not _valid_https(manifest[field]):
                 _issue(checks, f"invalid_{field}", f"لینک «{REQUIRED_FIELDS.get(field, field)}» معتبر نیست",
@@ -390,7 +394,10 @@ def main(argv: list[str] | None = None) -> int:
             mark = "✅" if item["severity"] == "info" else ("⚠️" if item["severity"] == "warning" else "❌")
             lines += [f"### {mark} {item['title']}", item["detail"], f"**راه اصلاح:** {item['remediation']}", ""]
         if report.get("eligible"):
-            lines += ["برنامه از شروط خودکار فعلی عبور کرد و به کاتالوگ اضافه شد. انتشار نسخه جدید در اپ به همگام‌سازی بعدی کاتالوگ وابسته است."]
+            if report.get("catalog_result") == "already_listed":
+                lines += ["این برنامه قبلاً با همین مخزن در کاتالوگ ثبت شده بود؛ رکورد تکراری ساخته نشد."]
+            else:
+                lines += ["برنامه از شروط خودکار فعلی عبور کرد و به کاتالوگ اضافه شد. انتشار نسخه جدید در اپ به همگام‌سازی بعدی کاتالوگ وابسته است."]
         lines += ["", f"> {report.get('publisher_note','')}"]
         _comment(args.issue, "\n".join(lines), token)
         return 0 if report["eligible"] else 2
