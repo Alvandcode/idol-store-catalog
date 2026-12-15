@@ -108,3 +108,6 @@ Latest release tags and APK asset counts were checked against the repositories' 
 5. Only after independent owner review, add the fingerprint to `scanner-config/trusted-apk-signers.json` with evidence URL and review date.
 
 Do not copy this candidate inventory directly into the trusted signer baseline. No entry in this report changes installation behavior or blocks installation.
+## Cross-repository fingerprint collision requiring review
+
+The same verified certificate fingerprint was observed for two separate catalog repositories: `wgtunnel/android` and `wgtunnel/wgtunnel` (`5204d82e766e8aa14dcbb06dc70aebae2bdd812d4d6203cd521a8a685d7d3d80`). The package identity is incomplete for both entries in the current snapshot. This may reflect a shared publisher/signing key, but repository ownership and package IDs must be independently confirmed before either entry is considered for enrollment. Do not treat the shared fingerprint as proof that both repositories are official or related.
