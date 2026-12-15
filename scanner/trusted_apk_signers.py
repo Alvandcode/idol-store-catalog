@@ -74,6 +74,27 @@ def evaluate_trusted_apk_signer(
     if not isinstance(repo, str) or not _REPOSITORY.fullmatch(repo):
         return {"status": "policy_error", "reason": "invalid repository identity"}
 
+    # A baseline comparison is meaningful only after cryptographic APK
+    # signature verification and fingerprint extraction have succeeded.
+    if binary.get("apk_signature") != "verified":
+        return {"status": "unverified", "reason": "APK signing certificate was not verified"}
+    signer_items = binary.get("apk_signers")
+    if not isinstance(signer_items, list) or not signer_items:
+        return {"status": "unverified", "reason": "APK signer fingerprints are unavailable"}
+    actual_items = [
+        str(item.get("certificate_sha256") or "").strip().lower()
+        for item in signer_items if isinstance(item, dict)
+    ]
+    if (
+        not actual_items
+        or len(actual_items) != len(signer_items)
+        or len(actual_items) > _MAX_CERTIFICATES_PER_SET
+        or len(set(actual_items)) != len(actual_items)
+        or any(not _SHA256.fullmatch(cert) for cert in actual_items)
+    ):
+        return {"status": "unverified", "reason": "APK signer fingerprints are malformed"}
+    actual = sorted(actual_items)
+
     payload, policy_error = _load_policy(policy_path)
     if policy_error:
         return {"status": policy_error, "reason": "trusted APK signer policy is unavailable"}
@@ -111,25 +132,6 @@ def evaluate_trusted_apk_signer(
             "expected_package_name": configured_package,
             "actual_package_name": package_name.strip(),
         }
-
-    if binary.get("apk_signature") != "verified":
-        return {"status": "unverified", "reason": "APK signing certificate was not verified"}
-    signer_items = binary.get("apk_signers")
-    if not isinstance(signer_items, list) or not signer_items:
-        return {"status": "unverified", "reason": "APK signer fingerprints are unavailable"}
-    actual_items = [
-        str(item.get("certificate_sha256") or "").strip().lower()
-        for item in signer_items if isinstance(item, dict)
-    ]
-    if (
-        not actual_items
-        or len(actual_items) != len(signer_items)
-        or len(actual_items) > _MAX_CERTIFICATES_PER_SET
-        or len(set(actual_items)) != len(actual_items)
-        or any(not _SHA256.fullmatch(cert) for cert in actual_items)
-    ):
-        return {"status": "unverified", "reason": "APK signer fingerprints are malformed"}
-    actual = sorted(actual_items)
 
     matched_index = next(
         (index for index, approved in enumerate(approved_sets) if actual == approved),
