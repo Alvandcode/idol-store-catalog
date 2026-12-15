@@ -314,8 +314,12 @@ def evaluate(
         risk_level = "critical"
     elif any(f["severity"] in ("high", "error") for f in findings):
         risk_level = "high"
-    elif findings:
+    elif any(f["severity"] == "medium" for f in findings):
         risk_level = "medium"
+    elif findings:
+        # Low-severity observations (such as an unenrolled signer baseline)
+        # remain low; they must not be promoted to a medium threat label.
+        risk_level = "low"
     elif coverage < 99.5:
         risk_level = "unknown"
     else:
