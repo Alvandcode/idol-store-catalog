@@ -49,6 +49,14 @@ jobs:
                 return;
               }
 
+              // The Issue must be opened by the same account authenticated in the app.
+              // The ID in the body is only a consistency check; actor.id remains authoritative.
+              const claimedId = String(issue.body || '').match(/Requested GitHub account ID:\\s*(\\d+)/i);
+              if (!claimedId || Number(claimedId[1]) !== actor.id) {
+                await finish('⛔ درخواست باید با همان حساب GitHub تأییدشده در اپ ارسال شود.');
+                return;
+              }
+
               const path = 'users.json';
               let file;
               try {
