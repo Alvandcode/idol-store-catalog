@@ -1,0 +1,25 @@
+name: Publisher app submission
+description: Submit an open-source Android app for automated Idol Store review.
+title: "[publisher-submit] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        لینک مخزن عمومی GitHub برنامه را وارد کنید. سیستم سورس، مجوز، شناسه برنامه و APK آخرین Release پایدار را بررسی می‌کند.
+  - type: input
+    id: repository
+    attributes:
+      label: GitHub repository URL
+      description: لینک کامل مخزن عمومی که سورس و فایل LICENSE در آن قرار دارد.
+      placeholder: https://github.com/owner/repository
+    validations:
+      required: true
+  - type: checkboxes
+    id: declarations
+    attributes:
+      label: Publisher declarations
+      options:
+        - label: I have the right to submit this project and its release artifacts.
+          required: true
+        - label: I understand that automated checks do not prove ownership of the APK signing key.
+          required: true
