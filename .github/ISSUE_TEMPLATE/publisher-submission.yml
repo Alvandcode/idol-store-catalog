@@ -1,7 +1,6 @@
 name: Publisher app submission
 description: Submit an open-source Android app for automated Idol Store review.
 title: "[publisher-submit] "
-labels: ["publisher-submission"]
 body:
   - type: markdown
     attributes:
