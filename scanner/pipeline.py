@@ -17,6 +17,7 @@ from .extractor import UnsafeArchive, extract_zip_source, find_source_root
 from .false_positives import FalsePositiveRegistry
 from .github_client import GitHubClient, GitHubError, RateLimitError
 from .risk_engine import evaluate
+from .trusted_apk_signers import evaluate_trusted_apk_signer
 from .util import now_iso, safe_filename, sha256_bytes, sha256_file
 from .package_identity import identify_package, identify_source_package
 
@@ -193,6 +194,31 @@ def scan_app(
                 source_identity = identify_source_package(source_root, tag)
                 if source_identity.get("status") in ("verified_source", "conflict"):
                     entry["package_identity"] = source_identity
+
+            # Compare APK signers with the owner-reviewed baseline. This is
+            # advisory evidence only and never blocks download or installation.
+            package_name = entry["package_identity"].get("package_name")
+            for asset in entry.get("scanned_assets", []):
+                if not str(asset.get("name") or "").lower().endswith(".apk"):
+                    continue
+                binary = asset.setdefault("binary", {})
+                if not isinstance(binary, dict):
+                    binary = {}
+                    asset["binary"] = binary
+                baseline = evaluate_trusted_apk_signer(
+                    repo=repo, package_name=package_name, binary=binary,
+                )
+                binary["trusted_signer"] = baseline
+                flag = {
+                    "mismatch": "apk_signer_baseline_mismatch",
+                    "package_mismatch": "apk_signer_package_mismatch",
+                    "not_enrolled": "apk_signer_not_enrolled",
+                    "policy_error": "apk_signer_baseline_unavailable",
+                    "policy_missing": "apk_signer_baseline_unavailable",
+                }.get(baseline.get("status"))
+                if flag:
+                    binary.setdefault("flags", []).append(flag)
+
             _compare_previous_signers(entry, previous_stable, root, client, config)
     except RateLimitError:
         raise
