@@ -30,7 +30,7 @@ jobs:
       - name: Install APK verification tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q apksigner aapt
+          sudo apt-get install -y -q apksigner aapt gh
       - name: Re-run publisher and dependency audit
         env:
           PUBLISHER_ISSUE_BODY: ${{ github.event.issue.body }}
