@@ -104,6 +104,10 @@ def main():
     issue=os.getenv("ISSUE_NUMBER","")
     run=os.getenv("GITHUB_RUN_ID","")
     pr=create_catalog_pr(report,apk,token,repo,issue,run)
+    try:
+        _request("POST","/repos/"+repo+"/issues/"+str(issue)+"/comments",token,{"body":"Automated evidence gates passed. A catalog update pull request has been prepared: "+str(pr.get("html_url"))+"\n\nThe pull request is not merged; normal review and CI are still required."})
+    except Exception as exc:
+        print("WARNING: catalog PR was created but issue notification failed: "+str(exc)[:300])
     print(json.dumps({"status":"pull_request_created","number":pr.get("number"),"url":pr.get("html_url")},ensure_ascii=False))
     return 0
 if __name__=="__main__": raise SystemExit(main())
