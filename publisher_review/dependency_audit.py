@@ -34,6 +34,12 @@ class Dependency:
     license_status: str = "unknown"
     source_file: str = ""
 
+def normalize_license(value):
+    if not isinstance(value,str): return None
+    text=value.strip()
+    aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0"}
+    return aliases.get(text,text)
+
 def classify_license(value):
     if not isinstance(value,str) or not value.strip(): return "unknown"
     expr=value.strip()
@@ -181,12 +187,12 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
         item["license_status"]=classify_license(license_value)
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
-    if parse_errors or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
+    if parse_errors or partial_sources or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
     elif incompatible: status="incompatible"
     elif unknown: status="manual_review"
     else: status="compatible"
     return {"status":status,"lockfiles":lockfiles,"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
-            "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,
+            "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,"partial_dependency_sources":partial_sources,
             "parse_errors":parse_errors,
             "limitations":["License metadata is retrieved from package registries and may be missing or publisher-supplied; retain the source license text for legal review.",
               "Only supported lockfile formats are inventoried. Dynamic, vendored, generated, Git URL and unsupported ecosystem dependencies require manual review.",
