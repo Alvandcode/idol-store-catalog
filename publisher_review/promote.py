@@ -55,7 +55,10 @@ def create_catalog_pr(report,apk_report,token,base_repo,issue_number,run_id):
     apps=apps_payload.get("apps")
     if not isinstance(apps,list): raise RuntimeError("apps.json does not contain an apps array")
     for existing in apps:
-        if existing.get("github","").rstrip("/").lower()==entry["github"].lower():
+        existing_github=str(existing.get("github") or "").strip().rstrip("/")
+        if existing_github and not existing_github.lower().startswith(("https://","http://")):
+            existing_github="https://github.com/"+existing_github
+        if existing_github.lower()==entry["github"].lower():
             raise RuntimeError("repository is already present in apps.json")
         if existing.get("packageName")==entry["packageName"]:
             raise RuntimeError("package ID already exists in apps.json")
