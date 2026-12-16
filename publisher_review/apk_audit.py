@@ -59,7 +59,9 @@ def audit_release_apks(repository,source_package_ids,token=None):
                   any(str(a.get("name","")).lower().endswith(".apk") for a in r.get("assets",[]))),None)
     if not release: return {"status":"missing","repository":repository,"assets":[],"reason":"No APK asset in the latest ten stable releases."}
     tag=str(release.get("tag_name") or "")
-    apk_assets=[a for a in release.get("assets",[]) if str(a.get("name","")).lower().endswith(".apk")][:MAX_APKS]
+    all_apk_assets=[a for a in release.get("assets",[]) if str(a.get("name","")).lower().endswith(".apk")]
+    apk_assets=all_apk_assets[:MAX_APKS]
+    truncated_assets=max(0,len(all_apk_assets)-MAX_APKS)
     if not apk_assets: return {"status":"missing","repository":repository,"assets":[]}
     trusted_signers,signer_policy_error=_trusted_signers(repository)
     asset_results=[]
@@ -87,9 +89,10 @@ def audit_release_apks(repository,source_package_ids,token=None):
         except Exception as exc:
             item.update({"status":"error","reason":(str(exc) or type(exc).__name__)[:400]})
         asset_results.append(item)
-    all_verified=bool(asset_results) and all(x.get("status")=="verified" for x in asset_results)
+    all_verified=bool(asset_results) and not truncated_assets and all(x.get("status")=="verified" for x in asset_results)
     return {"status":"verified" if all_verified else "manual_review","repository":repository,"release_tag":tag,
             "source_package_ids":source_package_ids,"assets":asset_results,
+            "truncated_apk_asset_count":truncated_assets,
             "policy":{"exact_attestation_workflow_allowlist":bool(trusted_signers),"signer_policy_error":signer_policy_error,
                       "auto_admission_requires_all_assets_verified":True},
             "limitations":["APK signature validity proves integrity, not publisher identity by itself.",
