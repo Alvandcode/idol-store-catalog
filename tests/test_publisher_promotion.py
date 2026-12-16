@@ -20,5 +20,6 @@ class PromotionTests(unittest.TestCase):
         entry=build_catalog_entry(self.report(),self.apk())
         self.assertEqual(entry["packageName"],"com.acme.demo")
         self.assertEqual(entry["packageNameSource"],"verified_apk_manifest_and_source")
-        self.assertEqual(entry["packageName"],"com.acme.demo")
+        self.assertNotIn("apkSha256",entry)
+        self.assertNotIn("releaseTag",entry)
 if __name__=="__main__": unittest.main()
