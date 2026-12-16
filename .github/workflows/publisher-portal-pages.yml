@@ -1,0 +1,59 @@
+name: Publisher portal checks and deployment
+
+on:
+  pull_request:
+    paths:
+      - "publisher_intake/**"
+      - "tests/test_publisher_portal.py"
+      - ".github/workflows/publisher-portal-pages.yml"
+  push:
+    branches: [main]
+    paths:
+      - "publisher_intake/**"
+      - "tests/test_publisher_portal.py"
+      - ".github/workflows/publisher-portal-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publisher-portal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate publisher portal
+        run: python -m unittest discover -s tests -p "test_publisher_portal.py" -v
+      - name: Validate portal configuration
+        run: |
+          test -s publisher_intake/site/index.html
+          test -s publisher_intake/site/config.js
+          python -c "from pathlib import Path; p=Path('publisher_intake/site/config.js').read_text(); assert 'REPLACE_WITH_YOUR_WORKER_URL' in p or 'workers.dev' in p"
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publisher_intake/site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
