@@ -42,9 +42,7 @@ def build_catalog_entry(report,apk_report):
             "iconUrl":"https://github.com/"+owner+".png",
             "packageName":package,"github":"https://github.com/"+owner+"/"+repo,
             "packageNameSource":"verified_apk_manifest_and_source",
-            "licenseSpdx":report.get("license_spdx"),
-            "releaseTag":apk_report.get("release_tag"),
-            "apkSha256":[a.get("sha256") for a in apk_report.get("assets",[])]}
+}
 
 def create_catalog_pr(report,apk_report,token,base_repo,issue_number,run_id):
     owner_repo=base_repo.split("/",1)
