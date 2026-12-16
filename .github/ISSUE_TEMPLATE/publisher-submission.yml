@@ -1,0 +1,25 @@
+name: ثبت درخواست انتشار برنامه
+description: ارسال مخزن GitHub برای ارزیابی خودکار در Idol Store
+title: "Publisher submission: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        لینک مخزن عمومی GitHub را وارد کنید. سورس اجرا نمی‌شود و گزارش اولیه به همین درخواست اضافه می‌شود.
+  - type: input
+    id: repository_url
+    attributes:
+      label: Repository URL
+      description: لینک مخزن اصلی برنامه، نه لینک یک فایل یا صفحه Release
+      placeholder: https://github.com/owner/repository
+    validations:
+      required: true
+  - type: checkboxes
+    id: publisher_declaration
+    attributes:
+      label: اظهار ناشر
+      options:
+        - label: من مجاز به معرفی این پروژه هستم و اطلاعات ارائه‌شده درست است.
+          required: true
+        - label: می‌دانم ارسال درخواست به معنی تأیید یا انتشار خودکار نیست.
+          required: true
