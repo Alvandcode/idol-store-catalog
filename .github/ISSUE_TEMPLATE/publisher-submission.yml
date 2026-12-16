@@ -1,7 +1,6 @@
 name: ثبت درخواست انتشار برنامه
 description: ارسال مخزن GitHub برای ارزیابی خودکار در Idol Store
 title: "Publisher submission: "
-labels: ["publisher-submission"]
 body:
   - type: markdown
     attributes:
