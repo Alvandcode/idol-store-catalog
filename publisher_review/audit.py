@@ -100,7 +100,8 @@ def render_markdown(report):
     for f in report["findings"]:
         lines.append("| "+" | ".join([f["title"].replace("|","\\|"),labels.get(f["status"],f["status"]),
           f["detail"].replace("|","\\|"),(f["remediation"] or "—").replace("|","\\|")])+" |")
-    lines += ["","### محدودیت‌های بررسی",*[f"- {x}" for x in report["limitations"]],
+    dep=report.get("dependency_audit") or {}
+    lines += ["","### ممیزی مجوز وابستگی‌ها",f"- وضعیت: {dep.get('status','نامشخص')}",f"- تعداد وابستگی‌ها: {dep.get('dependency_count',0)}",f"- مجوزهای نامشخص/نیازمند بررسی: {dep.get('unknown_license_count',0)}",f"- ناسازگار با GPL-3.0: {dep.get('incompatible_count',0)}",*[f"- {x}" for x in dep.get("limitations",[])],"","### محدودیت‌های بررسی",*[f"- {x}" for x in report["limitations"]],
       "","این بررسی با ویرایش مجدد درخواست قابل تکرار است؛ گزارش به‌تنهایی مجوز انتشار یا اعتماد به امضای APK نیست."]
     return "\n".join(lines)
 def main():
