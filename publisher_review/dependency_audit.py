@@ -17,7 +17,7 @@ PERMISSIVE = {"MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Cle
 COMPATIBLE = {
     "MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Clear",
     "Apache-2.0","Zlib","BSL-1.0","CC0-1.0","Unlicense","MPL-2.0",
-    "LGPL-2.1-only","LGPL-2.1-or-later","LGPL-3.0-only","LGPL-3.0-or-later",
+    "LGPL-2.1-or-later","LGPL-3.0-only","LGPL-3.0-or-later",
     "GPL-2.0-or-later","GPL-3.0-only","GPL-3.0-or-later","AGPL-3.0-only","AGPL-3.0-or-later",
 }
 INCOMPATIBLE = {"GPL-1.0-only","GPL-2.0-only","SSPL-1.0","BUSL-1.1"}
@@ -57,15 +57,23 @@ def classify_license(value, project_license="GPL-3.0"):
             return "compatible" if states and all(x=="compatible" for x in states) else "review"
         return "review"
     if re.search(r"\bWITH\b|LicenseRef-|\+",expr,re.I): return "review"
-    parts=re.split(r"\s+(AND|OR)\s+",expr)
+    if "(" in expr or ")" in expr: return "review"
+    parts=re.split(r"\\s+(AND|OR)\\s+",expr)
     if len(parts)==1:
-        token=parts[0].strip(" ()")
+        token=parts[0].strip()
         return "compatible" if token in COMPATIBLE else ("incompatible" if token in INCOMPATIBLE else "review")
-    states=[classify_license(x,project_license) for x in parts[::2]]
     operators=parts[1::2]
-    if "OR" in operators and any(s=="compatible" for s in states): return "compatible"
-    if any(s=="incompatible" for s in states): return "incompatible"
-    if all(s=="compatible" for s in states): return "compatible"
+    if len(set(operators)) != 1: return "review"
+    states=[]
+    for token in parts[::2]:
+        item=token.strip()
+        states.append("compatible" if item in COMPATIBLE else ("incompatible" if item in INCOMPATIBLE else "review"))
+    if operators[0]=="OR":
+        if "compatible" in states: return "compatible"
+        if all(x=="incompatible" for x in states): return "incompatible"
+        return "review"
+    if "incompatible" in states: return "incompatible"
+    if all(x=="compatible" for x in states): return "compatible"
     return "review"
 
 def _parse_lock(path, text):
