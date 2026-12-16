@@ -38,7 +38,7 @@ class Dependency:
 def normalize_license(value):
     if not isinstance(value,str): return None
     text=value.strip()
-    aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0"}
+    aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0","GPL-3.0":"GPL-3.0-only","GPL-2.0":"GPL-2.0-only","Apache 2.0":"Apache-2.0"}
     return aliases.get(text,text)
 
 def classify_license(value, project_license="GPL-3.0"):
@@ -199,11 +199,11 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
         item["license_status"]=classify_license(license_value,project_license or "")
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
-    if not project_license or parse_errors or partial_sources or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
+    if not project_license or not all_items or parse_errors or partial_sources or original_lockfile_count>MAX_FILES or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
     elif incompatible: status="incompatible"
     elif unknown: status="manual_review"
     else: status="compatible"
-    return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
+    return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"truncated_lockfile_count":max(0,original_lockfile_count-MAX_FILES),"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
             "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,"partial_dependency_sources":partial_sources,
             "parse_errors":parse_errors,
             "limitations":["License metadata is retrieved from package registries and may be missing or publisher-supplied; retain the source license text for legal review.",
