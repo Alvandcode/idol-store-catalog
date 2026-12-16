@@ -80,7 +80,7 @@ def create_catalog_pr(report,apk_report,token,base_repo,issue_number,run_id):
           "- Package: "+entry["packageName"]+"\n"
           "- License: "+str(entry.get("licenseSpdx"))+"\n"
           "- Release: "+str(entry.get("releaseTag"))+"\n"
-          "- APK SHA-256: "+", ".join(entry["apkSha256"])+"\n"
+          "- APK SHA-256: "+", ".join(a.get("sha256","") for a in apk_report.get("assets",[]))+"\n"
           "- Submission issue: #"+str(issue_number)+"\n\n"
           "The PR is intentionally not auto-merged. Review catalog metadata and CI before merging."
     })
