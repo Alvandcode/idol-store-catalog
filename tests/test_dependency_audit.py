@@ -8,6 +8,8 @@ class DependencyAuditTests(unittest.TestCase):
         self.assertEqual(classify_license("MIT OR GPL-2.0-only"),"compatible")
         self.assertEqual(classify_license("GPL-2.0-only"),"incompatible")
         self.assertEqual(classify_license("LicenseRef-Proprietary"),"review")
+        self.assertEqual(classify_license("GPL-2.0-only","MIT"),"incompatible")
+        self.assertEqual(classify_license("MIT","MIT"),"compatible")
 
     def test_package_lock_transitive_inventory(self):
         content='{"packages":{"":{"name":"demo"},"node_modules/a":{"version":"1.2.3"},"node_modules/@scope/b":{"version":"2.0.0"}}}'
@@ -23,6 +25,11 @@ class DependencyAuditTests(unittest.TestCase):
         result=audit_dependencies(paths,lambda _: '{"packages":{"node_modules/example":{"version":"1.0.0"}}}',resolver=lambda *args:None)
         self.assertEqual(result["status"],"manual_review")
         self.assertEqual(result["unknown_license_count"],1)
+
+    def test_unlocked_requirements_never_claims_transitive_completeness(self):
+        result=audit_dependencies(["requirements.txt"],lambda _: "requests==2.31.0\\n",resolver=lambda *args:"Apache-2.0",project_license="GPL-3.0")
+        self.assertEqual(result["status"],"manual_review")
+        self.assertEqual(result["partial_dependency_sources"],["requirements.txt"])
 
     def test_no_lockfile_never_passes(self):
         result=audit_dependencies(["README.md"],lambda _: "")
