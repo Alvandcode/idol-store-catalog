@@ -14,6 +14,7 @@ class DependencyAuditTests(unittest.TestCase):
         self.assertEqual(classify_license("MIT AND (GPL-2.0-only OR Apache-2.0)"),"review")
         self.assertEqual(classify_license("LGPL-2.1-only"),"review")
         self.assertEqual(classify_license("LGPL-2.1-or-later"),"compatible")
+        self.assertEqual(classify_license("GPL-3.0"),"review")
 
     def test_package_lock_transitive_inventory(self):
         content='{"packages":{"":{"name":"demo"},"node_modules/a":{"version":"1.2.3"},"node_modules/@scope/b":{"version":"2.0.0"}}}'
