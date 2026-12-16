@@ -1,10 +1,10 @@
 """Read-only GitHub repository intake audit; publisher code is never executed."""
 from __future__ import annotations
-import argparse, base64, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import base64, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from dataclasses import asdict, dataclass
 API="https://api.github.com"
-URL_RE=re.compile(r"^https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\\.git)?/?$")
-PACKAGE_RE=re.compile(r"""(?:applicationId|namespace)\\s*(?:=\\s*)?["']([A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+)["']""")
+URL_RE=re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+PACKAGE_RE=re.compile(r"""(?:applicationId|namespace)\s*(?:=\s*)?["']([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)["']""")
 SOURCE_SUFFIXES=(".kt",".java",".swift",".m",".mm",".dart",".js",".ts",".py",".go",".rs",".cpp",".c",".h")
 @dataclass
 class Finding:
@@ -44,7 +44,7 @@ def audit_repository(repository_url,client=None):
         "فایل معرفی: "+readme if readme else "در ریشه مخزن فایل معرفی شناخته‌شده پیدا نشد.",
         "" if readme else "README در ریشه مخزن اضافه کنید و هدف، امکانات و نصب را توضیح دهید.")
     lic=meta.get("license") or {}; spdx=lic.get("spdx_id") if isinstance(lic,dict) else None
-    licfile=next((p for p in paths if re.match(r"(^|/)(license|licence)(\\.|$)",p.lower())),None)
+    licfile=next((p for p in paths if re.match(r"(^|/)(license|licence)(\.|$)",p.lower())),None)
     licok=bool(spdx and spdx not in ("NOASSERTION","OTHER") and licfile)
     add("LICENSE","pass" if licok else "blocking","مجوز شناسایی شد" if licok else "مجوز ناقص یا نامشخص",
         f"SPDX: {spdx}; فایل: {licfile}" if licok else f"SPDX={spdx or 'نامشخص'}؛ فایل={licfile or 'پیدا نشد'}.",
@@ -93,7 +93,7 @@ def render_markdown(report):
     return "\n".join(lines)
 def main():
     body=os.getenv("PUBLISHER_ISSUE_BODY","")
-    match=re.search(r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\\.git)?",body)
+    match=re.search(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?",body)
     try:
         if not match: raise ValueError("فیلد Repository URL خالی یا نامعتبر است.")
         report=audit_repository(match.group(0))
@@ -101,6 +101,5 @@ def main():
         report={"repository":"نامشخص","decision":"technical_error","findings":[{"title":"بررسی انجام نشد","status":"blocking","detail":str(exc),"remediation":"لینک را اصلاح کنید و دوباره درخواست دهید."}],
           "limitations":["هیچ کدی از مخزن ناشر اجرا نشده است."]}
     with open("publisher-review-report.md","w",encoding="utf-8") as f: f.write(render_markdown(report)+"\n")
-    print(json.dumps(report,ensure_ascii=False))
-    return 0
+    print(json.dumps(report,ensure_ascii=False)); return 0
 if __name__=="__main__": sys.exit(main())
