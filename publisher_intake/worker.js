@@ -38,7 +38,7 @@ export default {
   const owner=match[1],repository=match[2].replace(/\.git$/i,"");
   if(!repository||(owner.toLowerCase()===env.CATALOG_OWNER.toLowerCase()&&repository.toLowerCase()===env.CATALOG_REPO.toLowerCase()))return reply(400,{ok:false,error:"invalid_repository_url"},origin,env);
   const canonicalUrl=`https://github.com/${owner}/${repository}`;
-  const issueBody=["### Repository URL",canonicalUrl,"","### Publisher declaration","- [x] I am authorized to submit this project and the information is accurate.","- [x] I understand submission does not mean approval or automatic publication.","","این درخواست از طریق درگاه مستقل ناشران Idol Store ثبت شده است. کد مخزن ناشر در این مرحله اجرا نمی‌شود."].join("\\n");
+  const issueBody=["### Repository URL",canonicalUrl,"","### Publisher declaration","- [x] I am authorized to submit this project and the information is accurate.","- [x] I understand submission does not mean approval or automatic publication.","","این درخواست از طریق درگاه مستقل ناشران Idol Store ثبت شده است. کد مخزن ناشر در این مرحله اجرا نمی‌شود."].join("\n");
   let ghResponse;
   try{
    ghResponse=await fetch(`https://api.github.com/repos/${encodeURIComponent(env.CATALOG_OWNER)}/${encodeURIComponent(env.CATALOG_REPO)}/issues`,{
