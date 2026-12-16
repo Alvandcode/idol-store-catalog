@@ -35,5 +35,7 @@ class DependencyAuditTests(unittest.TestCase):
         result=audit_dependencies(["README.md"],lambda _: "")
         self.assertEqual(result["status"],"manual_review")
         self.assertEqual(result["dependency_count"],0)
+        self.assertTrue(result["limitations"])
+        self.assertIn("No supported dependency lockfile",result["limitations"][0])
 
 if __name__=="__main__": unittest.main()
