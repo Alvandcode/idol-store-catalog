@@ -40,6 +40,10 @@ def audit_repository(repository_url,client=None):
     branch=meta.get("default_branch") or "main"
     tree=client.get(prefix+"/git/trees/"+urllib.parse.quote(branch)+"?recursive=1")
     paths=[x.get("path","") for x in tree.get("tree",[]) if x.get("type")=="blob"]
+    tree_truncated=tree.get("truncated") is True
+    add("SOURCE_TREE_COMPLETE","review" if tree_truncated else "pass","فهرست سورس کامل دریافت شد" if not tree_truncated else "فهرست سورس ناقص است",
+        "GitHub تمام فایل‌های درخت مخزن را برگرداند." if not tree_truncated else "GitHub درخت مخزن را به دلیل محدودیت اندازه ناقص برگرداند.",
+        "" if not tree_truncated else "ساختار مخزن را کوچک‌تر کنید یا مدارک کامل وابستگی‌ها و سورس را برای بررسی انسانی ارائه دهید.")
     readme=next((p for p in paths if p.lower() in ("readme.md","readme.rst","readme.txt")),None)
     add("README","pass" if readme else "blocking","README" if readme else "README پیدا نشد",
         "فایل معرفی: "+readme if readme else "در ریشه مخزن فایل معرفی شناخته‌شده پیدا نشد.",
