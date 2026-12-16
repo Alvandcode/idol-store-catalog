@@ -87,7 +87,7 @@ def audit_repository(repository_url,client=None):
     blockers=sum(f.status=="blocking" for f in findings); reviews=sum(f.status=="review" for f in findings)
     decision="needs_correction" if blockers else ("manual_evidence_review" if reviews else "eligible_for_catalog_review")
     return {"schema_version":1,"repository":f"{owner}/{repo}","repository_url":f"https://github.com/{owner}/{repo}",
-      "default_branch":branch,"description":meta.get("description"),"license_spdx":spdx,"package_ids":package_ids,
+      "default_branch":branch,"name":meta.get("name"),"description":meta.get("description"),"license_spdx":spdx,"package_ids":package_ids,
       "release_apk_count":apk_count,"dependency_audit":dependency_audit,"decision":decision,"automatic_publication":False,
       "findings":[asdict(f) for f in findings],
       "limitations":["این بررسی ایستا است؛ سورس ناشر clone، build یا اجرا نمی‌شود.",
