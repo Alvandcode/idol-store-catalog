@@ -8,8 +8,10 @@ on:
       - main
       - "fix/**"
       - "security/**"
+      - "feature/**"
     paths:
       - "scanner/**"
+      - "publisher_review/**"
       - "tests/**"
       - ".github/workflows/scanner-tests.yml"
   pull_request:

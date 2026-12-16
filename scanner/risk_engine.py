@@ -152,6 +152,10 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
             "apk_signature_unverified": (4, "low"),
             "apk_previous_release_digest_mismatch": (25, "high"),
             "apk_previous_release_digest_unverifiable": (4, "low"),
+            "apk_signer_baseline_mismatch": (30, "high"),
+            "apk_signer_package_mismatch": (45, "high"),
+            "apk_signer_not_enrolled": (4, "low"),
+            "apk_signer_baseline_unavailable": (2, "low"),
             "suspicious_compression_ratio": (8, "low"),
         }
         for flag in flags:
@@ -163,9 +167,16 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
             if matched is None:
                 continue
             key, (penalty, severity) = matched
+            descriptions = {
+                "apk_signer_baseline_mismatch": "APK signing certificate differs from the owner-maintained trusted signer baseline.",
+                "apk_signer_package_mismatch": "APK package identity differs from the package bound to the trusted signer baseline.",
+                "apk_signer_not_enrolled": "No owner-reviewed trusted signing certificate is enrolled for this app yet.",
+                "apk_signer_baseline_unavailable": "Trusted APK signer baseline could not be read or validated.",
+            }
             _append(
                 findings, engine="binary-inspection", severity=severity, penalty=penalty,
-                description=f"Binary structure requires review: {key}", location=location,
+                description=descriptions.get(key, f"Binary structure requires review: {key}"),
+                location=location,
             )
         if binary.get("apk_signature") == "unsigned":
             _append(findings, engine="binary-inspection", severity="low", penalty=8,
@@ -303,8 +314,12 @@ def evaluate(
         risk_level = "critical"
     elif any(f["severity"] in ("high", "error") for f in findings):
         risk_level = "high"
-    elif findings:
+    elif any(f["severity"] == "medium" for f in findings):
         risk_level = "medium"
+    elif findings:
+        # Low-severity observations (such as an unenrolled signer baseline)
+        # remain low; they must not be promoted to a medium threat label.
+        risk_level = "low"
     elif coverage < 99.5:
         risk_level = "unknown"
     else:
