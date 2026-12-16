@@ -13,6 +13,7 @@ MAX_FILES = 80
 MAX_PACKAGES = 500
 MAX_LICENSE_LOOKUPS = 120
 MAX_FILE_BYTES = 2_000_000
+PERMISSIVE = {"MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Clear","Apache-2.0","Zlib","BSL-1.0","CC0-1.0","Unlicense"}
 COMPATIBLE = {
     "MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Clear",
     "Apache-2.0","Zlib","BSL-1.0","CC0-1.0","Unlicense","MPL-2.0",
@@ -40,7 +41,7 @@ def normalize_license(value):
     aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0"}
     return aliases.get(text,text)
 
-def classify_license(value):
+def classify_license(value, project_license="GPL-3.0"):
     if not isinstance(value,str) or not value.strip(): return "unknown"
     expr=value.strip()
     # SPDX expressions with AND/OR. Reject unknown syntax conservatively.
@@ -153,7 +154,7 @@ def registry_license(ecosystem,name,version):
         return None
     return None
 
-def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_license):
+def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_license, project_license=None):
     lockfiles=[p for p in paths if p.rsplit("/",1)[-1].lower() in LOCK_NAMES or
                (p.rsplit("/",1)[-1].lower().startswith("requirements") and p.lower().endswith((".lock",".txt")))]
     lockfiles=lockfiles[:MAX_FILES]
@@ -187,11 +188,11 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
         item["license_status"]=classify_license(license_value)
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
-    if parse_errors or partial_sources or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
+    if not project_license or parse_errors or partial_sources or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
     elif incompatible: status="incompatible"
     elif unknown: status="manual_review"
     else: status="compatible"
-    return {"status":status,"lockfiles":lockfiles,"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
+    return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
             "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,"partial_dependency_sources":partial_sources,
             "parse_errors":parse_errors,
             "limitations":["License metadata is retrieved from package registries and may be missing or publisher-supplied; retain the source license text for legal review.",
