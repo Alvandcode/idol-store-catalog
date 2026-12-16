@@ -18,9 +18,9 @@ COMPATIBLE = {
     "MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Clear",
     "Apache-2.0","Zlib","BSL-1.0","CC0-1.0","Unlicense","MPL-2.0",
     "LGPL-2.1-only","LGPL-2.1-or-later","LGPL-3.0-only","LGPL-3.0-or-later",
-    "GPL-3.0-only","GPL-3.0-or-later","AGPL-3.0-only","AGPL-3.0-or-later",
+    "GPL-2.0-or-later","GPL-3.0-only","GPL-3.0-or-later","AGPL-3.0-only","AGPL-3.0-or-later",
 }
-INCOMPATIBLE = {"GPL-1.0-only","GPL-2.0-only","GPL-2.0-or-later","SSPL-1.0","BUSL-1.1"}
+INCOMPATIBLE = {"GPL-1.0-only","GPL-2.0-only","SSPL-1.0","BUSL-1.1"}
 LOCK_NAMES = {
     "package-lock.json","npm-shrinkwrap.json","yarn.lock","pnpm-lock.yaml",
     "cargo.lock","poetry.lock","pipfile.lock","pubspec.lock","go.sum",
