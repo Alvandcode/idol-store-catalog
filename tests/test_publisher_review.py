@@ -20,10 +20,11 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError): parse_repository_url(url)
     def test_complete_repo_is_not_auto_published(self):
         r=audit_repository("https://github.com/acme/demo",FakeGitHub())
-        self.assertEqual(r["decision"],"eligible_for_catalog_review")
+        self.assertEqual(r["decision"],"manual_evidence_review")
         self.assertFalse(r["automatic_publication"])
         self.assertEqual(r["package_ids"],["com.acme.demo"])
         self.assertEqual(r["release_apk_count"],1)
+        self.assertEqual(r["dependency_audit"]["status"],"manual_review")
     def test_report_has_actionable_details(self):
         r=audit_repository("https://github.com/acme/demo",FakeGitHub())
         report=render_markdown(r)

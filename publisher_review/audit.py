@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from dataclasses import asdict, dataclass
 API="https://api.github.com"
+from .dependency_audit import audit_dependencies
 URL_RE=re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 PACKAGE_RE=re.compile(r"""(?:applicationId|namespace)\s*(?:=\s*)?["']([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)["']""")
 SOURCE_SUFFIXES=(".kt",".java",".swift",".m",".mm",".dart",".js",".ts",".py",".go",".rs",".cpp",".c",".h")
@@ -39,6 +40,10 @@ def audit_repository(repository_url,client=None):
     branch=meta.get("default_branch") or "main"
     tree=client.get(prefix+"/git/trees/"+urllib.parse.quote(branch)+"?recursive=1")
     paths=[x.get("path","") for x in tree.get("tree",[]) if x.get("type")=="blob"]
+    tree_truncated=tree.get("truncated") is True
+    add("SOURCE_TREE_COMPLETE","review" if tree_truncated else "pass","فهرست سورس کامل دریافت شد" if not tree_truncated else "فهرست سورس ناقص است",
+        "GitHub تمام فایل‌های درخت مخزن را برگرداند." if not tree_truncated else "GitHub درخت مخزن را به دلیل محدودیت اندازه ناقص برگرداند.",
+        "" if not tree_truncated else "ساختار مخزن را کوچک‌تر کنید یا مدارک کامل وابستگی‌ها و سورس را برای بررسی انسانی ارائه دهید.")
     readme=next((p for p in paths if p.lower() in ("readme.md","readme.rst","readme.txt")),None)
     add("README","pass" if readme else "blocking","README" if readme else "README پیدا نشد",
         "فایل معرفی: "+readme if readme else "در ریشه مخزن فایل معرفی شناخته‌شده پیدا نشد.",
@@ -67,6 +72,17 @@ def audit_repository(repository_url,client=None):
     add("PACKAGE_ID","pass" if package_ids else "review","شناسه پکیج استخراج شد" if package_ids else "شناسه پکیج استخراج نشد",
         ", ".join(package_ids) if package_ids else "applicationId یا namespace از Gradle قابل استخراج نبود.",
         "" if package_ids else "applicationId را در Gradle تعریف کنید یا در مستندات مشخص کنید.")
+    def read_dependency_file(path):
+        blob=client.get(prefix+"/contents/"+urllib.parse.quote(path,safe="/")+"?ref="+urllib.parse.quote(branch))
+        raw=base64.b64decode(blob.get("content",""))
+        return raw.decode("utf-8","replace")
+    dependency_audit=audit_dependencies(paths,read_dependency_file,project_license=spdx)
+    dep_status=dependency_audit["status"]
+    dep_finding_status="pass" if dep_status=="compatible" else ("blocking" if dep_status=="incompatible" else "review")
+    add("DEPENDENCY_LICENSES",dep_finding_status,
+        "مجوز وابستگی‌ها سازگار است" if dep_status=="compatible" else ("وابستگی ناسازگار با GPL-3.0" if dep_status=="incompatible" else "ممیزی مجوز وابستگی‌ها نیازمند تکمیل است"),
+        f"{dependency_audit['dependency_count']} وابستگی؛ {dependency_audit['unknown_license_count']} مجوز نامشخص؛ {dependency_audit['incompatible_count']} مورد ناسازگار. وضعیت: {dep_status}.",
+        "" if dep_status=="compatible" else "قفل وابستگی‌ها را اضافه/به‌روز کنید و برای تمام وابستگی‌ها مجوز دقیق و سازگار با GPL-3.0 ارائه دهید؛ موارد نامشخص نیازمند بررسی انسانی هستند.")
     releases=client.get(prefix+"/releases?per_page=10"); releases=releases if isinstance(releases,list) else []
     apk_count=sum(1 for rel in releases for asset in rel.get("assets",[]) if str(asset.get("name","")).lower().endswith(".apk"))
     add("APK_RELEASE","pass" if apk_count else "blocking","APK در Release پیدا شد" if apk_count else "APK قابل دریافت پیدا نشد",
@@ -75,11 +91,11 @@ def audit_repository(repository_url,client=None):
     blockers=sum(f.status=="blocking" for f in findings); reviews=sum(f.status=="review" for f in findings)
     decision="needs_correction" if blockers else ("manual_evidence_review" if reviews else "eligible_for_catalog_review")
     return {"schema_version":1,"repository":f"{owner}/{repo}","repository_url":f"https://github.com/{owner}/{repo}",
-      "default_branch":branch,"description":meta.get("description"),"license_spdx":spdx,"package_ids":package_ids,
-      "release_apk_count":apk_count,"decision":decision,"automatic_publication":False,
+      "default_branch":branch,"name":meta.get("name"),"description":meta.get("description"),"license_spdx":spdx,"package_ids":package_ids,
+      "release_apk_count":apk_count,"dependency_audit":dependency_audit,"decision":decision,"automatic_publication":False,
       "findings":[asdict(f) for f in findings],
       "limitations":["این بررسی ایستا است؛ سورس ناشر clone، build یا اجرا نمی‌شود.",
-      "سازگاری تمام مجوزهای وابستگی‌ها و تطبیق قطعی APK با سورس هنوز اثبات نمی‌شود.",
+      "بررسی مجوز وابستگی‌ها بر اساس lockfile و داده‌های registry انجام می‌شود؛ فایل‌های بدون lock و مجوزهای نامشخص نیازمند بررسی انسانی هستند.",
       "تأیید امضای ناشر به مدرک مستقل نیاز دارد.","نتیجه موفق فقط پرونده را برای بررسی نهایی کاتالوگ آماده می‌کند."]}
 def render_markdown(report):
     labels={"pass":"✅ موفق","blocking":"❌ نیازمند اصلاح","review":"⚠️ نیازمند بررسی"}
@@ -88,7 +104,8 @@ def render_markdown(report):
     for f in report["findings"]:
         lines.append("| "+" | ".join([f["title"].replace("|","\\|"),labels.get(f["status"],f["status"]),
           f["detail"].replace("|","\\|"),(f["remediation"] or "—").replace("|","\\|")])+" |")
-    lines += ["","### محدودیت‌های بررسی",*[f"- {x}" for x in report["limitations"]],
+    dep=report.get("dependency_audit") or {}
+    lines += ["","### ممیزی مجوز وابستگی‌ها",f"- وضعیت: {dep.get('status','نامشخص')}",f"- تعداد وابستگی‌ها: {dep.get('dependency_count',0)}",f"- مجوزهای نامشخص/نیازمند بررسی: {dep.get('unknown_license_count',0)}",f"- ناسازگار با GPL-3.0: {dep.get('incompatible_count',0)}",*[f"- {x}" for x in dep.get("limitations",[])],"","### محدودیت‌های بررسی",*[f"- {x}" for x in report["limitations"]],
       "","این بررسی با ویرایش مجدد درخواست قابل تکرار است؛ گزارش به‌تنهایی مجوز انتشار یا اعتماد به امضای APK نیست."]
     return "\n".join(lines)
 def main():
@@ -101,5 +118,6 @@ def main():
         report={"repository":"نامشخص","decision":"technical_error","findings":[{"title":"بررسی انجام نشد","status":"blocking","detail":str(exc),"remediation":"لینک را اصلاح کنید و دوباره درخواست دهید."}],
           "limitations":["هیچ کدی از مخزن ناشر اجرا نشده است."]}
     with open("publisher-review-report.md","w",encoding="utf-8") as f: f.write(render_markdown(report)+"\n")
+    with open("publisher-review-report.json","w",encoding="utf-8") as f: json.dump(report,f,ensure_ascii=False,indent=2)
     print(json.dumps(report,ensure_ascii=False)); return 0
 if __name__=="__main__": sys.exit(main())
