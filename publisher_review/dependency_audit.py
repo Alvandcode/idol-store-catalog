@@ -38,7 +38,7 @@ class Dependency:
 def normalize_license(value):
     if not isinstance(value,str): return None
     text=value.strip()
-    aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0","GPL-3.0":"GPL-3.0-only","GPL-2.0":"GPL-2.0-only","Apache 2.0":"Apache-2.0"}
+    aliases={"MIT License":"MIT","Apache License, Version 2.0":"Apache-2.0","Apache License 2.0":"Apache-2.0","ISC License":"ISC","The Unlicense":"Unlicense","Mozilla Public License 2.0":"MPL-2.0","Apache 2.0":"Apache-2.0"}
     return aliases.get(text,text)
 
 def classify_license(value, project_license="GPL-3.0"):
