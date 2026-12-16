@@ -43,8 +43,19 @@ def normalize_license(value):
 
 def classify_license(value, project_license="GPL-3.0"):
     if not isinstance(value,str) or not value.strip(): return "unknown"
-    expr=value.strip()
-    # SPDX expressions with AND/OR. Reject unknown syntax conservatively.
+    expr=normalize_license(value) or ""
+    target=normalize_license(project_license)
+    if target not in ("GPL-3.0","GPL-3.0-only","GPL-3.0-or-later"):
+        if target in PERMISSIVE:
+            parts=re.split(r"\s+(AND|OR)\s+",expr)
+            states=[]
+            for token in parts[::2]:
+                item=token.strip(" ()")
+                states.append("compatible" if item in PERMISSIVE else ("incompatible" if item in INCOMPATIBLE else "review"))
+            if "OR" in parts[1::2] and "compatible" in states: return "compatible"
+            if "incompatible" in states: return "incompatible"
+            return "compatible" if states and all(x=="compatible" for x in states) else "review"
+        return "review"
     if re.search(r"\bWITH\b|LicenseRef-|\+",expr,re.I): return "review"
     parts=re.split(r"\s+(AND|OR)\s+",expr)
     if len(parts)==1:
