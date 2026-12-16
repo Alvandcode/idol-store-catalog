@@ -5,11 +5,13 @@ imported, executed, cloned, or built by this module.
 """
 from __future__ import annotations
 import json, re, tomllib, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from typing import Callable
 
 MAX_FILES = 80
-MAX_PACKAGES = 5000
+MAX_PACKAGES = 500
+MAX_LICENSE_LOOKUPS = 120
 MAX_FILE_BYTES = 2_000_000
 COMPATIBLE = {
     "MIT","ISC","0BSD","BSD-2-Clause","BSD-3-Clause","BSD-3-Clause-Clear",
@@ -168,18 +170,22 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
         key=(eco,pkg.lower(),ver)
         unique.setdefault(key,{"ecosystem":eco,"name":pkg,"version":ver,"source_files":[]})
         unique[key]["source_files"].append(path)
-    items=list(unique.values())[:MAX_PACKAGES]
-    for item in items:
-        license_value=resolver(item["ecosystem"],item["name"],item["version"])
+    all_items=list(unique.values())
+    items=all_items[:MAX_PACKAGES]
+    lookup_items=items[:MAX_LICENSE_LOOKUPS]
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        license_values=list(pool.map(lambda item: resolver(item["ecosystem"],item["name"],item["version"]),lookup_items))
+    for index,item in enumerate(items):
+        license_value=license_values[index] if index < len(license_values) else None
         item["license"]=license_value
         item["license_status"]=classify_license(license_value)
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
-    if parse_errors or len(inventory)>MAX_PACKAGES: status="manual_review"
+    if parse_errors or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
     elif incompatible: status="incompatible"
     elif unknown: status="manual_review"
     else: status="compatible"
-    return {"status":status,"lockfiles":lockfiles,"dependency_count":len(items),
+    return {"status":status,"lockfiles":lockfiles,"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
             "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,
             "parse_errors":parse_errors,
             "limitations":["License metadata is retrieved from package registries and may be missing or publisher-supplied; retain the source license text for legal review.",
