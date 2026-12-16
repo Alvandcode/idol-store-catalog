@@ -10,7 +10,7 @@ permissions:
   issues: read
 
 concurrency:
-  group: publisher-promotion-\${{ github.event.issue.number }}
+  group: publisher-promotion-${{ github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
@@ -33,19 +33,19 @@ jobs:
           sudo apt-get install -y -q apksigner aapt
       - name: Re-run publisher and dependency audit
         env:
-          PUBLISHER_ISSUE_BODY: \${{ github.event.issue.body }}
-          GITHUB_TOKEN: \${{ github.token }}
+          PUBLISHER_ISSUE_BODY: ${{ github.event.issue.body }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m publisher_review.audit
       - name: Re-run APK signature and provenance verification
         env:
-          GITHUB_TOKEN: \${{ github.token }}
-          GH_TOKEN: \${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: python3 -m publisher_review.apk_audit
       - name: Create catalog pull request only if every gate passes
         env:
-          GITHUB_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          GITHUB_RUN_ID: \${{ github.run_id }}
-          ISSUE_NUMBER: \${{ github.event.issue.number }}
-          PUBLISHER_APPROVAL_LABEL: \${{ github.event.label.name }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PUBLISHER_APPROVAL_LABEL: ${{ github.event.label.name }}
         run: python3 -m publisher_review.promote
