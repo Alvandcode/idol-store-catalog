@@ -61,7 +61,7 @@ def classify_license(value, project_license="GPL-3.0"):
     if len(parts)==1:
         token=parts[0].strip(" ()")
         return "compatible" if token in COMPATIBLE else ("incompatible" if token in INCOMPATIBLE else "review")
-    states=[classify_license(x) for x in parts[::2]]
+    states=[classify_license(x,project_license) for x in parts[::2]]
     operators=parts[1::2]
     if "OR" in operators and any(s=="compatible" for s in states): return "compatible"
     if any(s=="incompatible" for s in states): return "incompatible"
@@ -194,9 +194,9 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
     with ThreadPoolExecutor(max_workers=10) as pool:
         license_values=list(pool.map(lambda item: resolver(item["ecosystem"],item["name"],item["version"]),lookup_items))
     for index,item in enumerate(items):
-        license_value=license_values[index] if index < len(license_values) else None
+        license_value=normalize_license(license_values[index]) if index < len(license_values) else None
         item["license"]=license_value
-        item["license_status"]=classify_license(license_value)
+        item["license_status"]=classify_license(license_value,project_license or "")
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
     if not project_license or parse_errors or partial_sources or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
