@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="درگاه مستقل ثبت و بررسی خودکار برنامه‌ها برای Idol Store">
+<title>درگاه ناشران | Idol Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--line:#26364d;--muted:#9aabc2;--text:#edf4ff;--accent:#71a7ff;--accent2:#8b7cff;--good:#4bd4a1;--bad:#ff8d91}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#1b3151 0,transparent 38%),var(--bg);color:var(--text);font-family:Vazirmatn,system-ui,sans-serif;line-height:1.8}
+.wrap{width:min(920px,calc(100% - 32px));margin:0 auto;padding:36px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#081222;font-weight:900;font-size:22px;box-shadow:0 8px 30px #547fff40}.lang{border:1px solid var(--line);background:#152238;color:var(--text);padding:8px 13px;border-radius:12px;font:inherit;cursor:pointer}
+.hero{max-width:720px;margin-bottom:28px}.eyebrow{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.04em}.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.4;margin:8px 0 12px}.hero p{color:var(--muted);margin:0;font-size:15px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(160deg,#142238,#101a2a);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 60px #0003}.panel h2{font-size:18px;margin:0 0 18px}.field{display:block;font-weight:600;font-size:14px;margin-bottom:9px}.input{width:100%;border:1px solid #344761;background:#0b1525;color:var(--text);padding:14px 15px;border-radius:13px;font:inherit;direction:ltr;text-align:left;outline:none}.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #71a7ff20}.hint{font-size:12px;color:var(--muted);margin:8px 0 18px;direction:rtl}.checks{display:grid;gap:12px;margin:20px 0}.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#d5e0ef}.check input{margin-top:7px;accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto}.submit{width:100%;border:0;border-radius:13px;padding:13px 16px;background:linear-gradient(100deg,#75adff,#9283ff);color:#091323;font:700 15px Vazirmatn,sans-serif;cursor:pointer}.submit:disabled{opacity:.55;cursor:wait}.status{display:none;margin-top:16px;padding:13px;border-radius:13px;font-size:13px;overflow-wrap:anywhere}.status.show{display:block}.status.ok{background:#15392f;border:1px solid #286d57;color:#a7f1d5}.status.err{background:#3d2029;border:1px solid #7b3a48;color:#ffc0c2}.status a{color:inherit;font-weight:700}.steps{display:grid;gap:17px}.step{display:grid;grid-template-columns:32px 1fr;gap:11px;align-items:start}.num{width:30px;height:30px;border-radius:10px;background:#233a59;color:#9bc1ff;display:grid;place-items:center;font-weight:800}.step b{display:block;font-size:14px}.step span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.notice{margin-top:18px;padding:13px;border:1px solid #4c442c;background:#292719;border-radius:13px;color:#e6d7a7;font-size:12px}.foot{text-align:center;color:#74869f;font-size:12px;margin-top:25px}
+@media(max-width:720px){.wrap{padding-top:22px}.layout{grid-template-columns:1fr}.panel{padding:20px}.top{margin-bottom:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="mark">I</div><span>Idol Store <span style="color:#91a9ca;font-weight:500">/ ناشران</span></span></div><button class="lang" id="lang" type="button">English</button></header>
+<section class="hero"><div class="eyebrow" data-fa="درگاه مستقل معرفی برنامه" data-en="INDEPENDENT PUBLISHER PORTAL">درگاه مستقل معرفی برنامه</div><h1 data-fa="برنامه‌ات را برای بررسی معرفی کن" data-en="Submit your app for review">برنامه‌ات را برای بررسی معرفی کن</h1><p data-fa="لینک مخزن عمومی GitHub را ارسال کن. سامانه به‌صورت خودکار معیارهای اولیه را بررسی می‌کند و نتیجه، موارد ناقص و روش اصلاح را در صفحه درخواست به تو نمایش می‌دهد." data-en="Submit your public GitHub repository. The system checks initial requirements automatically and posts results, missing items, and remediation guidance to your submission.">لینک مخزن عمومی GitHub را ارسال کن. سامانه به‌صورت خودکار معیارهای اولیه را بررسی می‌کند و نتیجه، موارد ناقص و روش اصلاح را در صفحه درخواست به تو نمایش می‌دهد.</p></section>
+<div class="layout">
+<section class="panel"><h2 data-fa="ثبت درخواست بررسی" data-en="Submit a review request">ثبت درخواست بررسی</h2>
+<form id="form">
+<label class="field" for="repo" data-fa="لینک مخزن GitHub" data-en="GitHub repository URL">لینک مخزن GitHub</label>
+<input class="input" id="repo" name="repositoryUrl" type="url" placeholder="https://github.com/owner/repository" autocomplete="url" required pattern="https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?">
+<p class="hint" data-fa="مخزن باید عمومی باشد؛ لینک شاخه، فایل یا صفحه انتشار پذیرفته نمی‌شود." data-en="The repository must be public. Branch, file, and release-page URLs are not accepted.">مخزن باید عمومی باشد؛ لینک شاخه، فایل یا صفحه انتشار پذیرفته نمی‌شود.</p>
+<div class="checks">
+<label class="check"><input id="authorized" type="checkbox" required><span data-fa="تأیید می‌کنم مجاز به معرفی این پروژه هستم و اطلاعات ارائه‌شده صحیح است." data-en="I confirm that I am authorized to submit this project and the information is accurate.">تأیید می‌کنم مجاز به معرفی این پروژه هستم و اطلاعات ارائه‌شده صحیح است.</span></label>
+<label class="check"><input id="review" type="checkbox" required><span data-fa="می‌دانم ثبت درخواست به معنی تأیید یا انتشار خودکار برنامه نیست." data-en="I understand that submission does not mean approval or automatic publication.">می‌دانم ثبت درخواست به معنی تأیید یا انتشار خودکار برنامه نیست.</span></label>
+</div>
+<button class="submit" id="submit" type="submit" data-fa="ارسال برای بررسی" data-en="Submit for review">ارسال برای بررسی</button>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</form></section>
+<aside class="panel"><h2 data-fa="مراحل بررسی" data-en="Review process">مراحل بررسی</h2><div class="steps">
+<div class="step"><div class="num">۱</div><div><b data-fa="ارسال مخزن" data-en="Submit repository">ارسال مخزن</b><span data-fa="فقط لینک مخزن عمومی GitHub لازم است." data-en="Only a public GitHub repository URL is needed.">فقط لینک مخزن عمومی GitHub لازم است.</span></div></div>
+<div class="step"><div class="num">۲</div><div><b data-fa="بررسی خودکار" data-en="Automated checks">بررسی خودکار</b><span data-fa="README، مجوز، سورس، شناسه برنامه و فایل APK بررسی می‌شوند." data-en="README, license, source, app identifier, and APK availability are checked.">README، مجوز، سورس، شناسه برنامه و فایل APK بررسی می‌شوند.</span></div></div>
+<div class="step"><div class="num">۳</div><div><b data-fa="دریافت گزارش" data-en="Receive a report">دریافت گزارش</b><span data-fa="نتیجه و موارد نیازمند اصلاح در صفحه درخواست ثبت می‌شود." data-en="Results and required fixes are posted to the submission issue.">نتیجه و موارد نیازمند اصلاح در صفحه درخواست ثبت می‌شود.</span></div></div>
+<div class="step"><div class="num">۴</div><div><b data-fa="اصلاح و ارسال مجدد" data-en="Fix and resubmit">اصلاح و ارسال مجدد</b><span data-fa="پس از اصلاح مخزن، درخواست را بازگشایی یا ویرایش کن تا دوباره بررسی شود." data-en="After fixing the repository, reopen or edit the issue to trigger another review.">پس از اصلاح مخزن، درخواست را بازگشایی یا ویرایش کن تا دوباره بررسی شود.</span></div></div>
+</div><div class="notice" data-fa="نکته امنیتی: در مرحله بررسی اولیه، کد مخزن ناشر دانلود، build یا اجرا نمی‌شود. عبور از بررسی اولیه نیز به‌تنهایی به معنی انتشار قطعی نیست." data-en="Security: publisher code is not downloaded, built, or executed during initial review. Passing initial checks alone does not guarantee publication.">نکته امنیتی: در مرحله بررسی اولیه، کد مخزن ناشر دانلود، build یا اجرا نمی‌شود. عبور از بررسی اولیه نیز به‌تنهایی به معنی انتشار قطعی نیست.</div></aside>
+</div><footer class="foot">Idol Store · Publisher Submission &amp; Review</footer>
+</div>
+<script src="./config.js"></script>
+<script>
+const form=document.getElementById("form"),button=document.getElementById("submit"),statusBox=document.getElementById("status");
+let language="fa";
+document.getElementById("lang").addEventListener("click",()=>{language=language==="fa"?"en":"fa";document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";document.querySelectorAll("[data-fa]").forEach(el=>{el.textContent=el.dataset[language]});document.getElementById("lang").textContent=language==="fa"?"English":"فارسی"});
+function show(message,type){statusBox.className="status show "+type;statusBox.textContent=message}
+form.addEventListener("submit",async event=>{
+ event.preventDefault();statusBox.className="status";statusBox.textContent="";
+ const endpoint=window.PUBLISHER_INTAKE_CONFIG&&window.PUBLISHER_INTAKE_CONFIG.endpoint;
+ if(!endpoint||!/^https:\/\//.test(endpoint)||endpoint.includes("REPLACE_WITH")){show(language==="fa"?"درگاه هنوز پیکربندی نشده است. لطفاً بعداً دوباره تلاش کن.":"The submission endpoint is not configured yet. Please try again later.","err");return}
+ button.disabled=true;button.textContent=language==="fa"?"در حال ارسال…":"Submitting…";
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({repositoryUrl:document.getElementById("repo").value.trim(),publisherDeclaration:document.getElementById("authorized").checked,understandsReview:document.getElementById("review").checked})});
+  const data=await response.json();
+  if(response.status===201&&data.ok&&data.statusUrl){statusBox.className="status show ok";statusBox.textContent=language==="fa"?"درخواست ثبت شد. شماره درخواست: #"+data.issueNumber+" — ":"Request submitted. Issue #"+data.issueNumber+" — ";const link=document.createElement("a");link.href=data.statusUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=language==="fa"?"پیگیری وضعیت":"Track status";statusBox.appendChild(link)}
+  else{const messages={rate_limited:["محدودیت ارسال فعال شده؛ بعداً دوباره تلاش کن.","Rate limit reached; try again later."],invalid_repository_url:["لینک مخزن معتبر نیست.","Invalid repository URL."],publisher_declarations_required:["تأییدهای لازم را علامت بزن.","Please accept both declarations."],intake_not_configured:["درگاه هنوز آماده استفاده نیست.","The intake service is not configured." ]};const pair=messages[data.error]||["ارسال انجام نشد. کمی بعد دوباره تلاش کن.","Submission failed. Please try again later."];show(pair[language==="fa"?0:1],"err")}
+ }catch(_){show(language==="fa"?"ارتباط با درگاه برقرار نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.":"Could not reach the intake service. Check your connection and retry.","err")}
+ finally{button.disabled=false;button.textContent=language==="fa"?"ارسال برای بررسی":"Submit for review"}
+});
+</script>
+</body></html>
