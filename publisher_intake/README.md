@@ -13,7 +13,7 @@ The publisher experience is a static website, separate from the Android app. It 
 3. Add variables:
    - `CATALOG_OWNER=Alvandcode`
    - `CATALOG_REPO=idol-store-catalog`
-   - `PORTAL_ORIGIN=https://YOUR-ACCOUNT.github.io` (origin only; no repository path or trailing slash)
+   - `PORTAL_ORIGIN=https://alvandcode.github.io` (origin only; no repository path or trailing slash)
 4. Add a Rate Limiting binding named `PUBLISHER_LIMITER`, limit 5 requests per 3600 seconds. The Worker fails closed if this binding is missing or unavailable.
 5. In `site/config.js`, replace the placeholder with the exact deployed Worker URL, e.g. `https://your-worker.your-subdomain.workers.dev`. This URL is public; never put the GitHub token here.
 6. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source. The included workflow publishes only `publisher_intake/site` after the changes reach `main`.
@@ -38,3 +38,7 @@ python3 -m unittest discover -s tests -p "test_publisher_portal.py" -v
 - Automatic catalog promotion/publication remains disabled.
 - Deep transitive dependency license analysis, reproducible APK/source provenance, and publisher signer verification remain follow-up security gates.
 - GitHub Pages and Cloudflare deployment require account-owner configuration; this PR does not deploy either service.
+
+
+## Catalog promotion
+After a maintainer has reviewed the submission evidence, apply the repository label publisher-approved to its Issue. The promotion workflow reruns every check and, only when all license, APK, signer, package and attestation gates pass, creates a pull request for apps.json. It never writes directly to main or auto-merges. The repository must allow GitHub Actions to create pull requests (Settings → Actions → General → Workflow permissions).
