@@ -13,6 +13,8 @@ class PublisherPortalTests(unittest.TestCase):
             self.assertIn(marker, html)
         self.assertIn("PUBLISHER_INTAKE_CONFIG", html)
         self.assertIn("noopener noreferrer", html)
+        self.assertNotIn("fonts.googleapis.com", html)
+        self.assertNotIn("fonts.gstatic.com", html)
 
     def test_portal_does_not_contain_credentials(self):
         combined = PORTAL.read_text(encoding="utf-8") + CONFIG.read_text(encoding="utf-8")
