@@ -168,9 +168,10 @@ def registry_license(ecosystem,name,version):
 def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_license, project_license=None):
     lockfiles=[p for p in paths if p.rsplit("/",1)[-1].lower() in LOCK_NAMES or
                (p.rsplit("/",1)[-1].lower().startswith("requirements") and p.lower().endswith((".lock",".txt")))]
+    original_lockfile_count=len(lockfiles)
     lockfiles=lockfiles[:MAX_FILES]
     if not lockfiles:
-        return {"status":"manual_review","lockfiles":[],"dependency_count":0,"dependencies":[],
+        return {"status":"manual_review","project_license":project_license,"lockfiles":[],"dependency_count":0,"dependencies":[],
                 "unknown_license_count":0,"incompatible_count":0,
                 "limitations":["No supported dependency lockfile was found; transitive dependency licenses cannot be established."]}
     inventory=[]; parse_errors=[]
@@ -203,7 +204,7 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
     elif incompatible: status="incompatible"
     elif unknown: status="manual_review"
     else: status="compatible"
-    return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"truncated_lockfile_count":max(0,original_lockfile_count-MAX_FILES),"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
+    return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"truncated_lockfile_count":max(0,original_lockfile_count-MAX_FILES),"truncated_lockfile_count":max(0,original_lockfile_count-MAX_FILES),"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
             "dependencies":items,"unknown_license_count":unknown,"incompatible_count":incompatible,"partial_dependency_sources":partial_sources,
             "parse_errors":parse_errors,
             "limitations":["License metadata is retrieved from package registries and may be missing or publisher-supplied; retain the source license text for legal review.",
