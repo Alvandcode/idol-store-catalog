@@ -1,0 +1,33 @@
+name: Publisher automatic intake review
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: publisher-review-${{ github.event.issue.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: startsWith(github.event.issue.title, 'Publisher submission:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted catalog code only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run read-only repository audit
+        env:
+          PUBLISHER_ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 -m publisher_review.audit
+      - name: Publish detailed report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --body-file publisher-review-report.md
