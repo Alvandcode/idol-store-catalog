@@ -25,6 +25,7 @@ jobs:
       - name: Run read-only repository audit
         env:
           PUBLISHER_ISSUE_BODY: ${{ github.event.issue.body }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m publisher_review.audit
       - name: Publish detailed report
         env:
