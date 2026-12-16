@@ -26,6 +26,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["release_apk_count"],1)
     def test_report_has_actionable_details(self):
         r=audit_repository("https://github.com/acme/demo",FakeGitHub())
-        self.assertIn("گزارش خودکار",render_markdown(r))
-        self.assertIn("انتشار خودکار",render_markdown(r))
+        report=render_markdown(r)
+        self.assertIn("گزارش خودکار",report)
+        self.assertIn("بررسی نهایی کاتالوگ",report)
+        self.assertIn("مجوز انتشار",report)
 if __name__=="__main__": unittest.main()
