@@ -170,6 +170,7 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
                (p.rsplit("/",1)[-1].lower().startswith("requirements") and p.lower().endswith((".lock",".txt")))]
     original_lockfile_count=len(lockfiles)
     lockfiles=lockfiles[:MAX_FILES]
+    partial_sources=[p for p in lockfiles if p.rsplit("/",1)[-1].lower().startswith("requirements") and p.lower().endswith(".txt")]
     if not lockfiles:
         return {"status":"manual_review","project_license":project_license,"lockfiles":[],"dependency_count":0,"dependencies":[],
                 "unknown_license_count":0,"incompatible_count":0,
