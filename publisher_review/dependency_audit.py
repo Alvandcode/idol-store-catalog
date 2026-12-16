@@ -201,8 +201,8 @@ def audit_dependencies(paths, read_file: Callable[[str],str], resolver=registry_
         item["license_status"]=classify_license(license_value,project_license or "")
     unknown=sum(x["license_status"] in ("unknown","review") for x in items)
     incompatible=sum(x["license_status"]=="incompatible" for x in items)
-    if not project_license or not all_items or parse_errors or partial_sources or original_lockfile_count>MAX_FILES or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
-    elif incompatible: status="incompatible"
+    if incompatible: status="incompatible"
+    elif not project_license or not all_items or parse_errors or partial_sources or original_lockfile_count>MAX_FILES or len(inventory)>MAX_PACKAGES or len(all_items)>MAX_LICENSE_LOOKUPS: status="manual_review"
     elif unknown: status="manual_review"
     else: status="compatible"
     return {"status":status,"project_license":project_license,"lockfiles":lockfiles,"truncated_lockfile_count":max(0,original_lockfile_count-MAX_FILES),"dependency_count":len(all_items),"analyzed_dependency_count":len(items),"license_lookup_count":len(lookup_items),
