@@ -4,6 +4,7 @@ on:
     types: [opened, edited, reopened]
 permissions:
   contents: read
+  attestations: read
   issues: write
 concurrency:
   group: publisher-review-${{ github.event.issue.number }}
