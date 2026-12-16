@@ -24,7 +24,7 @@ The source is never cloned, built, installed, imported, or executed in this proc
 
 ## Catalog promotion
 
-A trusted maintainer may add the publisher-approved label to a submission issue after reviewing its evidence. The promotion workflow then re-runs the repository, dependency, APK, signer, and attestation checks from scratch.
+Create the publisher-approved repository label once under Issues → Labels (for example, a neutral blue label). A trusted maintainer may add this label to a submission issue only after reviewing its evidence. Enable “Allow GitHub Actions to create and approve pull requests” under Settings → Actions → General → Workflow permissions. The promotion workflow then re-runs the repository, dependency, APK, signer, and attestation checks from scratch.
 
 Only if every gate passes does the workflow create a new branch and a pull request updating apps.json. It never writes directly to the default branch and never auto-merges. Duplicate repository URLs, package IDs, and catalog IDs are rejected. Normal CI and maintainer review remain required before merge.
 
