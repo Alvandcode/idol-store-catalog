@@ -27,7 +27,7 @@ class DependencyAuditTests(unittest.TestCase):
         self.assertEqual(result["unknown_license_count"],1)
 
     def test_unlocked_requirements_never_claims_transitive_completeness(self):
-        result=audit_dependencies(["requirements.txt"],lambda _: "requests==2.31.0\\n",resolver=lambda *args:"Apache-2.0",project_license="GPL-3.0")
+        result=audit_dependencies(["requirements.txt"],lambda _: "requests==2.31.0\n",resolver=lambda *args:"Apache-2.0",project_license="GPL-3.0")
         self.assertEqual(result["status"],"manual_review")
         self.assertEqual(result["partial_dependency_sources"],["requirements.txt"])
 
