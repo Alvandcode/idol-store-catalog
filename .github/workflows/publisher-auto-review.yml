@@ -25,7 +25,7 @@ jobs:
       - name: Install APK inspection tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q apksigner aapt
+          sudo apt-get install -y -q apksigner aapt gh
       - name: Run read-only repository and dependency-license audit
         env:
           PUBLISHER_ISSUE_BODY: ${{ github.event.issue.body }}
