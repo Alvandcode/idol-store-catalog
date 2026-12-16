@@ -8,7 +8,7 @@ permissions:
   contents: write
   attestations: read
   pull-requests: write
-  issues: read
+  issues: write
 
 concurrency:
   group: publisher-promotion-${{ github.event.issue.number }}
