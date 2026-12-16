@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  attestations: read
   pull-requests: write
   issues: read
 
