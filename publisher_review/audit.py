@@ -72,7 +72,7 @@ def audit_repository(repository_url,client=None):
         blob=client.get(prefix+"/contents/"+urllib.parse.quote(path,safe="/")+"?ref="+urllib.parse.quote(branch))
         raw=base64.b64decode(blob.get("content",""))
         return raw.decode("utf-8","replace")
-    dependency_audit=audit_dependencies(paths,read_dependency_file)
+    dependency_audit=audit_dependencies(paths,read_dependency_file,project_license=spdx)
     dep_status=dependency_audit["status"]
     dep_finding_status="pass" if dep_status=="compatible" else ("blocking" if dep_status=="incompatible" else "review")
     add("DEPENDENCY_LICENSES",dep_finding_status,
