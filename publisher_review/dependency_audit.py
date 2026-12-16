@@ -58,7 +58,7 @@ def classify_license(value, project_license="GPL-3.0"):
         return "review"
     if re.search(r"\bWITH\b|LicenseRef-|\+",expr,re.I): return "review"
     if "(" in expr or ")" in expr: return "review"
-    parts=re.split(r"\\s+(AND|OR)\\s+",expr)
+    parts=re.split(r"\s+(AND|OR)\s+",expr)
     if len(parts)==1:
         token=parts[0].strip()
         return "compatible" if token in COMPATIBLE else ("incompatible" if token in INCOMPATIBLE else "review")
