@@ -103,7 +103,10 @@ def main():
     if "/" not in repository or repository=="نامشخص":
         result={"status":"unavailable","reason":"Repository could not be identified."}
     else:
-        result=audit_release_apks(repository,report.get("package_ids") or [],os.getenv("GITHUB_TOKEN"))
+        try:
+            result=audit_release_apks(repository,report.get("package_ids") or [],os.getenv("GITHUB_TOKEN"))
+        except Exception as exc:
+            result={"status":"error","repository":repository,"assets":[],"reason":(str(exc) or type(exc).__name__)[:500]}
     with open("publisher-apk-audit.json","w",encoding="utf-8") as f: json.dump(result,f,ensure_ascii=False,indent=2)
     lines=["","## بررسی رمزنگاری APK و تطبیق با سورس","نتیجه APK: "+str(result.get("status"))]
     for asset in result.get("assets",[]):
