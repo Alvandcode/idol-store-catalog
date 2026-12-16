@@ -2,8 +2,8 @@
 from __future__ import annotations
 import hashlib,json,os,re,subprocess,tempfile,urllib.parse,urllib.request
 from pathlib import Path
-from .attestation import verify_attestation,_trusted_signers
-from ..scanner.trusted_apk_signers import evaluate_trusted_apk_signer
+from scanner.attestation import verify_attestation,_trusted_signers
+from scanner.trusted_apk_signers import evaluate_trusted_apk_signer
 
 API="https://api.github.com"
 MAX_APK_BYTES=200*1024*1024
