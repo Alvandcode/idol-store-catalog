@@ -1,51 +1,40 @@
-# Publisher intake gateway (Cloudflare Worker)
+# Independent publisher portal
 
-This gateway lets the Android app submit a publisher repository without embedding a GitHub token in the APK. It creates an Issue in the catalog repository; the existing publisher-review workflow then performs the read-only audit and posts its Persian report.
+The publisher experience is a static website, separate from the Android app. It submits a public GitHub repository URL to the Cloudflare Worker; the existing catalog workflow performs the read-only audit and posts its report to the GitHub Issue.
 
-## Security model
+## Files
+- `site/index.html`: responsive Persian/English publisher form.
+- `site/config.js`: public Worker endpoint configuration (no secret).
+- `worker.js`: server-side gateway. The GitHub token stays in Cloudflare.
 
-- The GitHub token exists only as a Cloudflare Worker secret. It is never sent to the Android app.
-- Use a fine-grained token scoped to **Alvandcode/idol-store-catalog only**, with **Issues: Read and write**. Do not grant Contents write.
-- The worker accepts only canonical public GitHub repository URLs and requires both publisher declarations.
-- A Cloudflare Rate Limiting binding is mandatory. If it is missing or unavailable, the endpoint fails closed.
-- Suggested rate limit: 5 submissions per source IP per 3600 seconds.
-- The worker never clones, builds, imports, or executes publisher code.
-- Successful submission means only that an audit request was created; it is not approval or publication.
+## Configure and deploy
+1. Deploy `worker.js` in Cloudflare Dashboard → Workers & Pages → Create Worker. No Node.js or Wrangler is required.
+2. Add Secret `GITHUB_TOKEN`: a fine-grained token limited to `Alvandcode/idol-store-catalog`, with **Issues: Read and write** only. Do not grant Contents write.
+3. Add variables:
+   - `CATALOG_OWNER=Alvandcode`
+   - `CATALOG_REPO=idol-store-catalog`
+   - `PORTAL_ORIGIN=https://YOUR-ACCOUNT.github.io` (origin only; no repository path or trailing slash)
+4. Add a Rate Limiting binding named `PUBLISHER_LIMITER`, limit 5 requests per 3600 seconds. The Worker fails closed if this binding is missing or unavailable.
+5. In `site/config.js`, replace the placeholder with the exact deployed Worker URL, e.g. `https://your-worker.your-subdomain.workers.dev`. This URL is public; never put the GitHub token here.
+6. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source. The included workflow publishes only `publisher_intake/site` after the changes reach `main`.
+7. Ensure `PORTAL_ORIGIN` matches the GitHub Pages origin exactly. Redeploy the Worker after changing variables or bindings.
 
-## Deploy without Node.js or Wrangler
+## Submission behavior
+- The form accepts only canonical public GitHub repository URLs.
+- Both publisher declarations are required.
+- The Worker applies per-IP rate limiting and a 4 KiB request-body limit.
+- The Worker creates an Issue; the catalog audit workflow then posts its report. A successful submission is not approval or publication.
+- The publisher can update or reopen the Issue after making corrections to trigger another review.
+- Publisher source is never cloned, built, imported, or executed by this intake path.
+- No GitHub token is exposed to the browser or Android app.
 
-1. In Cloudflare Dashboard, open **Workers & Pages** and create a Worker named `idol-publisher-intake`.
-2. Open its editor, replace the starter script with the complete contents of `worker.js`, and deploy.
-3. In Worker **Settings → Variables and Secrets**, add:
-   - Secret `GITHUB_TOKEN`: the fine-grained GitHub token described above.
-   - Variable `CATALOG_OWNER`: `Alvandcode`.
-   - Variable `CATALOG_REPO`: `idol-store-catalog`.
-4. In **Settings → Bindings**, add a **Rate limiting** binding:
-   - Variable name: `PUBLISHER_LIMITER`
-   - Limit: 5
-   - Period: 3600 seconds
-5. Deploy again after adding bindings. If Cloudflare presents a different UI label for the Rate limiting binding, use the binding type that exposes `limit({ key })` to Workers.
-6. Copy the deployed Worker URL. The Android app will use it in the next integration change.
-
-## API
-
-POST JSON:
-
-```json
-{
-  "repositoryUrl": "https://github.com/owner/repository",
-  "publisherDeclaration": true,
-  "understandsReview": true
-}
+## Local checks
+Run the standard-library test without installing dependencies:
+```sh
+python3 -m unittest discover -s tests -p "test_publisher_portal.py" -v
 ```
 
-Success: HTTP 201 with `ok`, `issueNumber`, and `statusUrl`.
-
-The client must not retry automatically on 429. For 5xx responses, show a retry action to the user. The endpoint deliberately returns generic server errors and never exposes GitHub API diagnostics.
-
-## Not included yet
-
-- Android form and status tracking UI.
-- Cloudflare deployment and secret configuration (must be done in the account owner’s dashboard).
-- Deeper dependency-license, reproducible-build, APK/source provenance, and signer verification.
-- Automatic catalog promotion. It remains disabled.
+## Not yet enabled
+- Automatic catalog promotion/publication remains disabled.
+- Deep transitive dependency license analysis, reproducible APK/source provenance, and publisher signer verification remain follow-up security gates.
+- GitHub Pages and Cloudflare deployment require account-owner configuration; this PR does not deploy either service.
