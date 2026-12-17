@@ -11,7 +11,7 @@ from ..util import now_iso, sha256_file
 from .base import base_result, run_tool
 from .android_static import analyze_apk
 
-MAX_ZIP_ENTRIES = 5000
+MAX_ZIP_ENTRIES = 12_000
 EXECUTABLE_MAGICS = (b"MZ", b"\x7fELF")
 
 
