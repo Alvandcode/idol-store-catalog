@@ -76,6 +76,26 @@ class BinaryInspectTest(unittest.TestCase):
         self.assertEqual(result["entry_count"], 5_002)
         self.assertNotIn("entry_limit_exceeded", result)
 
+    def test_expected_windows_release_executable_is_not_flagged_as_embedded_payload(self):
+        data = _make_zip([("bin/tool.exe", b"MZ\\x90\\x00\\x03\\x00")])
+        result = binary_inspect.inspect(
+            self._write("windows-package.zip", data),
+            asset_name="tool-windows-x64.zip",
+        )
+        self.assertEqual(result["zip_inventory"]["expected_platform_executables"], ["bin/tool.exe"])
+        self.assertEqual(result["zip_inventory"]["embedded_executables"], [])
+        self.assertNotIn("embedded_executables", result.get("flags") or [])
+
+    def test_expected_linux_release_executable_is_not_flagged_as_embedded_payload(self):
+        data = _make_zip([("bin/tool", b"\\x7fELF\\x02\\x01\\x01")])
+        result = binary_inspect.inspect(
+            self._write("linux-package.zip", data),
+            asset_name="tool-linux-x64.zip",
+        )
+        self.assertEqual(result["zip_inventory"]["expected_platform_executables"], ["bin/tool"])
+        self.assertEqual(result["zip_inventory"]["embedded_executables"], [])
+        self.assertNotIn("embedded_executables", result.get("flags") or [])
+
     def test_corrupt_archive_detected(self):
         data = bytearray(_make_zip([("AndroidManifest.xml", b"x")]))
         data[len(data) // 2] = 0xFF
