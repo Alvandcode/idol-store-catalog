@@ -475,7 +475,7 @@ def _scan_assets(
             # malformed archive; one failed engine must not suppress evidence
             # from the other engines.
             try:
-                item["binary"] = binary_inspect.inspect(path, pre_hash=item["sha256"])
+                item["binary"] = binary_inspect.inspect(path, pre_hash=item["sha256"], asset_name=name)
             except Exception as exc:
                 item["binary"] = {"status": "scan_error", "error": str(exc)[:300]}
             item["clamav"] = clamav.scan(path)

@@ -11,7 +11,7 @@ from ..util import now_iso, sha256_file
 from .base import base_result, run_tool
 from .android_static import analyze_apk
 
-MAX_ZIP_ENTRIES = 5000
+MAX_ZIP_ENTRIES = 12_000
 EXECUTABLE_MAGICS = (b"MZ", b"\x7fELF")
 
 
@@ -25,7 +25,8 @@ def _file_type(path: Path) -> str:
 def _zip_inventory(path: Path) -> dict[str, Any]:
     inv: dict[str, Any] = {
         "is_zip": False, "entry_count": 0, "nested_archives": [],
-        "embedded_executables": [], "native_libraries": [], "declared_total_bytes": 0,
+        "embedded_executables": [], "embedded_executable_formats": {},
+        "expected_platform_executables": [], "native_libraries": [], "declared_total_bytes": 0,
     }
     try:
         # ZipFile reads the central directory; it does not extract the archive.
@@ -78,10 +79,27 @@ def _zip_inventory(path: Path) -> dict[str, Any]:
                     ):
                         inv["native_libraries"].append(name[:200])
                     else:
-                        inv["embedded_executables"].append(name[:200])
+                        stored_name = name[:200]
+                        inv["embedded_executables"].append(stored_name)
+                        inv["embedded_executable_formats"][stored_name] = (
+                            "PE" if head.startswith(b"MZ") else "ELF"
+                        )
     except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, RuntimeError):
         inv["corrupt"] = True
     return inv
+
+
+def _is_expected_platform_executable(asset_name: str, entry_name: str, executable_format: str | None) -> bool:
+    """Do not treat normal binaries in explicitly platform-specific release bundles as payloads."""
+    asset = asset_name.lower()
+    entry = entry_name.lower().replace("\\", "/")
+    is_windows_asset = "windows" in asset or bool(re.search(r"(?:^|[-_.])win(?:32|64|dows)?(?:[-_.]|$)", asset))
+    is_linux_asset = "linux" in asset
+    if is_windows_asset:
+        return executable_format == "PE" and entry.endswith((".exe", ".dll", ".sys"))
+    if is_linux_asset:
+        return executable_format == "ELF"
+    return False
 
 
 def _parse_apksigner_signers(output: str) -> list[dict[str, str]]:
@@ -138,7 +156,7 @@ def inspect_signers(path: Path) -> dict[str, Any]:
         return {"status": "scan_error", "signers": [], "error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
+def inspect(path: Path, *, pre_hash: str | None = None, asset_name: str | None = None) -> dict[str, Any]:
     """Inspect one downloaded asset using bounded metadata reads only."""
     result = base_result("binary-inspection")
     try:
@@ -164,6 +182,18 @@ def inspect(path: Path, *, pre_hash: str | None = None) -> dict[str, Any]:
             with zipfile.ZipFile(path) as archive:
                 names = archive.namelist()
             is_apk = "AndroidManifest.xml" in names
+            if not is_apk and inv.get("embedded_executables"):
+                expected = []
+                unexpected = []
+                label = asset_name or path.name
+                formats = inv.get("embedded_executable_formats") or {}
+                for entry_name in inv["embedded_executables"]:
+                    if _is_expected_platform_executable(label, entry_name, formats.get(entry_name)):
+                        expected.append(entry_name)
+                    else:
+                        unexpected.append(entry_name)
+                inv["expected_platform_executables"] = expected
+                inv["embedded_executables"] = unexpected
             if is_apk:
                 has_v1 = any(
                     n.startswith("META-INF/") and n.upper().endswith((".RSA", ".DSA", ".EC"))
