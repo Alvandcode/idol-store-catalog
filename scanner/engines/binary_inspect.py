@@ -92,7 +92,7 @@ def _zip_inventory(path: Path) -> dict[str, Any]:
 def _is_expected_platform_executable(asset_name: str, entry_name: str, executable_format: str | None) -> bool:
     """Do not treat normal binaries in explicitly platform-specific release bundles as payloads."""
     asset = asset_name.lower()
-    entry = entry_name.lower().replace("\\\\", "/")
+    entry = entry_name.lower().replace("\\", "/")
     is_windows_asset = "windows" in asset or bool(re.search(r"(?:^|[-_.])win(?:32|64|dows)?(?:[-_.]|$)", asset))
     is_linux_asset = "linux" in asset
     if is_windows_asset:
