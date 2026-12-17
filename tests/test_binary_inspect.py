@@ -69,6 +69,13 @@ class BinaryInspectTest(unittest.TestCase):
         self.assertIn("embedded_executables", result.get("flags") or [])
         self.assertTrue(any("stage2" in e for e in result["zip_inventory"]["embedded_executables"]))
 
+    def test_apk_with_more_than_five_thousand_entries_stays_within_inventory_limit(self):
+        entries = [("AndroidManifest.xml", b"x")]
+        entries.extend((f"assets/item-{index}.dat", b"x") for index in range(5_001))
+        result = binary_inspect._zip_inventory(self._write("many-entries.apk", _make_zip(entries)))
+        self.assertEqual(result["entry_count"], 5_002)
+        self.assertNotIn("entry_limit_exceeded", result)
+
     def test_corrupt_archive_detected(self):
         data = bytearray(_make_zip([("AndroidManifest.xml", b"x")]))
         data[len(data) // 2] = 0xFF
