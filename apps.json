@@ -384,7 +384,9 @@
       "descriptionEn": "Begzar, is a vpn software made for internet freedom.",
       "iconUrl": "https://avatars.githubusercontent.com/u/185405785?v=4",
       "github": "Begzar/BegzarApp",
-      "website": "https://begzar.app"
+      "website": "https://begzar.app",
+      "packageName": "cloud.begzar.begzar",
+      "packageNameSource": "source_gradle_application_id"
     },
     {
       "id": "nekoboxforandroid",
@@ -755,5 +757,5 @@
     "امنیت و حریم خصوصی",
     "اینترنت"
   ],
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-17"
 }
