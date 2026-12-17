@@ -13,7 +13,7 @@ try:
 except ImportError:  # pragma: no cover
     _yara = None
 
-MAX_SCAN_FILE_BYTES = 100 * 1024 * 1024
+MAX_SCAN_FILE_BYTES = 250 * 1024 * 1024
 MAX_FILES = 30000
 SEVERITY_MAP = {
     "critical": "critical", "high": "high", "medium": "medium",
