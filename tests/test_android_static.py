@@ -53,7 +53,7 @@ class FakeAPK:
         return "1"
 
     def get_all_dex(self):
-        return [b"fake dex"]
+        return iter([b"fake dex"])
 
 
 class FakeDEX:
@@ -126,6 +126,13 @@ class AndroidStaticAnalysisTests(unittest.TestCase):
             result = analyze_apk(path)
         self.assertEqual(result["status"], "inspected")
         self.assertFalse(FakeAPK.last_skip_analysis)
+
+    def test_excessive_dex_count_from_generator_is_bounded(self):
+        with patch.dict(sys.modules, fake_androguard_modules()):
+            with patch.object(FakeAPK, "get_all_dex", lambda self: (b"dex" for _ in range(33))):
+                result = analyze_apk(self.apk_path)
+        self.assertEqual(result["status"], "scan_error")
+        self.assertIn("DEX file count exceeds limit", result["error"])
 
     def test_non_apk_zip_is_not_applicable(self):
         path = Path(self.tmp.name) / "ordinary.zip"

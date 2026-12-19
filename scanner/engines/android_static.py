@@ -103,12 +103,19 @@ def _manifest_data(apk: Any) -> dict[str, Any]:
 def _dex_indicators(apk: Any) -> dict[str, Any]:
     from androguard.core.dex import DEX
 
-    dex_blobs = apk.get_all_dex() or []
-    if len(dex_blobs) > MAX_DEX_FILES:
-        raise ValueError(f"DEX file count exceeds limit ({MAX_DEX_FILES})")
-    total = sum(len(blob) for blob in dex_blobs)
-    if total > MAX_DEX_BYTES:
-        raise ValueError(f"DEX expanded bytes exceed limit ({MAX_DEX_BYTES})")
+    # Androguard may return a generator here. Consume it incrementally so
+    # len() is never called on a generator and resource limits are enforced
+    # before retaining or parsing an unbounded number of DEX blobs.
+    dex_blobs: list[bytes] = []
+    total = 0
+    for blob in (apk.get_all_dex() or ()):
+        if len(dex_blobs) >= MAX_DEX_FILES:
+            raise ValueError(f"DEX file count exceeds limit ({MAX_DEX_FILES})")
+        blob_size = len(blob)
+        total += blob_size
+        if total > MAX_DEX_BYTES:
+            raise ValueError(f"DEX expanded bytes exceed limit ({MAX_DEX_BYTES})")
+        dex_blobs.append(blob)
 
     strings: list[str] = []
     truncated = False
