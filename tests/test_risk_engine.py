@@ -199,6 +199,33 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(result["coverage_percent"], 94)
         self.assertTrue(any("android_static_analysis" in gap for gap in result["coverage_gaps"]))
 
+    def test_identical_android_findings_across_abi_apks_are_counted_once(self):
+        finding = {
+            "category": "process_execution",
+            "severity": "high",
+            "penalty": 10,
+            "evidence": ["ProcessBuilder"],
+        }
+        assets = []
+        for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal"):
+            asset = clean_asset(name=f"app-{abi}.apk")
+            asset["binary"]["android_analysis"]["findings"] = [finding]
+            assets.append(asset)
+
+        result = evaluate(
+            source_scan=clean_source(),
+            scanned_assets=assets,
+            had_release=True,
+            release_asset_count=len(assets),
+        )
+        self.assertEqual(result["trust_percent"], 90)
+        android_findings = [
+            item for item in result["findings"]
+            if item["engine"] == "android-static-analysis"
+        ]
+        self.assertEqual(len(android_findings), 1)
+        self.assertEqual(result["penalty_points"], 10)
+
     def test_android_static_finding_reduces_trust_score(self):
         asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified",
             "android_analysis": {"status": "inspected", "available": True, "findings": [
