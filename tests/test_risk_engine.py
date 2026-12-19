@@ -226,6 +226,27 @@ class TrustScoreTests(unittest.TestCase):
         self.assertEqual(len(android_findings), 1)
         self.assertEqual(result["penalty_points"], 10)
 
+    def test_reordered_android_evidence_and_duplicate_signer_flag_count_once(self):
+        assets = []
+        for index in range(5):
+            asset = clean_asset(name=f"app-{index}.apk")
+            asset["binary"]["flags"] = ["apk_signer_not_enrolled"]
+            asset["binary"]["android_analysis"]["findings"] = [{
+                "category": "exported_unprotected_components",
+                "severity": "medium",
+                "penalty": 12,
+                "evidence": ["com.example.MainActivity", "com.example.BootReceiver"]
+                    if index % 2 == 0 else ["com.example.BootReceiver", "com.example.MainActivity"],
+            }]
+            assets.append(asset)
+        result = evaluate(source_scan=clean_source(), scanned_assets=assets,
+                          had_release=True, release_asset_count=len(assets))
+        self.assertEqual(result["penalty_points"], 16)
+        self.assertEqual(len([f for f in result["findings"]
+                              if f["engine"] == "android-static-analysis"]), 1)
+        self.assertEqual(len([f for f in result["findings"]
+                              if f["engine"] == "binary-inspection"]), 1)
+
     def test_android_static_finding_reduces_trust_score(self):
         asset = clean_asset(binary={"status": "inspected", "flags": [], "apk_signature": "verified",
             "android_analysis": {"status": "inspected", "available": True, "findings": [
