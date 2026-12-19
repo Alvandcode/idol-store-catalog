@@ -64,6 +64,7 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
     # repeat identical static-analysis indicators. Count each distinct
     # Android indicator once per app release, not once per architecture APK.
     seen_android_indicators: set[tuple[str, str, int, str]] = set()
+    seen_binary_flags: set[str] = set()
 
     clam = source.get("clamav") or {}
     for hit in clam.get("detections") or []:
@@ -169,8 +170,9 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
                 ((key, value) for key, value in flag_penalties.items() if key in normalized),
                 None,
             )
-            if matched is None:
+            if matched is None or normalized in seen_binary_flags:
                 continue
+            seen_binary_flags.add(normalized)
             key, (penalty, severity) = matched
             descriptions = {
                 "apk_signer_baseline_mismatch": "APK signing certificate differs from the owner-maintained trusted signer baseline.",
@@ -205,11 +207,19 @@ def _collect_findings(source: dict[str, Any], assets: list[dict[str, Any]]) -> l
             severity = str(hit.get("severity", "medium"))
             description = f"Android static-analysis indicator: {hit.get('category', 'unknown')}"
             evidence = hit.get("evidence")
+            def canonical(value: Any) -> Any:
+                if isinstance(value, dict):
+                    return {str(k): canonical(v) for k, v in sorted(value.items(), key=lambda item: str(item[0]))}
+                if isinstance(value, (list, tuple, set)):
+                    items = [canonical(v) for v in value]
+                    return sorted(items, key=lambda item: json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
+                return value
+
             fingerprint = (
                 description,
                 severity,
                 penalty,
-                json.dumps(evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+                json.dumps(canonical(evidence), sort_keys=True, separators=(",", ":"), ensure_ascii=False),
             )
             if fingerprint in seen_android_indicators:
                 continue
